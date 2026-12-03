@@ -13,6 +13,7 @@ python3 -m pip install --user -r docs/requirements.txt   # 构建文档：sphinx
 | 想做什么 | 怎么做 |
 |---|---|
 | 看最新结果 | 双击 `Docs.command`：用 `dash/` 里的最新数据重建本文档站并打开（首次会自动安装依赖） |
+| 让文档每天自动更新 | 运行一次 `bash tools/docs_autobuild.sh install`：每日数据写回后自动重建，浏览器里刷新即可（卸载：`uninstall`，查看：`status`） |
 | 手动更新行情 | `python3 tools/fill_fetch.py 7 > /tmp/fetch.js`，在浏览器打开 `https://query1.finance.yahoo.com/v8/finance/chart/SPY`，开发者控制台粘贴运行；然后 `bash run.sh ~/Downloads/us_prices_update.json.gz` |
 | 保存一个版本 | `git add -A && git commit -m "update $(date +%F)" && git push` |
 

@@ -24,3 +24,6 @@ docs/_build/
 docs/_generated/
 docs/_static/gen/
 docs/_static/dashboard.html
+
+# docs auto-rebuild log
+tools/docs_autobuild.log

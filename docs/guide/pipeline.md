@@ -64,7 +64,7 @@ git add . && git commit -m "update $(date +%F)" && git push
 | 结果 → 表现 | 回测 | equity、stats、attribution（文档站另有全部策略的交互曲线） |
 | 策略 → 规则 | 规则 | meta |
 
-- **文档站**在你的 Mac 上构建，表格和图都在构建时从 `dash/*.json` 生成。每日检查把新数据写回项目文件夹后，双击 `Docs.command` 就会重建并打开，看到的就是最新数据；手动运行 `bash run.sh` 时，如果装了 Sphinx，也会顺带重建文档。
+- **文档站**在你的 Mac 上构建，表格和图都在构建时从 `dash/*.json` 生成。装了自动重建（`bash tools/docs_autobuild.sh install`）后，每日数据一写回就会自动重建，浏览器里刷新即可。每日检查把新数据写回项目文件夹后，双击 `Docs.command` 就会重建并打开，看到的就是最新数据；手动运行 `bash run.sh` 时，如果装了 Sphinx，也会顺带重建文档。
 - **Claude 仪表板**由定时任务上传数据，适合在手机上看。页面代码存在仪表板自己的数据库里，`dash/index.html` 是一份本地副本，只作备份。“真实账户”“我的交易”两个页签已隐藏，对应的数据集为空。
 
 ## 5. 风险提示（`dash/alerts.json`）
