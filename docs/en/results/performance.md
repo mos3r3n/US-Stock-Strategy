@@ -4,7 +4,7 @@ Every simulation starts with USD 90,000 and includes trading costs (0.05% per si
 
 ```{admonition} Note
 :class: warning
-For research only, not investment advice. The backtest uses today's top-100 list going back in time, so it has survivorship bias.
+For research only, not investment advice. Every backtest here is a **fixed-universe retrospective backtest**: the 2025-10 top-100 list applied to the past, so it has survivorship bias (see `metadata/`).
 ```
 
 ## Return chart

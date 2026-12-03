@@ -87,6 +87,11 @@ git add . && git commit -m "update $(date +%F)" && git push
 
 Macro and volume alerts are reminders only and never change the rules.
 
-## 6. Training and research
+## 6. Data audit and metadata
+
+- `python3 tools/audit_prices.py` → `reports/price_audit.md|csv`, `reports/dividend_events.csv`, `reports/execution_impact.csv`: coverage, missing days, OHLC consistency, large moves, dividend events, one-day adjustments above 2%, and how many trades change outcome when replayed on as-traded prices.
+- `python3 tools/build_metadata.py` → `metadata/security_master.csv` (name, industry, category, snapshot market cap and role in v3 / v4 for every ticker) and `metadata/universe_history.csv` (every January: each stock's point-in-time market cap, rank and whether it was picked). The universe is a fixed 2025-10 snapshot, not historical index membership.
+
+## 7. Training and research
 
 Research is not part of the daily flow; it uses `python3 -m trainer` with configs in `configs/`. See [Training and research](training.md).

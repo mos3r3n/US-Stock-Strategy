@@ -51,6 +51,8 @@ fetch_recent.js        浏览器里拉雅虎日线（由定时任务或 tools/fi
 fetch_macro.js         浏览器里取 FRED 宏观数据与 FOMC 日程（周一周报用）
 run.sh                 一次跑完全部步骤
 tools/fill_fetch.py    生成可直接粘贴到浏览器控制台的 fetch 脚本
+tools/audit_prices.py  行情与股息审计 → reports/
+tools/build_metadata.py 证券主表与每年股票池名单 → metadata/（股票池是 2025-10 固定快照）
 data/                  行情（2014-01 起）、财报日期、宏观数据缓存
 dash/                  每日数据（JSON），文档站和 Claude 仪表板都从这里读；index.html 是 Claude 仪表板页面的备份
 docs/                  Sphinx 文档站：strategy/ results/ guide/ reference/；_ext/ 生成表格与曲线数据；用 tools/build_docs.py 构建

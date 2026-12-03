@@ -89,6 +89,11 @@ git add . && git commit -m "update $(date +%F)" && git push
 
 宏观与成交量提示只作参考，不改变策略规则。
 
-## 6. 训练与研究
+## 6. 数据审计与元数据
+
+- `python3 tools/audit_prices.py` → `reports/price_audit.md|csv`、`reports/dividend_events.csv`、`reports/execution_impact.csv`：覆盖率、缺失日、OHLC 一致性、异常跳动、股息事件、单日超过 2% 的复权调整，以及用实际成交价重放后结果改变的交易笔数。
+- `python3 tools/build_metadata.py` → `metadata/security_master.csv`（每个代码的名称、行业、类别、快照市值、在 v3 / v4 中的角色）和 `metadata/universe_history.csv`（每年 1 月每只股票的时点市值、排名、是否入选）。股票池是 2025-10 的固定快照，不是历史成分股。
+
+## 7. 训练与研究
 
 研究不在每日流程里，用 `python3 -m trainer`，配置写在 `configs/`。见 [训练框架](training.md)。

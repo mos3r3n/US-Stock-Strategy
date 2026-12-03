@@ -11,6 +11,7 @@ For research only, not investment advice. The backtest uses today's top-100 list
 
 - **v3** (`policy.json`) is the only policy in use and is frozen; its paper portfolio since 2025-10-27 is a true out-of-sample record.
 - **v4** (`policy_v4.json`) runs in parallel: representatives are re-picked every January by market cap at the time, at most 10% of equity per stock, 2 names per category per week. It removes v3's hindsight in choosing stocks, but its recent lead comes mostly from a particular stock list meeting a particular market, see [v3 vs v4 analysis](results/v3-vs-v4.md).
+- v3's post-freeze result comes mainly from one heavy MSFT position and drops sharply under small changes to the simulation assumptions; v4 is far more stable, see [Research → Execution and price assumptions](results/research.md).
 - Neither has a statistically significant edge over "70% QQQ + 30% T-bills", see [Research → Validation](results/research.md). v4's forward record starts at the 2026-12-04 close.
 
 ## Latest status

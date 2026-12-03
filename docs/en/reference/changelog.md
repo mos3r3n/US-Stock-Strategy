@@ -4,6 +4,12 @@ The Chinese changelog has the full detail; this is the English summary.
 
 ## 2026-12-03
 
+**Execution and price assumptions, data audit, security metadata (third external review)**
+- New simulation switches (defaults unchanged; v3 / v4 output byte-for-byte the same): `exec_prices: split` (fills, exits and marks on as-traded prices, cash dividends credited on ex-dates, dividends derived from the adjustment factor by `load.dividends`), `fill_day_exits`, `fill_buffer`, `stop_slip`, `apply_cash_spread`.
+- `configs/experiments/execution_check.yaml`: v3 / v4 under each assumption and all together. Training conclusions hold; v3's post-freeze result depends on one heavy MSFT position and is fragile, v4 is far more stable.
+- `tools/audit_prices.py`: price integrity, OHLC consistency, dividend events, large adjustments and the impact of as-traded prices, written to `reports/`.
+- `tools/build_metadata.py`: `metadata/security_master.csv`, `metadata/universe_history.csv`; the docs now label every backtest a "fixed-universe retrospective backtest".
+
 **Docs and training framework; Chinese and English docs**
 - New pages: "v3 vs v4 analysis" (generated: P&L sources of the two paper portfolios, list x sizing split, P&L by category and stock, monthly, yearly and by market regime), "Code guide", "Glossary". The home page gets "Where things stand".
 - Correction: v4 was earlier described as "losing less in bear markets, earning less in bull markets". That came from simulations restarted every year; with continuous simulation the pattern does not hold, and the text was corrected.

@@ -28,6 +28,8 @@ What each file in the project does, what it reads and writes, and how one weekly
 | `tools/build_docs.py` | builds this site (Chinese and English) | `docs/`, `docs/en/` | `docs/_build/html` |
 | `tools/local_update.sh`, `tools/docs_autobuild.sh` | recompute the reports locally and rebuild the docs; install / remove the auto-rebuild | — | — |
 | `tools/fill_fetch.py` | writes a fetch script to paste into the browser console | — | — |
+| `tools/audit_prices.py` | price integrity, dividend and adjustment audit; impact of as-traded prices | prices | `reports/` |
+| `tools/build_metadata.py` | security master and yearly universe lists | prices, both policies | `metadata/` |
 | `docs/_ext/gen_results.py`, `curves.py` | generate the tables and chart data at build time, in the build's language | `dash/`, `research/` | `_generated/`, `_static/gen/` |
 
 ## 2. Daily flow (`run.sh`)
@@ -58,7 +60,7 @@ For one decision day (the last trading day of a week) in `portfolio.simulate`:
 5. **Ranking**: with `select = rev`, this week's return / (sigma · sqrt(5)), smallest first, i.e. the largest scaled drop first.
 6. **Selection**: take names in order until the weekly `weekly_k` or monthly `monthly_max` limit is used up; at most `per_cat` per category.
 7. **Order**: size = capital x stock weight / `max_positions` x `slot_mult`; cut to `cap_single` when set; never more than available cash (idle QQQ can be sold to fund it).
-8. **Fill and exit**: `live.track` sets the limit B = close x exp(−`entry_a` · sigma · sqrt(5)); it fills if a low touches B within 5 trading days; then take profit / stop come from `exit_by_cat` / `tp_fixed` / `sl_fixed`, with a maximum holding of `hold` days.
+8. **Fill and exit** (dividend-adjusted prices by default; with `exec_prices: split`, as-traded prices, with cash dividends from `load.dividends` credited on ex-dates): `live.track` sets the limit B = close x exp(−`entry_a` · sigma · sqrt(5)); it fills if a low touches B within 5 trading days; then take profit / stop come from `exit_by_cat` / `tp_fixed` / `sl_fixed`, with a maximum holding of `hold` days.
 9. **Idle cash**: after reserving pending orders and one week of new orders, `spy_frac` of the rest buys `park` (QQQ); cash earns the 13-week T-bill rate day by day.
 
 `report.py` runs the same logic on the latest day to produce "next week's buy orders": one code path does both the backtest and the live orders, so they cannot disagree.

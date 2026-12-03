@@ -506,6 +506,27 @@ def validation():
           + t('\n括号里是 Newey-West t 值（5 天滞后），|t| > 2 大致相当于 5% 显著。因子数据来自 Kenneth French 数据库（`data/ff_factors_daily.csv`）。\n',
               '\nNewey-West t-statistics (5 lags) in brackets; |t| > 2 is roughly significant at 5%. Factor data from the Kenneth French library (`data/ff_factors_daily.csv`).\n'))
 
+
+def execution():
+    """Execution-assumption sensitivity (research/runs/execution_check/compare.csv, from configs/experiments/execution_check.yaml)."""
+    p = os.path.join(ROOT, 'research', 'runs', 'execution_check', 'compare.csv')
+    if not os.path.exists(p): return write('exec.md', missing('research/runs/execution_check/compare.csv'))
+    import pandas as pd
+    ZH = {'in use': '现行', 'traded prices + dividends': '实际成交价 + 现金股息', 'no exits on fill day': '成交当天不查止盈止损',
+          'both exits on fill day': '成交当天两者都查（止损优先）', 'fill needs 0.25% below limit': '最低价低于限价 0.25% 才成交',
+          'stop slippage 0.5%': '止损多滑 0.5%', 'cash rate minus 0.3%': '现金利率减 0.3%', 'all conservative': '以上不利假设全部叠加'}
+    C = pd.read_csv(p); order = list(dict.fromkeys(C.variant))
+    T = C[C.window == 'train_full'].set_index('variant'); R = C[C.window == 'reference'].set_index('variant')
+    rows = []
+    for v in order:
+        strat, a = [x.strip() for x in v.split('|')]
+        rows.append([strat, ZH.get(a, a) if LANG == 'zh' else a, pct(T.cagr[v], False), f'{T.sharpe_rf[v]:.2f}', pct(T.maxdd[v], False), int(T.trades[v]),
+                     pct(R.cagr[v], False), f'{R.max_single[v]:.0%}'])
+    write('exec.md', table(t(['策略', '模拟假设', '训练年化', '训练夏普（扣无风险）', '训练回撤', '训练交易笔数', '参考期年化', '参考期单股最高'],
+                             ['Policy', 'Assumption', 'Train CAGR', 'Train Sharpe (excess)', 'Train drawdown', 'Train trades', 'Reference CAGR', 'Reference max single']),
+                           rows, ['---', '---'] + ['---:'] * 6)
+          + t('\n配置 `configs/experiments/execution_check.yaml`；策略参数都不变，只换模拟方式。\n', '\nConfig `configs/experiments/execution_check.yaml`; strategy parameters unchanged, only the simulation assumptions differ.\n'))
+
 def wlab(w):
     return {'train_2015_18': '2015–18', 'train_2019_22': '2019–22', 'train_2023_25': '2023–25.10', 'train_full': t('训练全段', 'Train full'), 'reference': t('参考期*', 'Reference*')}.get(w, w)
 
@@ -606,7 +627,7 @@ def generate(app=None):
         LANG = 'en' if str(app.config.language or '').lower().startswith('en') else 'zh'
         GEN = os.path.join(app.srcdir, '_generated'); STATIC = os.path.join(app.srcdir, '_static', 'gen')
     for f in (per_strategy, market, alerts, v4, v4_orders, macro, macro_chart, volume,
-              v4_picks, v34, params_table, experiments, validation, pit, compare, capgrid, pit_capgrid, policy_diff, assets):
+              v4_picks, v34, params_table, experiments, validation, execution, pit, compare, capgrid, pit_capgrid, policy_diff, assets):
         try: f()
         except Exception as e: print(f'[gen_results] {f.__name__} failed: {e}')
 

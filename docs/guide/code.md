@@ -28,6 +28,8 @@
 | `tools/build_docs.py` | 构建文档站（中文和英文两套） | `docs/` | `docs/_build/html` |
 | `tools/local_update.sh`、`tools/docs_autobuild.sh` | 本机重算报告并重建文档；安装 / 卸载自动重建 | — | — |
 | `tools/fill_fetch.py` | 生成可以粘贴到浏览器控制台的取数脚本 | — | — |
+| `tools/audit_prices.py` | 行情完整性与股息、复权审计；实际成交价重放的影响 | 行情 | `reports/` |
+| `tools/build_metadata.py` | 证券主表和每年股票池名单 | 行情、两个策略文件 | `metadata/` |
 | `docs/_ext/gen_results.py`、`curves.py` | 构建文档时生成表格和收益曲线数据 | `dash/`、`research/` | `docs/_generated/` |
 
 ## 2. 每日流程（`run.sh`）
@@ -58,7 +60,7 @@ us_prices_update.json.gz ─► merge.py ─► data/us_prices.json.gz
 5. **排序**：`select = rev` 时按本周收益 ÷ (σ·√5) 从小到大，即折算后跌得最多的先买。
 6. **选股**：依次取，直到每周 `weekly_k`、每月 `monthly_max` 的名额用完；同一类最多 `per_cat` 只。
 7. **下单**：单笔额度 = 本金 × 个股权重 ÷ `max_positions` × `slot_mult`；有 `cap_single` 时再截到单只上限；不超过可用资金（可以卖出闲置的 QQQ 补足）。
-8. **成交与卖出**：`live.track` 计算限价 B = 收盘价 × exp(−`entry_a` · σ · √5)，接下来 5 个交易日最低价触及就成交；然后按 `exit_by_cat` / `tp_fixed` / `sl_fixed` 挂止盈止损，最长持有 `hold` 天。
+8. **成交与卖出**（价格默认用股息复权价；`exec_prices: split` 时改用实际成交价，现金股息由 `load.dividends` 算出、在除息日记入）：`live.track` 计算限价 B = 收盘价 × exp(−`entry_a` · σ · √5)，接下来 5 个交易日最低价触及就成交；然后按 `exit_by_cat` / `tp_fixed` / `sl_fixed` 挂止盈止损，最长持有 `hold` 天。
 9. **闲置资金**：扣除挂单和一周预留后，余额的 `spy_frac` 买 `park`（QQQ）；现金按 13 周国库券利率逐日计息。
 
 `report.py` 在最新一天调用同样的逻辑，得到“下周推荐买入”：同一套代码既做回测，也给出实际买单，避免两者不一致。

@@ -65,6 +65,7 @@ v4 holds more in stocks and buys less QQQ with idle cash, so it moves less with 
 |---|---|
 | Is v4's recent lead due to better rules? | Not enough evidence. The lead comes from the list meeting the market; each change alone did worse than v3. |
 | What is good about v4? | Its rules are "cleaner": representatives are not picked with hindsight, and positions are spread so no stock reaches half of equity. |
+| Is v3's post-freeze result reliable? | Not very. It comes mainly from one heavy MSFT position; small assumptions such as fill-day exits or stop slippage drop its CAGR from about 13% to 4%–7%. v4 is far more stable under the same changes (see [Research → Execution and price assumptions](research.md)). |
 | What is the risk? | In markets where QQQ surges and pulled-back stocks do not rebound, it can lag both v3 and QQQ. |
 | When can we decide? | When the forward record (from 2026-12-04) has run for more than a year and still has an edge over "70% QQQ + 30% T-bills". |
 
