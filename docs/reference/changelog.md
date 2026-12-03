@@ -8,6 +8,9 @@
 - `tools/docs_autobuild.sh`：可选的 macOS 后台任务，监视 `dash/meta.json`，每日数据写回后自动重建文档。
 - `run.sh` 末尾：本机装了 Sphinx 时顺带重建文档（定时任务的云端环境没有 Sphinx，会自动跳过）。
 
+**研究：每日下单 + 短持有期 + 个股趋势过滤**
+- `portfolio.py` 增加研究开关 `trend_ma`、`trend_band`（默认关闭，v3 输出不变）；实验 `configs/experiments/exp_daily2.yaml`：全部不如每周决策，不采用。
+
 **研究：每日检查、按门槛下单**
 - `portfolio.py`、`live.py` 增加研究开关 `decision`（weekly / daily）、`entry_window`、`min_z`、`day_k`；默认值与现行完全一致，v3 输出不变。
 - 实验 `configs/experiments/exp_daily*.yaml`：所有每日做法都比每周决策差，不采用。见“研究过程”。

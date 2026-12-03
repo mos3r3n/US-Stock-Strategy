@@ -107,6 +107,7 @@ compare:                       # 对照表（全部窗口都跑）
 | `exclude_rule` | 暂停规则：none / track52 / track26 / mom6 / rel12 | track52 |
 | `select` | 排序：rev / mom / fewest / all | rev |
 | `decision` / `entry_window` / `min_z` / `day_k` | 决策频率 weekly / daily；限价单有效交易日数；跌幅门槛（按周波动率折算）；每日检查时每天最多选几只 | weekly / 5 / 无 / 1 |
+| `trend_ma` / `trend_band` | 个股趋势过滤：只买收盘价 ≥ band × N 日均线的股票 | 无 / 1.0 |
 | `regime` | none / half / ma50 / pause / vix / three（大盘过滤，见研究过程页） | none |
 | `park` | 长期仓和闲置资金买什么：QQQ / SPY | QQQ |
 

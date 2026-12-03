@@ -59,6 +59,8 @@ def simulate(fr, start, end, capital=90000.0, PR=None, rule='none', interest=Tru
     dec=set(cal) if daily else set(t for t in decision_dates(fr['SPY'].index) if start<=t<=end)
     min_z=PR.get('min_z'); day_k=int(PR.get('day_k',1)); week_count={}
     C=pd.DataFrame({s:fr[s].C for s in reps})
+    trend_ma=PR.get('trend_ma'); trend_band=float(PR.get('trend_band',1.0))   # research: only buy stocks above band x their N-day average
+    MAS=C.rolling(int(trend_ma)).mean() if trend_ma else None
     irx=fr['^IRX'].C.reindex(fr['SPY'].index).ffill().fillna(0) if '^IRX' in fr else pd.Series(0.0,index=fr['SPY'].index)
     Cc=C.reindex(cal).ffill()
     cash=capital; reserved={}; pending=[]; openp=[]; closed=[]; allpos=[]; orders=[]; eq=[]; interest_total=0.0; prev=None; excl_log=[]
@@ -102,6 +104,7 @@ def simulate(fr, start, end, capital=90000.0, PR=None, rule='none', interest=Tru
                 if n_open>=cap: orders.append(dict(s=s,t=day,status='满仓跳过')); continue
                 wk=float(np.log(C[s].asof(day)/C[s].asof(day-pd.Timedelta(days=7))))/(sn[s]*np.sqrt(5))
                 if min_z is not None and wk>min_z: orders.append(dict(s=s,t=day,status='跌幅未达门槛')); continue
+                if MAS is not None and float(C[s].asof(day))<trend_band*float(MAS[s].asof(day)): orders.append(dict(s=s,t=day,status='长期趋势向下')); continue
                 score={'rev':wk,'mom':-ctx['mom'][s],'fewest':n_open+wk*0.01,'all':0}[select]
                 elig.append((score,s,n_open))
             elig.sort()

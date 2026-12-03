@@ -1,0 +1,29 @@
+extends: ../base.yaml
+name: exp_daily2
+title: 研究：每日下单 + 短持有期 + 个股趋势过滤（以 v4C 为基础）
+description: |
+  检验外部方案“每日自适应均值回归”里能用现有引擎测的部分：每日下单（限价单有效 1 天）配更短的最长持有期（5 / 10 / 20 个交易日）、
+  更紧的止盈止损（科技 +5%/−3%、半导体 +7%/−4%、其余 +5%/−4%），以及个股长期趋势过滤（只买收盘价在 200 日均线之上、或不低于 200 日均线 90% 的股票）。
+  每周、每月下单上限不变。评分 = 训练期三段扣无风险利率夏普的平均；参考期只看不挑。
+base_policy: policy_v4c.json
+output_dir: research/runs/exp_daily2
+settings: {report_all_windows: true}
+search:
+  mode: coordinate
+  steps:
+    - name: 方案
+      options:
+        - {label: 每周决策（现行）, set: {}}
+        - {label: 每周 + 趋势过滤 MA200, set: {trend_ma: 200}}
+        - {label: 每周 + 趋势过滤 0.9×MA200, set: {trend_ma: 200, trend_band: 0.9}}
+        - {label: 每日·持有20天, set: {decision: daily, entry_window: 1, hold: 20}}
+        - {label: 每日·持有20天·紧止盈止损, set: {decision: daily, entry_window: 1, hold: 20, tp_fixed: 0.05, sl_fixed: 0.04, exit_by_cat.2.tp_fixed: 0.05, exit_by_cat.2.sl_fixed: 0.03, exit_by_cat.3.tp_fixed: 0.07, exit_by_cat.3.sl_fixed: 0.04}}
+        - {label: 每日·持有10天·紧止盈止损, set: {decision: daily, entry_window: 1, hold: 10, tp_fixed: 0.05, sl_fixed: 0.04, exit_by_cat.2.tp_fixed: 0.05, exit_by_cat.2.sl_fixed: 0.03, exit_by_cat.3.tp_fixed: 0.07, exit_by_cat.3.sl_fixed: 0.04}}
+        - {label: 每日·持有5天·紧止盈止损, set: {decision: daily, entry_window: 1, hold: 5, tp_fixed: 0.05, sl_fixed: 0.04, exit_by_cat.2.tp_fixed: 0.05, exit_by_cat.2.sl_fixed: 0.03, exit_by_cat.3.tp_fixed: 0.07, exit_by_cat.3.sl_fixed: 0.04}}
+        - {label: 每日·持有20天·趋势过滤MA200, set: {decision: daily, entry_window: 1, hold: 20, trend_ma: 200}}
+        - {label: 每日·持有20天·紧止盈止损·趋势过滤, set: {decision: daily, entry_window: 1, hold: 20, trend_ma: 200, tp_fixed: 0.05, sl_fixed: 0.04, exit_by_cat.2.tp_fixed: 0.05, exit_by_cat.2.sl_fixed: 0.03, exit_by_cat.3.tp_fixed: 0.07, exit_by_cat.3.sl_fixed: 0.04}}
+        - {label: 每周·持有20天, set: {hold: 20}}
+result_label: 本次最优
+compare:
+  - {id: v3, label: v3 现行, policy: policy.json}
+  - {id: v4C, label: v4C, policy: policy_v4c.json}
