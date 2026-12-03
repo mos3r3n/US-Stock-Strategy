@@ -2,6 +2,10 @@
 
 ## 2026-12-03
 
+**本地仪表板**
+- `tools/build_dashboard.py` 与 `Dashboard.command`：在 Mac 上离线查看同一份仪表板（单个 HTML 文件，或 `--serve` 本地服务）。
+- `dash/index.html` 同步为当前仪表板页面（含“v4 对照”页和“模拟盘当前持仓”表）。
+
 **整理与文档**
 - 目录重排：研究归入 `research/`（按日期），旧版本归入 `archive/`。日常运行的脚本留在根目录不动（定时任务按这些路径取文件）。
 - 新文档：`README.md`、`docs/STRATEGY.md`、`docs/RESULTS.md`、`docs/PIPELINE.md`、`docs/TRAINING.md`、`docs/RESEARCH_LOG.md`、本文件。

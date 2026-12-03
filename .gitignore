@@ -15,3 +15,6 @@ dash/my_*
 archive_*/real_*
 archive_*/dash/real_*
 archive_*/dash/v2_orders.json
+
+# generated local dashboard (tools/build_dashboard.py)
+dashboard.html

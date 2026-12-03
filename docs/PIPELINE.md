@@ -65,6 +65,18 @@ git add . && git commit -m "update $(date +%F)" && git push
 
 “真实账户”“我的交易”两个页签已隐藏，对应的数据集为空。
 
+### 在 Mac 上本地查看
+
+`tools/build_dashboard.py` 把 `dash/index.html`、全部 `dash/*.json`、d3（`tools/vendor/`，ISC 许可）和一个小运行时打包成一个独立的 `dashboard.html`：
+
+- 运行时模拟 Claude 仪表板的接口（`dash.data`、`dash.onData`、`dash.calc`、`dash.params` 等），所以页面代码不用改，两边显示一致。
+- 不联网，也不上传任何东西；跟随系统深浅色。
+- `--open`：生成后用浏览器打开（`Dashboard.command` 就是这条命令）。
+- `--serve PORT`：只监听 127.0.0.1 的本地服务，每次刷新都重新读取 `dash/*.json`。
+- `dashboard.html` 是生成文件，已写入 `.gitignore`。
+
+修改仪表板页面时，先改 Claude 仪表板，再把页面代码同步到 `dash/index.html`，两边才会一致。
+
 ## 5. 风险提示（`dash/alerts.json`）
 
 | 级别 | 种类 | 条件 |
