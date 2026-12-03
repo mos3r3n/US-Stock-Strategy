@@ -6,6 +6,8 @@
 - 新的模拟开关（默认不变，v3 / v4 输出与之前逐字节相同）：`exec_prices: split`（按实际成交价成交、止盈止损和估值，现金股息在除息日记入，股息由 `load.dividends` 从复权因子算出）、`fill_day_exits`（成交当天查哪些卖出）、`fill_buffer`（成交要求最低价低于限价多少）、`stop_slip`（止损滑点）、`apply_cash_spread`（现金利率扣 0.3%）。
 - `configs/experiments/execution_check.yaml`：v3 / v4 在这些假设下逐项和叠加的对比。训练期结论不变；v3 的冻结后成绩依赖一次重仓微软，很脆弱，v4 稳定得多。
 - `tools/audit_prices.py`：行情完整性、OHLC 一致性、股息事件、大幅调整、实际成交价重放影响，写到 `reports/`。
+- `tests/test_core.py`：13 个单元测试，在构造的价格路径上逐个验证模拟开关确实改变成交 / 卖出，默认值与现行做法一致，股息接口、v4 名单和配置检查（发现并补上了参数说明表里缺的 `cat_weight`、`exit_by_cat`）。
+- Carhart 归因增加 α 的 95% 置信区间（Newey-West）。
 - `tools/build_metadata.py`：`metadata/security_master.csv`、`metadata/universe_history.csv`；文档明确标注“固定股票池回溯”。
 
 **文档与训练框架整理；中英文文档**

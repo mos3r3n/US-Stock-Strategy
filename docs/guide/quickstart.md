@@ -27,6 +27,8 @@ python3 -m trainer eval configs/experiments/compare_current.yaml          # 对�
 python3 -m trainer run  configs/experiments/v4_cap_grid.yaml --workers 4  # 网格搜索（约 1 分钟）
 ```
 
+测试：`python3 -m unittest discover tests`（约 2 秒），检查数据接口、模拟开关和配置检查。
+
 新实验：复制 `configs/experiments/` 里的一个 YAML，改搜索空间或约束后运行。见 [训练框架](training.md)。
 
 ## 项目结构

@@ -95,6 +95,8 @@ P = [
     _p('tp_fixed', 'exit', 'search', 'Take profit at fill x (1 + tp_fixed), except categories overridden in exit_by_cat', 'number; now 0.10',
        '止盈：成交价 × (1 + tp_fixed)；exit_by_cat 覆盖的类别除外', '小数；现行 0.10', 'live.track'),
     _p('sl_fixed', 'exit', 'search', 'Stop loss at fill x (1 - sl_fixed)', 'number; now 0.08', '止损：成交价 × (1 − sl_fixed)', '小数；现行 0.08', 'live.track'),
+    _p('exit_by_cat', 'exit', 'search', 'Per-category exits {category: {tp_fixed, sl_fixed, trail}} overriding tp_fixed / sl_fixed', '{category: {...}}',
+       '按类别覆盖止盈止损 {类别: {tp_fixed, sl_fixed, trail}}', '{类别: {...}}', 'portfolio.simulate -> live.track'),
     _p('exit_by_cat.<c>.tp_fixed', 'exit', 'search', 'Take profit for one category', 'number; big tech 0.08, semis 0.12',
        '某一类单独的止盈比例', '小数；科技 0.08，半导体 0.12', 'portfolio.simulate -> live.track'),
     _p('exit_by_cat.<c>.sl_fixed', 'exit', 'search', 'Stop loss for one category', 'number; big tech and semis 0.04',
@@ -123,6 +125,8 @@ P = [
        '现金利息按国库券利率减去 cash_spread 计算', 'true / false（默认 false）', 'portfolio.simulate', [True, False]),
     # ---------------------------------------------------------------- sizing and cash
     _p('capital', 'sizing', 'meta', 'Starting capital (trainer uses settings.capital)', 'USD; 90000', '起始本金（trainer 用 settings.capital）', '美元；90000', 'portfolio.simulate'),
+    _p('cat_weight', 'sizing', 'search', 'Capital weight of each category {category: share}; see cat_weight.<c>', '{"1".."5": number}',
+       '每类占本金的比例 {类别: 比例}；见 cat_weight.<c>', '{类别: 小数}', 'portfolio.weights'),
     _p('cat_weight.<c>', 'sizing', 'search', 'Share of capital per category; 0 = the category is not traded', 'number; now big tech 0.3, semis 0.2, cyclical 0.2, others 0',
        '每类占本金的比例；0 = 这一类不交易', '小数；现行 科技 0.3、半导体 0.2、周期 0.2，其余 0', 'portfolio.weights'),
     _p('slot_mult', 'sizing', 'search', 'Order size = capital x stock weight / max_positions x slot_mult (stock weights are 1/sigma within a category)', 'number; v3 2, v4 3',
@@ -155,7 +159,7 @@ def find(path):
     for rx, p in _RX:
         if rx.match(path): return p
     head = path.split('.')[0]
-    if head in ('pit_rule', 'picks', 'picks_schedule', 'cats', 'cn', 'qt', 'probs', 'catname', 'cat_weight', 'exit_by_cat'):
+    if head in ('pit_rule', 'picks', 'picks_schedule', 'cats', 'cn', 'qt', 'probs', 'catname'):
         return next((p for p in P if p['path'] == head), None)
     return None
 

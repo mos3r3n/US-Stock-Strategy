@@ -212,7 +212,8 @@ def carhart():
             for model, cols in [('Carhart 四因子', ['mkt_rf', 'smb', 'hml', 'mom']), ('四因子 + QQQ', ['mkt_rf', 'smb', 'hml', 'mom', 'qqq'])]:
                 Z = D[['mkt_rf', 'smb', 'hml', 'mom']].assign(qqq=qq)[cols].values
                 bt, t, r2 = nw_ols(y, Z)
-                row = dict(span=span, strategy=name, model=model, days=len(y), alpha_ann=bt[0] * 252, t_alpha=t[0], r2=r2)
+                se = abs(bt[0] / t[0]) * 252 if t[0] else float('nan')   # Newey-West standard error of the annualised alpha
+                row = dict(span=span, strategy=name, model=model, days=len(y), alpha_ann=bt[0] * 252, t_alpha=t[0], alpha_lo=bt[0] * 252 - 1.96 * se, alpha_hi=bt[0] * 252 + 1.96 * se, r2=r2)
                 for c, v, tv in zip(cols, bt[1:], t[1:]): row[c] = v; row['t_' + c] = tv
                 rows.append(row)
     O = pd.DataFrame(rows); O.to_csv(os.path.join(HERE, 'carhart.csv'), index=False); print(O.round(3).to_string())

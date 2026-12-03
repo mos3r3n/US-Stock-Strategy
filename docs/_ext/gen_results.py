@@ -499,10 +499,11 @@ def validation():
     C = pd.read_csv(os.path.join(D, 'carhart.csv'))
     def f(v, tt): return '—' if pd.isna(v) else (f'{v:.2f}（{tt:.1f}）' if LANG == 'zh' else f'{v:.2f} ({tt:.1f})')
     rows = [[tr(r.span.split(' ')[0]), tr(r.strategy), tr(r.model), (f'{r.alpha_ann:+.1%}（{r.t_alpha:.1f}）' if LANG == 'zh' else f'{r.alpha_ann:+.1%} ({r.t_alpha:.1f})'),
+             (f'{r.alpha_lo:+.1%} ~ {r.alpha_hi:+.1%}' if 'alpha_lo' in C else '—'),
              f(r.mkt_rf, r.t_mkt_rf), f(r.smb, r.t_smb), f(r.hml, r.t_hml), f(r.mom, r.t_mom), f(r.qqq, r.t_qqq) if 'qqq' in C and not pd.isna(r.qqq) else '—', f'{r.r2:.2f}']
             for r in C.itertuples() if not (r.strategy.startswith('70%') and 'QQQ' in r.model)]
-    write('val_carhart.md', table(t(['区间', '策略', '模型', '年化 α（t 值）', '市场', '规模 SMB', '价值 HML', '动量 MOM', 'QQQ', 'R²'],
-                                    ['Period', 'Strategy', 'Model', 'Alpha p.a. (t)', 'Market', 'Size SMB', 'Value HML', 'Momentum MOM', 'QQQ', 'R²']), rows, ['---'] * 3 + ['---:'] * 7)
+    write('val_carhart.md', table(t(['区间', '策略', '模型', '年化 α（t 值）', 'α 的 95% 置信区间', '市场', '规模 SMB', '价值 HML', '动量 MOM', 'QQQ', 'R²'],
+                                    ['Period', 'Strategy', 'Model', 'Alpha p.a. (t)', 'Alpha 95% CI', 'Market', 'Size SMB', 'Value HML', 'Momentum MOM', 'QQQ', 'R²']), rows, ['---'] * 3 + ['---:'] * 8)
           + t('\n括号里是 Newey-West t 值（5 天滞后），|t| > 2 大致相当于 5% 显著。因子数据来自 Kenneth French 数据库（`data/ff_factors_daily.csv`）。\n',
               '\nNewey-West t-statistics (5 lags) in brackets; |t| > 2 is roughly significant at 5%. Factor data from the Kenneth French library (`data/ff_factors_daily.csv`).\n'))
 

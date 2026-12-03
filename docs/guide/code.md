@@ -28,6 +28,7 @@
 | `tools/build_docs.py` | 构建文档站（中文和英文两套） | `docs/` | `docs/_build/html` |
 | `tools/local_update.sh`、`tools/docs_autobuild.sh` | 本机重算报告并重建文档；安装 / 卸载自动重建 | — | — |
 | `tools/fill_fetch.py` | 生成可以粘贴到浏览器控制台的取数脚本 | — | — |
+| `tests/test_core.py` | 单元测试：股息接口、每个模拟开关在已知价格路径上的效果、默认值等于现行做法、v4 名单可复现、配置检查。`python3 -m unittest discover tests` | — | — |
 | `tools/audit_prices.py` | 行情完整性与股息、复权审计；实际成交价重放的影响 | 行情 | `reports/` |
 | `tools/build_metadata.py` | 证券主表和每年股票池名单 | 行情、两个策略文件 | `metadata/` |
 | `docs/_ext/gen_results.py`、`curves.py` | 构建文档时生成表格和收益曲线数据 | `dash/`、`research/` | `docs/_generated/` |

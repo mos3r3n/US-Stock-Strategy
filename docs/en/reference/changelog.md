@@ -8,6 +8,8 @@ The Chinese changelog has the full detail; this is the English summary.
 - New simulation switches (defaults unchanged; v3 / v4 output byte-for-byte the same): `exec_prices: split` (fills, exits and marks on as-traded prices, cash dividends credited on ex-dates, dividends derived from the adjustment factor by `load.dividends`), `fill_day_exits`, `fill_buffer`, `stop_slip`, `apply_cash_spread`.
 - `configs/experiments/execution_check.yaml`: v3 / v4 under each assumption and all together. Training conclusions hold; v3's post-freeze result depends on one heavy MSFT position and is fragile, v4 is far more stable.
 - `tools/audit_prices.py`: price integrity, OHLC consistency, dividend events, large adjustments and the impact of as-traded prices, written to `reports/`.
+- `tests/test_core.py`: 13 unit tests checking on constructed price paths that each simulation switch really changes fills / exits, that defaults equal the policy in use, plus the dividend interface, v4 lists and config checks (they found `cat_weight` and `exit_by_cat` missing from the parameter reference, now added).
+- The Carhart attribution reports a 95% confidence interval for alpha (Newey-West).
 - `tools/build_metadata.py`: `metadata/security_master.csv`, `metadata/universe_history.csv`; the docs now label every backtest a "fixed-universe retrospective backtest".
 
 **Docs and training framework; Chinese and English docs**

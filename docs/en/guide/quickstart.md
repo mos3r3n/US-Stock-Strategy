@@ -27,6 +27,8 @@ python3 -m trainer eval configs/experiments/compare_current.yaml          # comp
 python3 -m trainer run  configs/experiments/v4_cap_grid.yaml --workers 4  # grid search (about 1 minute)
 ```
 
+Tests: `python3 -m unittest discover tests` (about 2 seconds) check the data interface, the simulation switches and the config checks.
+
 New experiment: write a YAML in `configs/experiments/` with a search space or constraints and run it. See [Training and research](training.md).
 
 ## Project layout

@@ -28,6 +28,7 @@ What each file in the project does, what it reads and writes, and how one weekly
 | `tools/build_docs.py` | builds this site (Chinese and English) | `docs/`, `docs/en/` | `docs/_build/html` |
 | `tools/local_update.sh`, `tools/docs_autobuild.sh` | recompute the reports locally and rebuild the docs; install / remove the auto-rebuild | — | — |
 | `tools/fill_fetch.py` | writes a fetch script to paste into the browser console | — | — |
+| `tests/test_core.py` | unit tests: dividend interface, each simulation switch on a known price path, defaults equal the policy in use, v4 lists reproducible, config checks. `python3 -m unittest discover tests` | — | — |
 | `tools/audit_prices.py` | price integrity, dividend and adjustment audit; impact of as-traded prices | prices | `reports/` |
 | `tools/build_metadata.py` | security master and yearly universe lists | prices, both policies | `metadata/` |
 | `docs/_ext/gen_results.py`, `curves.py` | generate the tables and chart data at build time, in the build's language | `dash/`, `research/` | `_generated/`, `_static/gen/` |
