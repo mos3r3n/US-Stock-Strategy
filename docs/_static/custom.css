@@ -1,6 +1,8 @@
 /* 表格数字等宽、窄屏可横向滚动 */
 article table.docutils { font-variant-numeric: tabular-nums; font-size: 0.86rem; }
 article .table-wrapper { overflow-x: auto; }
+article table.docutils th, article table.docutils td { white-space: nowrap; }
+article table.docutils td:last-child { white-space: normal; }
 article img[src$=".svg"] { background: #fff; border-radius: 6px; padding: 4px; width: 100%; }
 .callout-disclaimer { border-left: 3px solid #a86b12; padding-left: .8rem; color: var(--color-foreground-secondary); }
 
@@ -52,3 +54,7 @@ body[data-theme="dark"] .up { color: #6cc28f; } body[data-theme="dark"] .dn { co
 .ts-table th, .ts-table td { padding: .28rem .5rem; border-bottom: 1px solid var(--color-background-border); text-align: right; white-space: nowrap; }
 .ts-table th { color: var(--color-foreground-secondary); font-weight: 600; }
 .ts-table .l, .ts-table th:first-child { text-align: left; }
+
+/* 宽表格多：大屏时把正文区加宽（Furo 默认 46em） */
+@media (min-width: 76em) { .content { width: 58em; } }
+@media (min-width: 97em) { .content { width: 64em; } }

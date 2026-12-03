@@ -11,3 +11,5 @@ python3 v4.py || echo "WARNING: v4.py failed (v4 comparison not updated)"
 python3 daily_check.py "$1"      # risk alerts -> dash/alerts.json
 # volume and macro context: display and reminders only, never read by the strategy
 python3 context.py "$1" || echo "WARNING: context.py failed (volume/macro not updated)"
+# rebuild the docs site from the fresh dash/*.json when Sphinx is installed (skipped in the cloud routine)
+if [ -f tools/build_docs.py ] && python3 -c "import sphinx, myst_parser, furo" 2>/dev/null; then python3 tools/build_docs.py --quiet || echo "WARNING: docs build failed"; fi

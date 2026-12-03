@@ -35,12 +35,13 @@ v4A（单股 ≤15%）和 v4C（单股 ≤10%、每类每周 2 只、额度 ×3�
 ```{include} _generated/alerts.md
 ```
 
-[打开交互仪表板（离线版）](_static/dashboard.html)：与 Claude 仪表板同一份页面，含下周推荐、持仓、交易记录、宏观与成交量。
-
 ## 从这里开始
 
 ```{raw} html
 <div class="navcards">
+<a href="daily/orders.html"><b>下单与持仓</b><span>下周推荐买单、模拟盘持仓、全部代表股状态</span></a>
+<a href="daily/trades.html"><b>交易记录</b><span>模拟盘每一笔成交、胜率与盈亏比</span></a>
+<a href="daily/macro.html"><b>宏观与成交量</b><span>数据发布日程、利率通胀就业、量比</span></a>
 <a href="strategy/rules.html"><b>策略规则</b><span>股票池、每周选股、限价买入、止盈止损、仓位</span></a>
 <a href="results/performance.html"><b>表现</b><span>任选区间与策略的收益曲线，v3 与基准、各候选方案</span></a>
 <a href="results/research.html"><b>研究过程</b><span>单股上限网格、重新训练、防过拟合约定</span></a>
@@ -48,6 +49,15 @@ v4A（单股 ≤15%）和 v4C（单股 ≤10%、每类每周 2 只、额度 ×3�
 <a href="guide/pipeline.html"><b>数据与运行流程</b><span>每日流程、定时任务、仪表板、风险提示</span></a>
 <a href="guide/training.html"><b>训练框架</b><span>python3 -m trainer 与 YAML 配置</span></a>
 </div>
+```
+
+```{toctree}
+:caption: 每日
+:hidden:
+
+daily/orders
+daily/trades
+daily/macro
 ```
 
 ```{toctree}

@@ -4,7 +4,7 @@
 
 > 仅供研究参考，不构成投资建议。回测用今天的百强名单回溯，有幸存者偏差。
 
-仪表板：Claude 私有页面 https://claude.ai/artifact/81zFaje8gUwnx6W4TB5mq1 ；也可以在 Mac 上离线打开（双击 `Dashboard.command`，见下）。
+看结果：在 Mac 上双击 `Docs.command`，用最新数据重建并打开文档站（首页、下单与持仓、交易记录、宏观、回测、研究都在里面）。手机上可以看 Claude 仪表板：https://claude.ai/artifact/81zFaje8gUwnx6W4TB5mq1
 
 ## 当前状态（2026-12-03）
 
@@ -35,17 +35,6 @@ python3 research/2026-12-03_v4_cap/cap_test.py
 python3 research/2026-12-03_v4_retrain/retrain.py
 ```
 
-### 在 Mac 上看仪表板（不需要 Claude、不联网）
-
-在访达里双击项目文件夹中的 `Dashboard.command`，或在终端运行：
-
-```bash
-python3 tools/build_dashboard.py --open        # 生成 dashboard.html 并用浏览器打开
-python3 tools/build_dashboard.py --serve 8765  # 或：本地服务，刷新页面即读最新数据
-```
-
-和 Claude 仪表板是同一份页面代码（`dash/index.html`），数据来自项目里的 `dash/*.json`，只用 Python 标准库。每日检查把新数据写回后，重新双击一次即可看到最新结果。
-
 平时由两个 Claude 定时任务自动完成上面 1–2 步并更新仪表板：每日风险检查（周二至周五）和周一周报。见 [docs/guide/pipeline.md](docs/guide/pipeline.md)。
 
 ## 目录
@@ -64,9 +53,8 @@ fetch_recent.js        浏览器里拉雅虎日线（由定时任务或 tools/fi
 fetch_macro.js         浏览器里取 FRED 宏观数据与 FOMC 日程（周一周报用）
 run.sh                 一次跑完全部步骤
 tools/fill_fetch.py    生成可直接粘贴到浏览器控制台的 fetch 脚本
-tools/build_dashboard.py  生成本地离线仪表板 dashboard.html（Dashboard.command 双击即用）
 data/                  行情（2014-01 起）、财报日期、宏观数据缓存
-dash/                  仪表板数据（JSON）和页面模板 index.html
+dash/                  每日数据（JSON），文档站和 Claude 仪表板都从这里读；index.html 是 Claude 仪表板页面的备份
 docs/                  Sphinx 文档站：strategy/ results/ guide/ reference/；_ext/ 生成表格与曲线数据；用 tools/build_docs.py 构建
 research/              研究记录（按日期）：v3 重训、v4 单股上限、v4 重新训练
 archive/               旧版本（v1、v2、v2b）与 2015–2025 重训流程

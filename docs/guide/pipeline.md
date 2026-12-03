@@ -50,32 +50,22 @@ bash run.sh <us_prices_update.json.gz>
 git add . && git commit -m "update $(date +%F)" && git push
 ```
 
-## 4. 仪表板
+## 4. 查看结果：文档站与 Claude 仪表板
 
-仪表板是一个 Claude 私有页面，页面代码存在它自己的数据库里（`dash/index.html` 是一份本地副本）。每个数据集指向一份上传的 JSON 文件：
+同一份 `dash/*.json` 有两个出口，内容一致：
 
-| 页签 | 数据集（= `dash/*.json`） |
-|---|---|
-| 概览 | alerts、market、portfolio、meta |
-| 下单与持仓 | picks（下周推荐、全部代表股）、trades（模拟盘交易记录、当前持仓） |
-| v4 对照 | v4_summary、v4_positions、v4_orders、v4_curve |
-| 回测 | equity、stats、attribution |
-| 宏观与成交量 | macro、macro_monthly、macro_events、volume、volume_daily |
-| 规则 | meta |
+| 本文档站（`docs/`） | Claude 仪表板 | 数据（`dash/*.json`） |
+|---|---|---|
+| 首页 | 概览 | alerts、market、portfolio、meta |
+| 每日 → 下单与持仓 | 下单与持仓 | picks、trades |
+| 每日 → 交易记录 | 下单与持仓 | trades |
+| 每日 → 宏观与成交量 | 宏观与成交量 | macro、macro_monthly、macro_events、volume |
+| 策略 → v4 候选 | v4 对照 | v4_summary、v4_positions、v4_orders、v4_curve |
+| 结果 → 表现 | 回测 | equity、stats、attribution（文档站另有全部策略的交互曲线） |
+| 策略 → 规则 | 规则 | meta |
 
-“真实账户”“我的交易”两个页签已隐藏，对应的数据集为空。
-
-### 在 Mac 上本地查看
-
-`tools/build_dashboard.py` 把 `dash/index.html`、全部 `dash/*.json`、d3（`tools/vendor/`，ISC 许可）和一个小运行时打包成一个独立的 `dashboard.html`：
-
-- 运行时模拟 Claude 仪表板的接口（`dash.data`、`dash.onData`、`dash.calc`、`dash.params` 等），所以页面代码不用改，两边显示一致。
-- 不联网，也不上传任何东西；跟随系统深浅色。
-- `--open`：生成后用浏览器打开（`Dashboard.command` 就是这条命令）。
-- `--serve PORT`：只监听 127.0.0.1 的本地服务，每次刷新都重新读取 `dash/*.json`。
-- `dashboard.html` 是生成文件，已写入 `.gitignore`。
-
-修改仪表板页面时，先改 Claude 仪表板，再把页面代码同步到 `dash/index.html`，两边才会一致。
+- **文档站**在你的 Mac 上构建，表格和图都在构建时从 `dash/*.json` 生成。每日检查把新数据写回项目文件夹后，双击 `Docs.command` 就会重建并打开，看到的就是最新数据；手动运行 `bash run.sh` 时，如果装了 Sphinx，也会顺带重建文档。
+- **Claude 仪表板**由定时任务上传数据，适合在手机上看。页面代码存在仪表板自己的数据库里，`dash/index.html` 是一份本地副本，只作备份。“真实账户”“我的交易”两个页签已隐藏，对应的数据集为空。
 
 ## 5. 风险提示（`dash/alerts.json`）
 

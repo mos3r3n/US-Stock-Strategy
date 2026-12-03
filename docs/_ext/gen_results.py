@@ -6,7 +6,7 @@
   docs/_generated/*.md         被各页面 ``{include}``
   docs/_static/gen/curves.js   交互收益曲线的数据（内嵌，file:// 也能打开）
   docs/_static/gen/d3.min.js   d3（从 tools/vendor 复制）
-  docs/_static/dashboard.html  离线仪表板
+  docs/_static/gen/macro.svg    宏观月度图
 任何一步缺数据只写一行说明，不让构建失败。"""
 import json, os, shutil, sys, datetime as dt
 
@@ -75,6 +75,97 @@ def v4_orders():
     if O: out += ['\n**下周新单**\n', table(['方案', '排序', '股票', '限价', '股数', '金额', '止盈价', '止损价'],
         [[r['ver'], r['rank'], f"{r['cn']}（{r['s']}）", r['buy'], r['shares'], num(r['amount']), r['tp'], r['sl']] for r in O], ['---', '---:', '---'] + ['---:'] * 5)]
     write('v4_book.md', '\n'.join(out) or '_没有数据。_\n')
+
+
+# ---------------------------------------------------------------- 每日页面（原 Claude 仪表板的内容）
+def asof_line():
+    M = _j('meta'); return f"数据截至 **{M[0]['asof']}** 美东收盘。" if M else ''
+
+def orders():
+    K = _j('picks'); P = _j('portfolio'); M = _j('meta')
+    if not K: return write('orders.md', '_没有 dash/picks.json。_\n')
+    rk = sorted([k for k in K if k.get('rank')], key=lambda k: k['rank'])
+    hold = M[0]['hold'] if M else 63
+    out = [asof_line() + f" 限价单下周 5 个交易日内有效；成交后同时挂止盈和止损，都没触发就在第 {hold} 个交易日收盘卖出。按本周跌幅（以波动率折算）从大到小排序，每类每周最多 1 只。\n"]
+    if rk:
+        out.append(table(['排序', '股票', '现价', '限价买入', '股数', '金额', '止盈价', '止盈', '止损价', '止损', '下次财报', '提醒'],
+            [[k['rank'], f"{k['cn']}（{k['s']}）", k['price'], k['buy'], k['shares'], num(k['amount']), k['tp'], f"+{k['tp_pct']:.0%}", k['sl'], f"{k['sl_pct']:.0%}", k['earn'], k['earn_note'] or ''] for k in rk],
+            ['---:', '---'] + ['---:'] * 9 + ['---']))
+        if P: out.append(f"\n合计 **{num(P[0]['next_total'])}** 美元；本月已用 {P[0]['month_used']}/{P[0]['monthly_max']} 笔。\n")
+    else:
+        out.append('本周没有推荐：候选都已满仓、被暂停，或本月名额已用完。\n')
+    write('orders.md', '\n'.join(out))
+
+def holdings():
+    T = _j('trades')
+    if not T: return write('holdings.md', '_没有 dash/trades.json。_\n')
+    H = [t for t in T if t['status'] == '持仓中']
+    if not H: return write('holdings.md', '模拟盘目前没有个股持仓。\n')
+    rows = [[f"{t['cn']}（{t['s']}）", t['fill_date'], t['buy'], t['shares'], num(t['buy'] * t['shares']), t['exit'], num(t['exit'] * t['shares']),
+             num((t['exit'] - t['buy']) * t['shares']), pct(t['ret']), t['tp'], t['sl']] for t in H]
+    write('holdings.md', table(['股票', '买入日', '买入价', '股数', '成本', '现价', '市值', '浮动盈亏', '收益', '止盈价', '止损价'], rows, ['---', '---'] + ['---:'] * 9)
+          + '\n成本 = 买入价 × 股数，市值 = 最新收盘价 × 股数；收益扣除往返成本。\n')
+
+def picks_all():
+    K = _j('picks')
+    if not K: return write('picks_all.md', '_没有 dash/picks.json。_\n')
+    short = {1: '医药', 2: '科技', 3: '半导体', 4: '防御消费', 5: '周期'}
+    rows = [[f"{k['cn']}（{k['s']}）", short.get(k['cat'], k['cat']), k['status'], k['price'], pct(k['wk']), pct(k['m1']), pct(k['vol_ann'], False),
+             k['w_lo'], k['w_hi'], k['q_lo'], k['q_hi'], k['earn']] for k in sorted(K, key=lambda k: k['cat'])]
+    write('picks_all.md', table(['股票', '类别', '本周状态', '现价', '本周', '近1月', '年化波动', '1周下沿', '1周上沿', '1季下沿', '1季上沿', '下次财报'], rows,
+                                ['---', '---', '---'] + ['---:'] * 9)
+          + '\n“下沿 / 上沿”：以最新收盘价为起点，未来一段时间最低价的 10% 分位和最高价的 90% 分位（约 80% 的情况落在其间）。“近一年亏损·暂停”：这只股票过去 52 周已平仓的策略交易平均亏损，暂停下新单。\n')
+
+def trades():
+    T = _j('trades')
+    if not T: return write('trades.md', '_没有 dash/trades.json。_\n')
+    C = [t for t in T if t['status'] != '持仓中']
+    if C:
+        n = len(C); win = sum(1 for t in C if t['ret'] > 0); avg = sum(t['ret'] for t in C) / n
+        by = {}
+        for t in C: by[t['status']] = by.get(t['status'], 0) + 1
+        gains = sum(t['ret'] for t in C if t['ret'] > 0); losses = -sum(t['ret'] for t in C if t['ret'] < 0)
+        head = (f"已平仓 **{n}** 笔：" + '、'.join(f'{k} {v} 笔' for k, v in sorted(by.items(), key=lambda x: -x[1]))
+                + f"。胜率 {win / n:.0%}，每笔平均收益 {pct(avg)}，盈亏比（盈利合计 ÷ 亏损合计，按收益率）{gains / losses:.2f}。持仓中 {len(T) - n} 笔。\n")
+    else: head = ''
+    rows = [[f"{t['cn']}（{t['s']}）", t['fill_date'], t['buy'], t['shares'], t['status'], t['exit_date'], t['exit'], pct(t['ret'])] for t in T]
+    write('trades.md', head + '\n' + table(['股票', '买入日', '买入价', '股数', '状态', '卖出日', '卖出价 / 现价', '收益'], rows, ['---', '---', '---:', '---:', '---', '---', '---:', '---:']))
+
+def macro():
+    M, E = _j('macro'), _j('macro_events')
+    out = []
+    if E:
+        out += ['### 未来的数据发布与议息\n', table(['日期（美东）', '事件', '说明', '距今交易日'], [[e['date'], e['label'], e['note'], e['tdays']] for e in E], ['---', '---', '---', '---:']),
+                '\n3 个交易日以内的会出现在风险提示里。\n']
+    if M:
+        fmtv = lambda r: '—' if r['value'] is None else (f"{r['value']:,.0f}" if r['unit'] == '千人' else f"{r['value']:.2f}")
+        chg = lambda r: '—' if r.get('chg') is None else f"{r['chg']:+.2f} {r.get('chg_unit') or ''}".strip()
+        for g in dict.fromkeys(r['group'] for r in M):
+            out += [f'### {g}\n', table(['指标', '最新', '单位', '时间', '较上期', '说明'],
+                    [[r['label'], fmtv(r), r['unit'], r['period'], chg(r), r.get('note') or ''] for r in M if r['group'] == g], ['---', '---:', '---', '---', '---:', '---'])]
+    out.append('\n来源：FRED（圣路易斯联储）与美联储官网，每周一更新。只作参考，不进入任何买卖规则。\n')
+    write('macro.md', '\n'.join(out) if (M or E) else '_没有宏观数据（dash/macro.json）。_\n')
+
+def macro_chart():
+    import matplotlib; matplotlib.use('Agg'); import matplotlib.pyplot as plt, pandas as pd
+    D = _j('macro_monthly')
+    if not D: return
+    d = pd.DataFrame(D); d['month'] = pd.to_datetime(d.month)
+    plt.rcParams.update({'font.size': 9, 'axes.spines.top': False, 'axes.spines.right': False, 'axes.grid': True, 'grid.alpha': .3, 'svg.fonttype': 'none'})
+    fig, ax = plt.subplots(1, 2, figsize=(10, 3.2))
+    for k, lab, c in [('cpi_yoy', 'CPI YoY', '#4e79a7'), ('core_pce_yoy', 'Core PCE YoY', '#f28e2b'), ('fed_upper', 'Fed funds (upper)', '#59a14f'), ('dgs10', '10Y Treasury', '#9c755f')]:
+        ax[0].plot(d.month, d[k], label=lab, color=c, lw=1.4)
+    ax[0].set_ylabel('%'); ax[0].legend(frameon=False, fontsize=8, ncol=2)
+    ax[1].plot(d.month, d.unrate, color='#e15759', lw=1.4, label='Unemployment rate (%)'); ax[1].legend(frameon=False, fontsize=8)
+    fig.tight_layout(); os.makedirs(STATIC, exist_ok=True); fig.savefig(os.path.join(STATIC, 'macro.svg')); plt.close(fig)
+
+def volume():
+    V = _j('volume')
+    if not V: return write('volume.md', '_没有 dash/volume.json。_\n')
+    rows = [[r['group'], f"{r['name']}（{r['s']}）", r['close'], pct(r['chg']), f"{r['vol']:,}", f"{r['avg20']:,}",
+             '—' if r['ratio'] is None else f"{r['ratio']:.2f}", '—' if r.get('wk_ratio') is None else f"{r['wk_ratio']:.2f}", r['flag']] for r in V]
+    write('volume.md', table(['组', '股票', '收盘', '当日', '成交量', '20 日均量', '量比', '近5日量比', '标记'], rows, ['---', '---'] + ['---:'] * 6 + ['---'])
+          + '\n量比 = 当日成交量 ÷ 之前 20 日平均。下跌且量比 ≥ 2 标为“放量下跌”，会出现在风险提示里。只作参考，不进入买卖规则。\n')
 
 # ---------------------------------------------------------------- 结果页
 def v3_stats():
@@ -182,13 +273,9 @@ def assets():
     data = curves.build(); data = {k: v for k, v in data.items() if k != 'fingerprint'}
     open(os.path.join(STATIC, 'curves.js'), 'w', encoding='utf-8').write('window.__CURVES__ = ' + json.dumps(data, ensure_ascii=False, separators=(',', ':')) + ';\n')
 
-def dashboard():
-    sys.path.insert(0, os.path.join(ROOT, 'tools'))
-    import build_dashboard
-    open(os.path.join(DOCS, '_static', 'dashboard.html'), 'w', encoding='utf-8').write(build_dashboard.build())
-
 def generate(app=None):
-    for f in (kpis, market, alerts, v4, v4_orders, v3_stats, attribution, experiments, compare, capgrid, policy_diff, assets, dashboard):
+    for f in (kpis, market, alerts, v4, v4_orders, orders, holdings, picks_all, trades, macro, macro_chart, volume,
+              v3_stats, attribution, experiments, compare, capgrid, policy_diff, assets):
         try: f()
         except Exception as e: print(f'[gen_results] {f.__name__} 失败：{e}')
 

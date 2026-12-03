@@ -55,9 +55,6 @@
 ## 工具
 
 ```{eval-rst}
-.. automodule:: tools.build_dashboard
-   :members: build, load_data
-
 .. automodule:: tools.fill_fetch
    :members: fill
 ```
