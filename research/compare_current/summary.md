@@ -1,39 +1,39 @@
-# 现行策略与候选对照
+# Policies in use
 
-生成：2026-12-03 08:12　配置：`configs/experiments/compare_current.yaml`
+Generated 2026-12-03 08:28 from `configs/experiments/compare_current.yaml`
 
-不搜索，只把 compare 里的策略在全部窗口上跑一遍（python3 -m trainer eval ...）。
+No search; run the `compare` policies on all windows.
 
-评分：评分窗口（train_2015_18, train_2019_22, train_2023_25）的 sharpe_rf 取 mean
+Score: mean of sharpe_rf over the scoring windows (train_2015_18, train_2019_22, train_2023_25)
 
-## 夏普
+## Sharpe (excess of T-bills)
 
-| 方案 | train_2015_18 | train_2019_22 | train_2023_25 | train_full | reference |
+| variant | train_2015_18 | train_2019_22 | train_2023_25 | train_full | reference |
 |---|---|---|---|---|---|
-| v3 现行（冻结） | 1.09 | 0.86 | 1.94 | 1.12 | 1.00 |
-| v4 候选（时点选股） | 0.93 | 0.95 | 1.95 | 1.13 | 1.66 |
+| v3 (in use, frozen) | 1.04 | 0.81 | 1.57 | 0.99 | 0.71 |
+| v4 (candidate, point-in-time picks) | 0.87 | 0.88 | 1.57 | 1.00 | 1.27 |
 
-## 年化收益
+## CAGR
 
-| 方案 | train_2015_18 | train_2019_22 | train_2023_25 | train_full | reference |
+| variant | train_2015_18 | train_2019_22 | train_2023_25 | train_full | reference |
 |---|---|---|---|---|---|
-| v3 现行（冻结） | 13.5% | 14.4% | 27.2% | 16.5% | 12.9% |
-| v4 候选（时点选股） | 10.5% | 14.9% | 26.4% | 15.8% | 16.2% |
+| v3 (in use, frozen) | 13.5% | 14.4% | 27.2% | 16.5% | 12.9% |
+| v4 (candidate, point-in-time picks) | 10.5% | 14.9% | 26.4% | 15.8% | 16.2% |
 
-## 最大回撤
+## Max drawdown
 
-| 方案 | train_2015_18 | train_2019_22 | train_2023_25 | train_full | reference |
+| variant | train_2015_18 | train_2019_22 | train_2023_25 | train_full | reference |
 |---|---|---|---|---|---|
-| v3 现行（冻结） | -15.6% | -20.7% | -15.1% | -21.6% | -8.7% |
-| v4 候选（时点选股） | -15.8% | -17.6% | -14.7% | -21.2% | -7.3% |
+| v3 (in use, frozen) | -15.6% | -20.7% | -15.1% | -21.6% | -8.7% |
+| v4 (candidate, point-in-time picks) | -15.8% | -17.6% | -14.7% | -21.2% | -7.3% |
 
-## 单股最高占比
+## Max single-stock share
 
-| 方案 | train_2015_18 | train_2019_22 | train_2023_25 | train_full | reference |
+| variant | train_2015_18 | train_2019_22 | train_2023_25 | train_full | reference |
 |---|---|---|---|---|---|
-| v3 现行（冻结） | 39% | 24% | 18% | 39% | 54% |
-| v4 候选（时点选股） | 11% | 11% | 11% | 11% | 11% |
+| v3 (in use, frozen) | 39% | 24% | 18% | 39% | 54% |
+| v4 (candidate, point-in-time picks) | 11% | 11% | 11% | 11% | 11% |
 
-role 为 reference 的窗口挑选时没有使用，但如果之前看过这段数据，就不能算真正的样本外检验。
+Windows with role: reference are never used for selection, but if that data was looked at before, they are not a true out-of-sample test.
 
-仅供研究参考，不构成投资建议。
+For research only. Not investment advice.

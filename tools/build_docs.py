@@ -1,14 +1,16 @@
-"""构建文档站（Sphinx），首页显示最新结果。不需要 docs/conf.py：设置都在下面的 SETTINGS 里。
+"""Build the docs site (Sphinx) in Chinese (docs/ -> docs/_build/html) and English (docs/en/ -> docs/_build/html/en);
+a button in the header switches between the two. No conf.py is needed: every setting is in SETTINGS / SETTINGS_EN
+below and passed to Sphinx as confoverrides.
 
-    python3 tools/build_docs.py          # 生成 docs/_build/html，打开 docs/_build/html/index.html
-    python3 tools/build_docs.py --open   # 生成后用浏览器打开（Docs.command 就是这条命令）
+    python3 tools/build_docs.py          # build docs/_build/html (open docs/_build/html/index.html)
+    python3 tools/build_docs.py --open   # build, then open it in the browser (this is what Docs.command runs)
 
-需要：python3 -m pip install --user -r docs/requirements.txt"""
+Requires: python3 -m pip install --user -r docs/requirements.txt"""
 import argparse, os, shutil, subprocess, sys, webbrowser
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); DOCS = os.path.join(ROOT, 'docs')
 OUT = os.path.join(DOCS, '_build', 'html')
-sys.path.insert(0, ROOT)                          # autodoc 导入核心模块与 trainer
-sys.path.insert(0, os.path.join(DOCS, '_ext'))    # gen_results 扩展
+sys.path.insert(0, ROOT)                          # autodoc imports the core modules and trainer
+sys.path.insert(0, os.path.join(DOCS, '_ext'))    # the gen_results extension
 
 SETTINGS = dict(
     project='美股周度回调策略', author='US-Stock-Strategy', copyright='2026 · 仅供研究参考，不构成投资建议',
@@ -16,31 +18,55 @@ SETTINGS = dict(
     extensions=['myst_parser', 'sphinx.ext.autodoc', 'sphinx.ext.napoleon', 'sphinx.ext.viewcode', 'gen_results'],
     source_suffix={'.md': 'markdown', '.rst': 'restructuredtext'},
     myst_enable_extensions=['colon_fence', 'deflist', 'attrs_inline'], myst_heading_anchors=3,
-    exclude_patterns=['_build', '_generated', 'requirements.txt', 'Thumbs.db', '.DS_Store'],
+    exclude_patterns=['_build', '_generated', 'en', 'requirements.txt', 'Thumbs.db', '.DS_Store'],
     suppress_warnings=['myst.xref_missing', 'myst.header'],
     autodoc_member_order='bysource',
-    html_theme='furo', html_title='美股周度回调策略', html_static_path=['_static'], html_css_files=['custom.css'], html_js_files=['gen/d3.min.js', 'gen/curves.js', 'charts.js', 'strat.js'],
+    html_theme='furo', html_title='美股周度回调策略', html_static_path=['_static'], html_css_files=['custom.css'], html_js_files=['gen/d3.min.js', 'gen/curves.js', 'charts.js', 'strat.js', 'lang.js'],
     html_last_updated_fmt='%Y-%m-%d', html_theme_options={'navigation_with_keys': True},
 )
 
+# English site: same settings, its own sources (docs/en), shared static files (docs/_static) plus its generated ones (docs/en/_static)
+SETTINGS_EN = dict(SETTINGS, project='US weekly pullback strategy', html_title='US weekly pullback strategy', language='en',
+                   copyright='2026 · For research only, not investment advice', html_static_path=['../_static', '_static'],
+                   exclude_patterns=['_build', '_generated', 'Thumbs.db', '.DS_Store'])
+
+def build(src, out, settings, quiet):
+    from sphinx.application import Sphinx
+    os.makedirs(os.path.join(src, '_static'), exist_ok=True)
+    app = Sphinx(src, None, out, os.path.join(DOCS, '_build', 'doctrees', os.path.basename(out)), 'html',
+                 confoverrides=settings, status=None if quiet else sys.stdout, warningiserror=False, freshenv=True)
+    app.build(); return app.statuscode
+
 def main():
-    ap = argparse.ArgumentParser(description='构建文档站')
-    ap.add_argument('--open', action='store_true', help='生成后用浏览器打开')
+    ap = argparse.ArgumentParser(description='Build the docs site (Chinese and English)')
+    ap.add_argument('--open', action='store_true', help='open in the browser after building')
     ap.add_argument('--quiet', action='store_true')
+    ap.add_argument('--lang', choices=['all', 'zh', 'en'], default='all', help='which site to build (default: both)')
     a = ap.parse_args()
     try:
-        from sphinx.application import Sphinx
+        import sphinx  # noqa: F401
     except ImportError:
-        sys.exit('缺少 Sphinx：python3 -m pip install --user -r docs/requirements.txt')
-    shutil.rmtree(os.path.join(DOCS, '_build'), ignore_errors=True)   # 生成目录，每次重建，避免改名后留下旧页面
-    app = Sphinx(DOCS, None, OUT, os.path.join(DOCS, '_build', 'doctrees'), 'html',
-                 confoverrides=SETTINGS, status=None if a.quiet else sys.stdout, warningiserror=False, freshenv=True)
-    app.build()
-    idx = os.path.join(OUT, 'index.html'); print('文档：' + os.path.relpath(idx, ROOT))
-    if a.open:
-        if sys.platform == 'darwin': subprocess.run(['open', idx])
-        else: webbrowser.open('file://' + idx)
-    sys.exit(app.statuscode)
+        sys.exit('Sphinx is missing: python3 -m pip install --user -r docs/requirements.txt')
+    code = 0
+    if a.lang in ('all', 'zh'):
+        shutil.rmtree(os.path.join(DOCS, '_build'), ignore_errors=True)   # build folder is recreated each time so renamed pages leave nothing behind
+        code = build(DOCS, OUT, SETTINGS, a.quiet)
+    if a.lang == 'en':
+        code = build(os.path.join(DOCS, 'en'), os.path.join(OUT, 'en'), SETTINGS_EN, a.quiet)
+    elif a.lang == 'all' and os.path.isdir(os.path.join(DOCS, 'en')):
+        # a second Sphinx app in the same process re-registers every node type; build English in a fresh process instead
+        code = subprocess.run([sys.executable, os.path.abspath(__file__), '--lang', 'en'] + (['--quiet'] if a.quiet else [])).returncode or code
+        return sys.exit(code) if not a.open else _open(code)
+    if a.lang != 'en':
+        print('docs: ' + os.path.relpath(os.path.join(OUT, 'index.html'), ROOT) + '  (English: ' + os.path.relpath(os.path.join(OUT, 'en', 'index.html'), ROOT) + ')')
+    _open(code) if a.open else sys.exit(code)
+
+def _open(code):
+    idx = os.path.join(OUT, 'index.html')
+    print('docs: ' + os.path.relpath(idx, ROOT) + '  (English: ' + os.path.relpath(os.path.join(OUT, 'en', 'index.html'), ROOT) + ')')
+    if sys.platform == 'darwin': subprocess.run(['open', idx])
+    else: webbrowser.open('file://' + idx)
+    sys.exit(code)
 
 if __name__ == '__main__':
     main()

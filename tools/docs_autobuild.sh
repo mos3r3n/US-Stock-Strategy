@@ -1,10 +1,10 @@
 #!/bin/bash
-# 让文档站在每日数据写回后自动更新（macOS launchd 用户任务）：先在本机重算 v3 报告与 v4 对照，再重建文档。
-#   安装：bash tools/docs_autobuild.sh install
-#   卸载：bash tools/docs_autobuild.sh uninstall
-#   状态：bash tools/docs_autobuild.sh status
-# 原理：监视 dash/meta.json（每日检查写回数据时一定会更新它），一变化就运行 tools/local_update.sh。
-# 只在你登录、电脑开着时运行；日志在 tools/docs_autobuild.log。
+# Rebuild the docs site automatically after the daily data is written back (macOS launchd user agent):
+# recompute the v3/v4 reports locally (tools/local_update.sh), then rebuild.
+#   install:   bash tools/docs_autobuild.sh install
+#   uninstall: bash tools/docs_autobuild.sh uninstall
+#   status:    bash tools/docs_autobuild.sh status
+# How: watch dash/meta.json (the daily check always rewrites it) and run tools/local_update.sh when it changes. Runs only while you are logged in and the Mac is on; log in tools/docs_autobuild.log.
 set -e
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 LABEL="com.us-strategy.docs-autobuild"

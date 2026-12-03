@@ -1,4 +1,4 @@
-"""网格搜索与逐项（坐标）搜索。相同参数 + 窗口的结果会缓存；workers > 1 时并行。"""
+"""Grid search and coordinate (one step at a time) search. Results are cached per (policy, window); runs in parallel when workers > 1."""
 import os, sys, time
 from concurrent.futures import ProcessPoolExecutor
 from . import params as PM, evaluate as EV, objective as OB
@@ -22,7 +22,7 @@ class Evaluator:
         if self.pool: self.pool.shutdown()
 
     def results(self, policies, names):
-        """policies: [PR]；返回 [{窗口名: 指标}]，只算缓存里没有的。"""
+        """policies: [PR] -> [{window: metrics}]; only uncached (policy, window) pairs are simulated."""
         todo = []
         for PR in policies:
             k = PM.key(PR)
@@ -37,7 +37,7 @@ class Evaluator:
         return [n for n, w in self.windows.items() if w.get('role') == 'score']
 
     def score_many(self, labelled, step):
-        """labelled: [(标签, PR)] → [(score, reason, 标签, PR, results)]"""
+        """labelled: [(label, PR)] -> [(score, reject_reason, label, PR, results)]"""
         names = self.score_names() + ([n for n, w in self.windows.items() if w.get('role') != 'score'] if self.settings.get('report_all_windows') else [])
         res = self.results([P for _, P in labelled], names)
         rows = []
@@ -46,14 +46,15 @@ class Evaluator:
             rows.append((sc, why, lab, P, r))
             ms = max(r[n]['max_single'] for n in self.score_names())
             dd = min(r[n]['maxdd'] for n in self.score_names())
-            self.log(f"{time.time()-self.t0:6.0f}s {step} | {lab} | 评分 {sc:.3f} 最差回撤 {dd:.1%} 单股最高 {ms:.0%}" + (f' | 淘汰：{why}' if why else ''))
+            self.log(f"{time.time()-self.t0:6.0f}s {step} | {lab} | score {sc:.3f} worst drawdown {dd:.1%} max single stock {ms:.0%}" + (f' | rejected: {why}' if why else ''))
         return rows
 
 def prepare(cfg, P):
     return PM.derive(P, cfg.get('search', {}).get('derive'))
 
 def coordinate(cfg, ev, P0):
-    """逐项搜索：每一步在当前最优参数上试该步全部选项，取评分最高者（并列取先列出的）。"""
+    """Coordinate search: at each step try every option on top of the best policy so far and keep the highest score
+    (ties go to the option listed first). Steps run in the order written in the YAML."""
     P, log = prepare(cfg, P0), []
     for st in cfg['search']['steps']:
         cands = [(lab, prepare(cfg, PM.apply(P, ch))) for lab, ch in PM.options(st)]
@@ -63,17 +64,17 @@ def coordinate(cfg, ev, P0):
             log.append(dict(step=st['name'], option=row[2], score=row[0], rejected=row[1], **flat(row[4])))
             if best is None or row[0] > best[0] + 1e-9: best = row
         if best[0] == float('-inf'):
-            ev.log(f">> {st['name']} 全部候选都不满足约束，保留原参数"); continue
-        ev.log(f">> {st['name']} 选中 {best[2]}"); P = best[3]
+            ev.log(f">> {st['name']}: every option breaks a constraint, keeping the current parameters"); continue
+        ev.log(f">> {st['name']}: picked {best[2]}"); P = best[3]
     return P, log
 
 def grid(cfg, ev, P0):
-    """全网格：search.grid 的笛卡尔积全部评估，按评分排序。"""
+    """Full grid: evaluate the cartesian product of search.grid and return the best."""
     cands = [(lab, prepare(cfg, PM.apply(P0, ch))) for lab, ch in PM.options({'grid': cfg['search']['grid']})]
     rows = ev.score_many(cands, 'grid')
     log = [dict(step='grid', option=r[2], score=r[0], rejected=r[1], **flat(r[4])) for r in rows]
     best = max(rows, key=lambda r: r[0])
-    ev.log(f'>> 网格最优 {best[2]}（评分 {best[0]:.3f}）')
+    ev.log(f'>> best in grid: {best[2]} (score {best[0]:.3f})')
     return best[3], log
 
 def flat(res):

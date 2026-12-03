@@ -1,4 +1,5 @@
-"""写结果：selection.csv（每个候选）、compare.csv（对照表）、policy_<name>.json、config.resolved.yaml、summary.md。"""
+"""Write results: selection.csv (every candidate), compare.csv (compare table), policy_<name>.json (best policy, `run` only),
+config.resolved.yaml (the merged config actually used) and summary.md."""
 import json, os, datetime as dt
 import pandas as pd, yaml
 
@@ -14,24 +15,24 @@ def write(cfg, root, d, selection, compare, best, changed):
     C = pd.DataFrame(compare); C.to_csv(os.path.join(d, 'compare.csv'), index=False, encoding='utf-8-sig')
     if best is not None:
         meta = cfg.get('result_policy') or dict(name=f"policy-{cfg['name']}", version=cfg['name'],
-                                                note=f"trainer 结果（{os.path.relpath(cfg['_file'], root)}）。研究版本，未启用。")
+                                                note=f"trainer result ({os.path.relpath(cfg['_file'], root)}). Research only, not in use.")
         B = dict(best, **{k: v for k, v in meta.items()})
         json.dump(B, open(os.path.join(d, f"policy_{cfg['name']}.json"), 'w'), ensure_ascii=False, indent=1)
     # summary
-    L = [f"# {cfg.get('title', cfg['name'])}", '', f"生成：{dt.datetime.now():%Y-%m-%d %H:%M}　配置：`{os.path.relpath(cfg['_file'], root)}`", '']
+    L = [f"# {cfg.get('title', cfg['name'])}", '', f"Generated {dt.datetime.now():%Y-%m-%d %H:%M} from `{os.path.relpath(cfg['_file'], root)}`", '']
     if cfg.get('description'): L += [cfg['description'].strip(), '']
     o = cfg['objective']
-    L += [f"评分：评分窗口（{', '.join(n for n, w in cfg['windows'].items() if w.get('role') == 'score')}）的 {o.get('metric', 'sharpe')} 取 {o.get('aggregate', 'mean')}"
-          + (f"；约束 {json.dumps(o['constraints'], ensure_ascii=False)}" if o.get('constraints') else ''), '']
+    L += [f"Score: {o.get('aggregate', 'mean')} of {o.get('metric', 'sharpe')} over the scoring windows ({', '.join(n for n, w in cfg['windows'].items() if w.get('role') == 'score')})"
+          + (f"; constraints {json.dumps(o['constraints'], ensure_ascii=False)}" if o.get('constraints') else ''), '']
     if changed:
-        L += ['## 选出的参数（与起点不同的项）', '', '| 参数 | 起点 | 结果 |', '|---|---|---|'] + [f'| `{k}` | {a} | {b} |' for k, (a, b) in changed.items()] + ['']
+        L += ['## Selected parameters (changed from the starting policy)', '', '| parameter | start | result |', '|---|---|---|'] + [f'| `{k}` | {a} | {b} |' for k, (a, b) in changed.items()] + ['']
     if len(C):
-        for m, lab, f in [('sharpe', '夏普', '{:.2f}'), ('cagr', '年化收益', '{:.1%}'), ('maxdd', '最大回撤', '{:.1%}'), ('max_single', '单股最高占比', '{:.0%}')]:
+        for m, lab, f in [('sharpe_rf', 'Sharpe (excess of T-bills)', '{:.2f}'), ('cagr', 'CAGR', '{:.1%}'), ('maxdd', 'Max drawdown', '{:.1%}'), ('max_single', 'Max single-stock share', '{:.0%}')]:
             T = C.pivot(index='variant', columns='window', values=m).reindex(index=list(dict.fromkeys(C.variant)), columns=list(dict.fromkeys(C.window)))
-            L += [f'## {lab}', '', '| 方案 | ' + ' | '.join(T.columns) + ' |', '|---' * (len(T.columns) + 1) + '|']
+            L += [f'## {lab}', '', '| variant | ' + ' | '.join(T.columns) + ' |', '|---' * (len(T.columns) + 1) + '|']
             L += [f'| {i} | ' + ' | '.join(f.format(v) for v in r) + ' |' for i, r in T.iterrows()] + ['']
     roles = {n: w.get('role') for n, w in cfg['windows'].items()}
     if 'reference' in roles.values():
-        L += ['role 为 reference 的窗口挑选时没有使用，但如果之前看过这段数据，就不能算真正的样本外检验。', '']
-    L += ['仅供研究参考，不构成投资建议。']
+        L += ['Windows with role: reference are never used for selection, but if that data was looked at before, they are not a true out-of-sample test.', '']
+    L += ['For research only. Not investment advice.']
     open(os.path.join(d, 'summary.md'), 'w').write('\n'.join(L) + '\n')

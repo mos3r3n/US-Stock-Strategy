@@ -1,15 +1,21 @@
+# Position-sizing grid on top of v3: single-stock cap x names per category per week x order size.
+# Reproduces research/2026-12-03_v4_cap/cap_test.py. v4's three sizing parameters (cap 10%, 2 per category, x3)
+# come from this grid (that combination was called v4C at the time).
+#   python3 -m trainer run configs/experiments/v4_cap_grid.yaml --workers 4      (about 1 minute)
 extends: ../base.yaml
 name: v4_cap_grid
-title: 单股上限 × 每类只数 × 单笔额度（全网格）
-description: |
-  复现 research/2026-12-03_v4_cap/cap_test.py：在 v3 上只改三项，全部组合都跑训练期三段、训练全段和参考期。
-  v4 的三项仓位参数（单股 ≤10%、每类 2 只、额度 ×3，当时叫 v4C）出自这张网格。
+title: Single-stock cap x names per category x order size (full grid)
+description: Change only three sizing parameters of v3; every combination runs on all windows.
 output_dir: research/runs/v4_cap_grid
-settings: {report_all_windows: true, max_single_step: 3}
-objective: {metric: sharpe, aggregate: mean}   # 2026-12-03 原始研究用的口径（不扣无风险利率），保留以便复现
+settings:
+  report_all_windows: true        # also run train_full and reference for every candidate (needed for the docs tables)
+  max_single_step: 3
+objective:
+  metric: sharpe                  # the original 2026-12-03 study used Sharpe without the risk-free deduction; kept to reproduce it
+  aggregate: mean
 search:
-  mode: grid
+  mode: grid                      # evaluate the full cartesian product (6 x 2 x 2 = 24 candidates)
   grid:
-    cap_single: [null, 0.25, 0.20, 0.15, 0.12, 0.10]
-    per_cat: [1, 2]
-    slot_mult: [2.0, 3.0]
+    cap_single: [null, 0.25, 0.20, 0.15, 0.12, 0.10]   # null = no cap (v3); otherwise max share of equity in one stock
+    per_cat: [1, 2]                                    # names per category per week (weekly_k / monthly_max follow via `derive`)
+    slot_mult: [2.0, 3.0]                              # order size multiplier (v3 = 2)

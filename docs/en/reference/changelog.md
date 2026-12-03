@@ -1,0 +1,56 @@
+# Changelog
+
+The Chinese changelog has the full detail; this is the English summary.
+
+## 2026-12-03
+
+**Docs and training framework; Chinese and English docs**
+- New pages: "v3 vs v4 analysis" (generated: P&L sources of the two paper portfolios, list x sizing split, P&L by category and stock, monthly, yearly and by market regime), "Code guide", "Glossary". The home page gets "Where things stand".
+- Correction: v4 was earlier described as "losing less in bear markets, earning less in bull markets". That came from simulations restarted every year; with continuous simulation the pattern does not hold, and the text was corrected.
+- `trainer`: new `python3 -m trainer params` (every parameter, its meaning and current values) and `trainer/schema.py` (the parameter reference); wrong parameter names or values in a config stop the run with a suggestion; search values can be ranges `{from, to, step}`; output and messages are in English.
+- "Training and research" rewritten: end-to-end flow, windows, score and constraints, both search modes, the parameter reference (generated from `trainer/schema.py`), config fields, output files, adding an experiment, going live.
+- Config files (`configs/*.yaml`) and code comments are in English, with an explanation for each option in the configs; Chinese display names for config labels come from `docs/_ext/labels.py`.
+- The docs site exists in Chinese and English (`docs/en/`), switched with the button at the top right; alerts carry an English message (`msg_en`).
+- `v4.py` also writes `v4_decomp`, `v4_yearly`, `v4_regimes`; `v4_curve` includes QQQ.
+
+**v4M renamed v4; v3 and v4 both run in full, switchable on the pages**
+- `policy_v4m.json` → `policy_v4.json`; rules and lists unchanged.
+- Other v4 variants (v4A, v4C, v4R, v4L), rule S and rejected experiments deleted (recoverable from git commit 2ec72e6). "v4 rules with fixed picks" in the selection-bias comparison is built from `policy_v4.json` with `set`.
+- `report.py` produces a full report for any policy: `python3 report.py policy_v4.json dash/v4`; `run.sh` and `tools/local_update.sh` run it every time.
+- Docs: "Strategy: v3 / v4" buttons on the home, orders, trades and performance pages (`docs/_static/strat.js`), remembered in the browser.
+
+**Validation layer**
+- `research/2026-12-03_validation/validate.py`: yearly walk-forward over the 24-combination point-in-time grid (real restarts with switching costs), PBO via CSCV, Deflated Sharpe, delisting-scenario Monte Carlo, Carhart four-factor + QQQ attribution (Newey-West t-stats). Factor data in `data/ff_factors_daily.csv`. No parameter changed.
+
+**Only sensible variants kept**
+- `pit.py` (rule M) and the point-in-time candidate (then v4M) with the frozen 2025-10-24 market-cap snapshot; fixed a bug where historical market caps were converted with the latest price. Robustness check `pit_cap_grid.yaml`.
+
+**All tables in the docs site; offline dashboard removed**
+- "Daily" pages (orders and holdings, trades, macro and volume) generated from `dash/*.json`; `tools/docs_autobuild.sh` rebuilds the site after each data write-back.
+
+**Point-in-time representatives, data and universe audit, experiment collection**
+- `portfolio.py` supports `picks_schedule`; `research/2026-12-03_pit/`; `research/2026-12-03_data_audit/`; experiments under `research/runs/exp_*` are collected on the research page automatically.
+
+**Research: daily decisions, thresholds, short holds, trend filter**
+- Research switches `decision`, `entry_window`, `min_z`, `day_k`, `trend_ma`, `trend_band` (defaults leave v3 unchanged). Every daily variant was worse than weekly decisions; not adopted.
+
+**Risk-adjusted metrics and three retests (after an external review)**
+- `metrics.py`: excess Sharpe, Sortino, Calmar, beta / alpha to QQQ and SPY, the 70/30 blend, P&L attribution; added to `dash/stats.json` and `dash/attribution.json`. Market filters and volatility stops rejected.
+
+**Docs site, interactive chart, training framework, project layout**
+- Sphinx site (MyST, Furo) built by `tools/build_docs.py`; interactive return chart with selectable periods and strategies; `trainer/` with YAML configs, grid / coordinate search, derived parameters, parallelism and caching; research in `research/` by date, old versions in `archive/`.
+
+**Strategy and privacy**
+- `cap_single` and `per_cat` switches in `portfolio.py` (absent from `policy.json`, so v3 is byte-for-byte unchanged). Real-account data and scripts deleted; `.gitignore` still blocks those file names.
+
+## 2026-11-10
+- Real-account display paused (user request).
+
+## 2026-11-05
+- Volume and macro data added (`context.py`, `fetch_macro.js`), display and reminders only.
+
+## 2026-10-28
+- v3-QQQ becomes the only frozen policy in use (`policy.json`).
+
+## 2026-10-27
+- 2015–2025 retraining (v1b / v2b); training ends 2025-10-24, sealed afterwards; paper portfolio from 2025-10-27.

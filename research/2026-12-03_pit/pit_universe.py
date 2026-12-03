@@ -1,14 +1,18 @@
-"""时点代表股（2026-12-03，回应外部评估：point-in-time 股票池）。生成 v4 策略文件和 v3 的时点对照版。
-用法（项目根目录）：python3 research/2026-12-03_pit/pit_universe.py
+"""Point-in-time representatives (2026-12-03, following the external review on point-in-time universes).
+Writes v4's policy file and v3's point-in-time comparison version.
+Usage (project root): python3 research/2026-12-03_pit/pit_universe.py
 
-规则 M（实现见根目录 pit.py）：每年第一个交易日 D，只用 D 之前的数据，每类按时点市值取前 N 只，N 与 v3 相同
-（医药 3、科技 6、半导体 6、防御 3、周期 3）；候选为上市满 1 年的个股，先取时点市值前 100。不剔除、不做人工增删。
-时点市值 = 快照市值 × D 前一日收盘价 ÷ 快照日（2025-10-24，即冻结日）收盘价，快照写进策略文件，以后行情更新不会改变历史名单。
+Rule M (implemented in pit.py): on the first trading day D of each year, using only data before D, take the N largest
+point-in-time market caps per category, N as in v3 (healthcare 3, big tech 6, semis 6, defensive 3, cyclical 3);
+eligible = at least one year of prices, within the top 100 by point-in-time market cap. No manual additions or removals.
+Point-in-time market cap = snapshot market cap x close before D / close on the snapshot day (2025-10-24, the freeze date).
+The snapshot is stored in the policy, so later prices never change past lists.
 
-2026-12-03 初版用“最新收盘价”而不是快照日收盘价做分母，名单会随以后的行情变化；初版和已放弃的规则 S
-（相关性 + 成交额打分）已删除，可在 git 历史（提交 2ec72e6）找回。
+The first version (2026-12-03) divided by the latest close instead of the snapshot-day close, so its lists drifted with
+new prices; that version and the dropped rule S (correlation + dollar-volume score) are in git history (commit 2ec72e6).
 
-输出：policy_v4.json（根目录，v4 的仓位规则 + 规则 M；只重写名单相关字段）、本目录的 policy_v3_pitM.json（v3 的时点对照，研究用）、schedule_M.json。"""
+Writes: policy_v4.json (project root; v4's sizing rules + rule M, only the list fields are rewritten),
+policy_v3_pitM.json in this folder (v3 rules + rule M, research only) and schedule_M.json."""
 import os, sys, json, copy
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = HERE
 while not os.path.exists(os.path.join(ROOT, 'policy.json')): ROOT = os.path.dirname(ROOT)

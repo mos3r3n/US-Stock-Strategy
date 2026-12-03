@@ -9,6 +9,7 @@
 | `data/extra_prices.json` | 雅虎财经 | 随行情 | 股票池之外的代码缓存（成交量页用） |
 | `data/macro_fred.json` | FRED（圣路易斯联储） | 每周一 | 利率、通胀、就业序列和 CPI / 非农 / PCE 发布日 |
 | `data/macro_cal.json` | 美联储官网 | 每周一 | FOMC 议息日期 |
+| `data/ff_factors_daily.csv` | Kenneth French 数据库 | 手动 | Fama-French 因子与动量因子，用于因子归因 |
 
 `load.py` 把日线转成复权 OHLC（O/H/L 按 a/c 比例调整），`C` 为复权收盘价，`Craw` 为原始收盘价。
 
@@ -22,11 +23,12 @@ bash run.sh <us_prices_update.json.gz>
 |---|---|---|---|
 | 1 并入行情 | `merge.py` | 更新文件 | `data/us_prices.json.gz` |
 | 2 v3 报告 | `report.py` | 行情、`policy.json`、财报日期 | `dash/meta, market, picks, portfolio, trades, equity, stats, attribution.json`（stats 含扣无风险夏普、β/α 和混合基准） |
-| 3 v4 对照 | `v4.py`（调用 `pit.py`） | `policy.json`、`policy_v4.json` | `dash/v4_summary, v4_positions, v4_orders, v4_curve, v4_picks.json` |
-| 4 风险检查 | `daily_check.py` | 行情、`dash/picks.json`、财报日期 | `dash/alerts.json` |
+| 2b v4 报告 | `report.py policy_v4.json dash/v4` | 行情、`policy_v4.json`、财报日期 | `dash/v4/` 下同样的文件 |
+| 3 v3 与 v4 对照 | `v4.py`（调用 `pit.py`） | `policy.json`、`policy_v4.json` | `dash/v4_summary, v4_positions, v4_orders, v4_curve, v4_picks.json`，以及对比分析用的 `v4_decomp, v4_yearly, v4_regimes.json` |
+| 4 风险检查 | `daily_check.py` | 行情、`dash/picks.json`、财报日期 | `dash/alerts.json`（中文 `msg` 和英文 `msg_en`） |
 | 5 成交量与宏观 | `context.py` | 行情、宏观缓存 | `dash/volume, volume_daily, macro, macro_monthly, macro_events.json`；向 `alerts.json` 追加提示 |
 
-第 3、5 步失败只打印 WARNING，不影响 v3。
+第 2b、3、5 步失败只打印 WARNING，不影响 v3。
 
 ### 取行情
 
@@ -56,11 +58,12 @@ git add . && git commit -m "update $(date +%F)" && git push
 
 | 本文档站（`docs/`） | Claude 仪表板 | 数据（`dash/*.json`） |
 |---|---|---|
-| 首页 | 概览 | alerts、market、portfolio、meta |
+| 首页（可切换 v3 / v4） | 概览 | alerts、market、portfolio、meta（v4 读 `dash/v4/`） |
 | 每日 → 下单与持仓 | 下单与持仓 | picks、trades |
 | 每日 → 交易记录 | 下单与持仓 | trades |
 | 每日 → 宏观与成交量 | 宏观与成交量 | macro、macro_monthly、macro_events、volume |
 | 策略 → v4 候选 | v4 对照 | v4_summary、v4_positions、v4_orders、v4_curve、v4_picks |
+| 结果 → v3 与 v4 对比分析 | — | `dash/`、`dash/v4/` 的 portfolio、attribution、trades，v4_decomp、v4_yearly、v4_regimes |
 | 结果 → 表现 | 回测 | equity、stats、attribution（文档站另有全部策略的交互曲线） |
 | 策略 → 规则 | 规则 | meta |
 

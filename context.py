@@ -130,15 +130,18 @@ json.dump(EV, open(os.path.join(O, 'macro_events.json'), 'w'), ensure_ascii=Fals
 # ---------- reminders (appended to alerts.json written by daily_check.py) ----------
 AP = os.path.join(O, 'alerts.json'); A = json.load(open(AP)) if os.path.exists(AP) else []
 A = [a for a in A if a.get('kind') not in ('宏观发布临近', '放量下跌')]
+EV_EN = {'jobs': 'Jobs report (nonfarm payrolls)', 'cpi': 'CPI inflation', 'pce': 'PCE prices (personal income and outlays)', 'fomc': 'FOMC rate decision'}
 new = []
 for e in EV:
     if 1 <= e['tdays'] <= 3:
-        new.append(dict(id=f"宏观发布临近|{e['id']}", level='中', kind='宏观发布临近', s=e['kind'].upper(), msg=f"{e['label']} {e['date']}（{e['note']}），发布前后波动可能加大；仅提示，规则不变", asof=asof))
+        new.append(dict(id=f"宏观发布临近|{e['id']}", level='中', kind='宏观发布临近', s=e['kind'].upper(), msg=f"{e['label']} {e['date']}（{e['note']}），发布前后波动可能加大；仅提示，规则不变",
+                        msg_en=f"{EV_EN.get(e['kind'], e['kind'])} on {e['date']}; volatility may rise around the release (reminder only, rules unchanged)", asof=asof))
 for r in VR:
     if r['group'] != '大盘' and r['flag'] == '放量下跌':
-        new.append(dict(id=f"放量下跌|{r['s']}", level='中', kind='放量下跌', s=r['s'], msg=f"{r['name']}({r['s']}) {r['group']}：成交量 {r['vol']:,} 股，是 20 日均量的 {r['ratio']:.1f} 倍，当日 {r['chg']:+.1%}，收 {r['close']:.2f}（仅提示，规则不变）", asof=asof))
+        new.append(dict(id=f"放量下跌|{r['s']}", level='中', kind='放量下跌', s=r['s'], msg=f"{r['name']}({r['s']}) {r['group']}：成交量 {r['vol']:,} 股，是 20 日均量的 {r['ratio']:.1f} 倍，当日 {r['chg']:+.1%}，收 {r['close']:.2f}（仅提示，规则不变）",
+                        msg_en=f"{r['s']}: volume {r['vol']:,} shares, {r['ratio']:.1f}x its 20-day average, {r['chg']:+.1%} on the day, closed {r['close']:.2f} (reminder only)", asof=asof))
 if new: A = [a for a in A if a.get('kind') != '平安'] + new
-if not A: A = [dict(id='平安|—', level='无', kind='平安', s='—', msg=f'{asof} 收盘后未触发任何风险提示', asof=asof)]
+if not A: A = [dict(id='平安|—', level='无', kind='平安', s='—', msg=f'{asof} 收盘后未触发任何风险提示', msg_en=f'no alerts after the {asof} close', asof=asof)]
 json.dump(A, open(AP, 'w'), ensure_ascii=False)
 print('volume rows', len(VR), 'macro rows', len(MR), 'months', len(MM), 'events', len(EV))
 for a in new: print(a['level'], a['kind'], a['msg'])

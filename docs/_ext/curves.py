@@ -1,18 +1,20 @@
-"""交互收益曲线的数据：每个策略的每日净值（两种起点：2015-01-02 起连续模拟；v3 模拟盘起点 2025-10-27 起
-重新用 9 万美元模拟，与模拟盘一致），以及 SPY、QQQ 买入持有。
+"""Data for the interactive return chart: daily equity of each policy for two starting points (continuous from
+2015-01-02, and a fresh USD 90k from v3's paper start 2025-10-27, which matches the paper portfolios), plus SPY and QQQ
+buy-and-hold and a 70% QQQ + 30% T-bill blend.
 
-策略列表取自 configs/experiments/compare_current.yaml 的 compare（id、label、policy、set），
-所以新增一个对照策略只需改那份 YAML。结果按“策略文件 + 行情文件 + 核心代码”的指纹缓存在
-docs/_generated/curves_cache.json，数据没变时不重算（首次约 30 秒）。"""
+The policies come from `compare` in configs/experiments/compare_current.yaml (id, label, policy, set), so adding a line
+there adds a line to the chart. Results are cached in docs/_generated/curves_cache.json under a fingerprint of the
+policies, the price file and the core code; nothing is recomputed while those are unchanged (first build ~30 s)."""
 import hashlib, json, os, sys
 DOCS = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); ROOT = os.path.dirname(DOCS)
 CFG = os.path.join(ROOT, 'configs', 'experiments', 'compare_current.yaml')
 CACHE = os.path.join(DOCS, '_generated', 'curves_cache.json')
 START = '2015-01-02'
+LABEL_EN = {'v3': 'v3 (in use)', 'v4': 'v4 (candidate)', 'SPY': 'S&P 500 (SPY)', 'QQQ': 'Nasdaq-100 (QQQ)', 'B70': '70% QQQ + 30% T-bills'}   # English site labels
 COLORS = {'v3': '#4e79a7', 'v4': '#59a14f', 'SPY': '#8c8c8c', 'QQQ': '#76b7b2', 'B70': '#9c755f'}
 
 def _fingerprint(items):
-    h = hashlib.sha256(b'curves-v4')   # 改数据格式时换这个标记
+    h = hashlib.sha256(b'curves-v4')   # bump this tag when the cached data format changes
     for p in [os.path.join(ROOT, 'data', 'us_prices.json.gz')]:
         st = os.stat(p); h.update(f'{p}{st.st_size}{st.st_mtime_ns}'.encode())
     for f in ['portfolio.py', 'live.py', 'engine.py', 'load.py', 'pit.py']:
@@ -44,11 +46,12 @@ def build():
     end = fr['SPY'].index[-1]
     v3 = json.load(open(os.path.join(ROOT, S[0]['policy'])))
     v4s = [json.load(open(os.path.join(ROOT, s['policy']))).get('paper_start') for s in S[1:]]
-    labels = {s['id']: s['label'] for s in S}; labels.update(SPY='标普500（SPY）', QQQ='纳指100（QQQ）', B70='70% QQQ + 30% 国库券')
+    from labels import zh
+    labels = {s['id']: zh(s['label']) for s in S}; labels.update(SPY='标普500（SPY）', QQQ='纳指100（QQQ）', B70='70% QQQ + 30% 国库券')
     import metrics as MX
 
     def run(a):
-        """每个策略从日期 a 起用 9 万美元模拟到最新一天，外加 SPY、QQQ 买入持有。"""
+        """Simulate every policy from date a with USD 90k to the latest day, plus SPY and QQQ buy-and-hold."""
         series = {}
         for s in S:
             cap = float(s['P'].get('capital', 90000))
@@ -59,8 +62,8 @@ def build():
         idx = series[S[0]['id']].index
         for b in ('SPY', 'QQQ'):
             c = fr[b].C.reindex(idx).ffill(); series[b] = c / c.iloc[0]
-        series['B70'] = MX.blend(fr, idx, 0.7)          # 与策略市场暴露相近的被动组合（每日再平衡）
-        rf = MX.rf_daily(fr, idx)                        # 每日无风险收益，用于扣无风险利率的夏普
+        series['B70'] = MX.blend(fr, idx, 0.7)          # passive mix with a similar market exposure (rebalanced daily)
+        rf = MX.rf_daily(fr, idx)                        # daily risk-free return, for the excess-return Sharpe
         return dict(start=a, dates=[d.strftime('%Y-%m-%d') for d in idx], rf=[round(float(x), 7) for x in rf.values],
                     series={k: [round(float(x), 5) for x in v.values] for k, v in series.items()})
 

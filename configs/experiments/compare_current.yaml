@@ -1,8 +1,11 @@
+# Evaluate the two live policies on every window, no search:
+#   python3 -m trainer eval configs/experiments/compare_current.yaml
+# This list is also what the interactive chart on the docs site plots (docs/_ext/curves.py reads it).
 extends: ../base.yaml
 name: compare_current
-title: 现行策略与候选对照
-description: 不搜索，只把 compare 里的策略在全部窗口上跑一遍（python3 -m trainer eval ...）。
+title: Policies in use
+description: No search; run the `compare` policies on all windows.
 output_dir: research/compare_current
 compare:
-  - {id: v3, label: v3 现行（冻结）, policy: policy.json}
-  - {id: v4, label: v4 候选（时点选股）, policy: policy_v4.json}
+  - {id: v3, label: "v3 (in use, frozen)", policy: policy.json}
+  - {id: v4, label: "v4 (candidate, point-in-time picks)", policy: policy_v4.json}

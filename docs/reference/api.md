@@ -20,12 +20,21 @@
 .. automodule:: portfolio
    :members:
    :undoc-members:
+
+.. automodule:: pit
+   :members:
+
+.. automodule:: metrics
+   :members:
 ```
 
 ## 训练框架 `trainer`
 
 ```{eval-rst}
 .. automodule:: trainer
+
+.. automodule:: trainer.schema
+   :members: find, check, check_config, expand, value
 
 .. automodule:: trainer.config
    :members:

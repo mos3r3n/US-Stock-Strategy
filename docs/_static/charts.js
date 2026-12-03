@@ -1,13 +1,18 @@
-/* 交互收益曲线：选择时间段、策略、显示方式（累计收益 / 回撤、对数坐标），下方表格按所选区间重新计算指标。
-   用法（Markdown 里写原始 HTML）：<div class="ts-chart" data-src="gen/curves.json"></div>
-   数据由 docs/_ext/curves.py 生成；d3 由构建脚本复制到 _static/gen/d3.min.js。 */
+/* Interactive return chart: pick a period, the strategies and the view (cumulative return / drawdown, log scale);
+   the table below is recomputed for the selected range.
+   Usage (raw HTML in Markdown): <div class="ts-chart" data-default="v3,v4,SPY"></div>
+   Data comes from docs/_ext/curves.py; the build copies d3 to _static/gen/d3.min.js. */
 (function () {
+  // UI text follows the page language (<html lang>): Chinese by default, English on the English site
+  const EN_UI = (document.documentElement.lang || '').toLowerCase().startsWith('en');
+  const I18N = {"从 2015 年起用 9 万美元一直模拟下来，再截取所选区间": "simulate from 2015 with USD 90k, then cut to the range", "从 v3 模拟盘起点重新用 9 万美元模拟，与模拟盘一致": "restart with USD 90k at the v3 paper start, as the paper portfolio", "v3 封存期": "v3 sealed", "v4 前向": "v4 forward", "β（对 QQQ）": "Beta (QQQ)", "今年": "YTD", "从": "from", "全部": "All", "冻结日": "freeze", "到": "to", "区间收益": "Return", "回撤": "Drawdown", "图表需要 d3（构建时复制到 _static/gen/d3.min.js）。": "The chart needs d3 (copied to _static/gen/d3.min.js at build time).", "夏普（扣无风险）": "Sharpe (excess)", "对数坐标": "Log scale", "年化": "CAGR", "年化波动": "Volatility", "开始日期": "Start date", "所选区间数据不足。": "Not enough data in the selected range.", "无": "none", "时间段": "Period", "显示": "View", "最大回撤": "Max drawdown", "模拟起点": "Simulation start", "没有找到曲线数据：请用 python3 tools/build_docs.py 重新构建。": "No chart data: rebuild with python3 tools/build_docs.py.", "策略": "Strategy", "累计收益": "Cumulative return", "结束日期": "End date", "训练期": "Training", "请至少选一个策略。": "Select at least one strategy.", "近1年": "1Y", "近3年": "3Y", "近6个月": "6M", " 标“研究”的方案没有启用。": " Lines marked \"research\" are not in use.", "、": ", ", "：": ": "};
+  const T = (s) => (EN_UI && I18N[s] != null ? I18N[s] : s);
   const BASE = (document.currentScript && document.currentScript.src || '').replace(/[^/]*$/, '');
   const pct = (v, s = true) => (v == null || !isFinite(v) ? '—' : (s && v > 0 ? '+' : '') + (v * 100).toFixed(1) + '%');
   const el = (tag, attrs = {}, text) => { const e = document.createElement(tag); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v); if (text != null) e.textContent = text; return e; };
   const iso = (d) => d.toISOString().slice(0, 10);
 
-  // 区间指标：vals 为净值，rf 为同期每日无风险收益，q 为同期 QQQ 净值（算 β）
+  // Range metrics: vals = equity, rf = daily risk-free returns, q = QQQ equity over the same days (for beta)
   function stats(vals, rf, q) {
     if (vals.length < 2) return null;
     const r = [], ex = [], qx = [];
@@ -26,30 +31,30 @@
     const back = (days) => iso(new Date(Date.parse(last + 'T00:00:00Z') - days * 864e5));
     const M = D.marks || {};
     const PERIODS = [
-      ['all', '全部', first, last], ['train', '训练期', first, M.cutoff], ['sealed', 'v3 封存期', M.paper_start, last],
-      ['v4', 'v4 前向', M.v4_start, last], ['ytd', '今年', last.slice(0, 4) + '-01-01', last], ['y3', '近3年', back(365 * 3), last],
-      ['y1', '近1年', back(365), last], ['m6', '近6个月', back(182), last]];
+      ['all', T('全部'), first, last], ['train', T('训练期'), first, M.cutoff], ['sealed', T('v3 封存期'), M.paper_start, last],
+      ['v4', T('v4 前向'), M.v4_start, last], ['ytd', T('今年'), last.slice(0, 4) + '-01-01', last], ['y3', T('近3年'), back(365 * 3), last],
+      ['y1', T('近1年'), back(365), last], ['m6', T('近6个月'), back(182), last]];
     const st = { period: root.dataset.period || 'all', a: first, b: last, basis: 'full', on: new Set((root.dataset.default || D.default.join(',')).split(',')), mode: 'ret', log: false };
     const autoBasis = () => { st.basis = BASES.paper && PS && st.a >= PS ? 'paper' : 'full'; };
     { const p0 = PERIODS.find((x) => x[0] === st.period && x[2] && x[2] <= last); if (p0) { st.a = p0[2]; st.b = p0[3]; } else st.period = 'all'; autoBasis(); }
 
     // ---------- controls ----------
     const ctl = el('div', { class: 'ts-ctl' });
-    const prow = el('div', { class: 'ts-row', role: 'group', 'aria-label': '时间段' });
-    prow.append(el('span', { class: 'ts-lab' }, '时间段'));
+    const prow = el('div', { class: 'ts-row', role: 'group', 'aria-label': T('时间段') });
+    prow.append(el('span', { class: 'ts-lab' }, T('时间段')));
     const pbtn = {};
     for (const [k, lab, a] of PERIODS) {
       const b = el('button', { type: 'button', class: 'ts-seg' }, lab); pbtn[k] = b;
-      const ok = a && a <= last; if (!ok) { b.disabled = true; b.title = a ? `从 ${a} 起算，尚无数据` : '无'; }
+      const ok = a && a <= last; if (!ok) { b.disabled = true; b.title = a ? (EN_UI ? `from ${a}, no data yet` : `从 ${a} 起算，尚无数据`) : T('无'); }
       b.addEventListener('click', () => { st.period = k; const p = PERIODS.find((x) => x[0] === k); st.a = p[2]; st.b = p[3]; autoBasis(); draw(); }); prow.append(b);
     }
-    const fa = el('input', { type: 'date', min: first, max: last, 'aria-label': '开始日期' }), fb = el('input', { type: 'date', min: first, max: last, 'aria-label': '结束日期' });
+    const fa = el('input', { type: 'date', min: first, max: last, 'aria-label': T('开始日期') }), fb = el('input', { type: 'date', min: first, max: last, 'aria-label': T('结束日期') });
     const setCustom = () => { if (fa.value && fb.value && fa.value < fb.value) { st.period = 'custom'; st.a = fa.value; st.b = fb.value; autoBasis(); draw(); } };
     fa.addEventListener('change', setCustom); fb.addEventListener('change', setCustom);
-    prow.append(el('span', { class: 'ts-lab ts-gap' }, '从'), fa, el('span', { class: 'ts-lab' }, '到'), fb);
+    prow.append(el('span', { class: 'ts-lab ts-gap' }, T('从')), fa, el('span', { class: 'ts-lab' }, T('到')), fb);
 
-    const srow = el('div', { class: 'ts-row', role: 'group', 'aria-label': '策略' });
-    srow.append(el('span', { class: 'ts-lab' }, '策略'));
+    const srow = el('div', { class: 'ts-row', role: 'group', 'aria-label': T('策略') });
+    srow.append(el('span', { class: 'ts-lab' }, T('策略')));
     for (const k of D.order) {
       const lab = el('label', { class: 'ts-chip' }); const cb = el('input', { type: 'checkbox' }); cb.checked = st.on.has(k);
       cb.addEventListener('change', () => { cb.checked ? st.on.add(k) : st.on.delete(k); draw(); });
@@ -57,11 +62,11 @@
       lab.append(cb, sw, document.createTextNode(D.labels[k])); srow.append(lab);
     }
 
-    const brow = el('div', { class: 'ts-row', role: 'group', 'aria-label': '模拟起点' });
-    brow.append(el('span', { class: 'ts-lab' }, '模拟起点'));
+    const brow = el('div', { class: 'ts-row', role: 'group', 'aria-label': T('模拟起点') });
+    brow.append(el('span', { class: 'ts-lab' }, T('模拟起点')));
     const bbtn = {};
-    for (const [k, lab, tip] of [['full', `${first} 起连续模拟`, '从 2015 年起用 9 万美元一直模拟下来，再截取所选区间'],
-                                ['paper', `${PS} 起重新开始（同模拟盘）`, '从 v3 模拟盘起点重新用 9 万美元模拟，与模拟盘一致']]) {
+    for (const [k, lab, tip] of [['full', (EN_UI ? `continuous from ${first}` : `${first} 起连续模拟`), T('从 2015 年起用 9 万美元一直模拟下来，再截取所选区间')],
+                                ['paper', (EN_UI ? `fresh start ${PS} (as the paper portfolio)` : `${PS} 起重新开始（同模拟盘）`), T('从 v3 模拟盘起点重新用 9 万美元模拟，与模拟盘一致')]]) {
       if (!BASES[k]) continue;
       const b = el('button', { type: 'button', class: 'ts-seg', title: tip }, lab); bbtn[k] = b;
       b.addEventListener('click', () => {
@@ -71,11 +76,11 @@
       });
       brow.append(b);
     }
-    const vrow = el('div', { class: 'ts-row', role: 'group', 'aria-label': '显示' });
-    vrow.append(el('span', { class: 'ts-lab' }, '显示'));
+    const vrow = el('div', { class: 'ts-row', role: 'group', 'aria-label': T('显示') });
+    vrow.append(el('span', { class: 'ts-lab' }, T('显示')));
     const vbtn = {};
-    for (const [k, lab] of [['ret', '累计收益'], ['dd', '回撤']]) { const b = el('button', { type: 'button', class: 'ts-seg' }, lab); vbtn[k] = b; b.addEventListener('click', () => { st.mode = k; draw(); }); vrow.append(b); }
-    const logl = el('label', { class: 'ts-chip' }); const logc = el('input', { type: 'checkbox' }); logl.append(logc, document.createTextNode('对数坐标'));
+    for (const [k, lab] of [['ret', T('累计收益')], ['dd', T('回撤')]]) { const b = el('button', { type: 'button', class: 'ts-seg' }, lab); vbtn[k] = b; b.addEventListener('click', () => { st.mode = k; draw(); }); vrow.append(b); }
+    const logl = el('label', { class: 'ts-chip' }); const logc = el('input', { type: 'checkbox' }); logl.append(logc, document.createTextNode(T('对数坐标')));
     logc.addEventListener('change', () => { st.log = logc.checked; draw(); }); vrow.append(logl);
     ctl.append(prow, brow, srow, vrow);
 
@@ -100,13 +105,13 @@
       if (document.activeElement !== fa) fa.value = B.dates[i0]; if (document.activeElement !== fb) fb.value = B.dates[i1];
       box.replaceChildren(); tip.hidden = true; box.append(tip);
       const keys = D.order.filter((k) => st.on.has(k));
-      note.textContent = `${B.dates[i0]} 至 ${B.dates[i1]}，曲线以区间第一天为 0% 重新起算。` + (st.basis === 'paper'
-        ? `每个策略都从 ${B.start} 起重新用 9 万美元模拟（与模拟盘一致）。` : `每个策略都从 ${B.start} 起用 9 万美元连续模拟，再截取所选区间；看冻结后的表现请选“${PS} 起重新开始”。`)
-        + (D.research.some((k) => st.on.has(k)) ? ' 标“研究”的方案没有启用。' : '');
-      if (i1 - i0 < 2 || !keys.length) { box.append(el('p', { class: 'ts-note' }, keys.length ? '所选区间数据不足。' : '请至少选一个策略。')); tbl.replaceChildren(); return; }
+      note.textContent = (EN_UI ? `${B.dates[i0]} to ${B.dates[i1]}; curves restart at 0% on the first day of the range. ` : `${B.dates[i0]} 至 ${B.dates[i1]}，曲线以区间第一天为 0% 重新起算。`) + (st.basis === 'paper'
+        ? (EN_UI ? `Every strategy is simulated afresh from ${B.start} with USD 90k (as the paper portfolio).` : `每个策略都从 ${B.start} 起重新用 9 万美元模拟（与模拟盘一致）。`) : (EN_UI ? `Every strategy is simulated continuously from ${B.start} with USD 90k, then cut to the selected range; for post-freeze results choose "fresh start ${PS}".` : `每个策略都从 ${B.start} 起用 9 万美元连续模拟，再截取所选区间；看冻结后的表现请选“${PS} 起重新开始”。`))
+        + (D.research.some((k) => st.on.has(k)) ? T(' 标“研究”的方案没有启用。') : '');
+      if (i1 - i0 < 2 || !keys.length) { box.append(el('p', { class: 'ts-note' }, keys.length ? T('所选区间数据不足。') : T('请至少选一个策略。'))); tbl.replaceChildren(); return; }
       const idx = d3.range(i0, i1 + 1);
       const val = {}; for (const k of keys) {
-        const s = B.series[k], b0 = i0 === 0 ? 1 : s[i0];   // 从模拟起点开始时以本金（=1）为基准，与模拟盘口径一致
+        const s = B.series[k], b0 = i0 === 0 ? 1 : s[i0];   // from the simulation start, measure against the capital (=1), as the paper portfolio does
         if (st.mode === 'ret') val[k] = idx.map((i) => s[i] / b0 - 1);
         else { let pk = -Infinity; val[k] = idx.map((i) => { pk = Math.max(pk, s[i]); return s[i] / pk - 1; }); }
       }
@@ -118,7 +123,7 @@
       else y = d3.scaleLinear([Math.min(0, d3.min(all)), Math.max(0, d3.max(all))], [H - m.b, m.t]).nice();
       const Y = (v) => y(useLog ? v + 1 : v);
       const svg = d3.select(box).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('width', '100%').attr('role', 'img')
-        .attr('aria-label', (st.mode === 'ret' ? '累计收益' : '回撤') + '：' + keys.map((k) => D.labels[k]).join('、'));
+        .attr('aria-label', (st.mode === 'ret' ? T('累计收益') : T('回撤')) + T('：') + keys.map((k) => D.labels[k]).join(T('、')));
       const span = (dates[i1] - dates[i0]) / 864e5;
       svg.append('g').attr('class', 'ts-axis').attr('transform', `translate(0,${H - m.b})`)
         .call(d3.axisBottom(x).ticks(Math.max(3, Math.floor(W / 110))).tickFormat(d3.utcFormat(span > 500 ? '%Y' : span > 120 ? '%Y-%m' : '%m-%d')).tickSizeOuter(0));
@@ -127,7 +132,7 @@
         .call((useLog ? d3.axisLeft(y).tickValues([-0.5, -0.3, -0.2, -0.1, 0, 0.25, 0.5, 1, 2, 3, 5, 8, 12, 20].map((r) => r + 1).filter((v) => v >= y.domain()[0] && v <= y.domain()[1]))
           : d3.axisLeft(y).ticks(5)).tickSize(-(W - m.l - m.r)).tickFormat(fmtY)).call((g) => g.select('.domain').remove());
       if (!useLog || (y.domain()[0] <= 1 && y.domain()[1] >= 1)) svg.append('line').attr('class', 'ts-zero').attr('x1', m.l).attr('x2', W - m.r).attr('y1', Y(0)).attr('y2', Y(0));
-      for (const [d, lab] of [[M.cutoff, '冻结日'], [M.paper_start === M.cutoff ? null : null, ''], [M.v4_start, 'v4 前向']]) {
+      for (const [d, lab] of [[M.cutoff, T('冻结日')], [M.paper_start === M.cutoff ? null : null, ''], [M.v4_start, T('v4 前向')]]) {
         if (!d) continue; const t = new Date(d + 'T00:00:00Z'); if (t <= dates[i0] || t > dates[i1]) continue;
         svg.append('line').attr('class', 'ts-mark').attr('x1', x(t)).attr('x2', x(t)).attr('y1', m.t).attr('y2', H - m.b);
         svg.append('text').attr('class', 'ts-marklab').attr('x', x(t) + 4).attr('y', m.t + 10).text(lab);
@@ -156,7 +161,7 @@
 
       // stats table for the selected window
       tbl.replaceChildren();
-      const th = el('tr'); for (const h of ['策略', '区间收益', '年化', '年化波动', '最大回撤', '夏普（扣无风险）', 'Calmar', 'β（对 QQQ）']) th.append(el('th', {}, h));
+      const th = el('tr'); for (const h of [T('策略'), T('区间收益'), T('年化'), T('年化波动'), T('最大回撤'), T('夏普（扣无风险）'), 'Calmar', T('β（对 QQQ）')]) th.append(el('th', {}, h));
       const thead = el('thead'); thead.append(th); const tb = el('tbody');
       for (const k of keys) {
         const pre = i0 === 0 ? [1] : [], sl = (a) => pre.concat(a.slice(i0, i1 + 1));
@@ -175,11 +180,11 @@
 
   function init() {
     document.querySelectorAll('.ts-chart').forEach((root) => {
-      if (typeof d3 === 'undefined') { root.textContent = '图表需要 d3（构建时复制到 _static/gen/d3.min.js）。'; return; }
-      const D = window.__CURVES__;   // 构建时内嵌的数据（可离线打开 file://）
+      if (typeof d3 === 'undefined') { root.textContent = T('图表需要 d3（构建时复制到 _static/gen/d3.min.js）。'); return; }
+      const D = window.__CURVES__;   // data inlined at build time (works offline with file://)
       if (D) return mount(root, D);
       fetch(BASE + (root.dataset.src || 'gen/curves.json')).then((r) => r.json()).then((d) => mount(root, d))
-        .catch(() => { root.textContent = '没有找到曲线数据：请用 python3 tools/build_docs.py 重新构建。'; });
+        .catch(() => { root.textContent = T('没有找到曲线数据：请用 python3 tools/build_docs.py 重新构建。'); });
     });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();

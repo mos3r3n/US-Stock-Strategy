@@ -1,14 +1,16 @@
-"""用 portfolio.simulate 跑一个策略在一个时间窗的结果，并算指标。"""
+"""Run one policy on one time window with portfolio.simulate and compute its metrics."""
 import numpy as np, pandas as pd
 import portfolio as PF, metrics as MX
 from . import data
 
-# 可用作 objective.metric / constraints 的指标。sharpe 为历史口径（不扣无风险利率），sharpe_rf 扣 13 周国库券。
+# Metrics usable in objective.metric, objective.constraints and objective.penalty.
+# sharpe = historical definition (no risk-free deduction); sharpe_rf = excess over 13-week T-bills (recommended).
+# max_single = highest share of equity in one stock; share_stocks = share of P&L from stock trades; util = average invested share.
 METRICS = ['total', 'cagr', 'vol', 'maxdd', 'sharpe', 'sharpe_rf', 'sortino', 'calmar', 'beta_qqq', 'alpha_qqq', 'beta_spy', 'alpha_spy',
            'util', 'trades', 'max_single', 'share_stocks']
 
 def resolve_dates(win, fr, PR):
-    """窗口端点可写日期，或 cutoff / paper_start（取策略里的值）/ latest（数据最后一天）。"""
+    """A window end can be a date, or cutoff / paper_start / dev_start (read from the policy), or latest (last day of data)."""
     def one(x):
         if x == 'latest': return fr['SPY'].index[-1]
         if x in ('cutoff', 'paper_start', 'dev_start'): return pd.Timestamp(PR[x])

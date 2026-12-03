@@ -1,13 +1,14 @@
-"""评分：对 role: score 的窗口取某个指标再汇总（mean / min / median），并检查约束。
-约束不满足时 score = -inf（候选被淘汰），结果表里记下原因。配置示例::
+"""Scoring: take one metric on every window with role: score, aggregate it (mean / min / median), apply penalties and
+check constraints. A candidate that breaks a constraint gets score = -inf (rejected) and the reason is recorded.
+Example::
 
   objective:
-    metric: sharpe_rf       # 任一指标：sharpe_rf sharpe sortino calmar cagr maxdd vol alpha_qqq max_single …
-    aggregate: mean         # mean | min | median
-    constraints:            # 可选；每项对所有评分窗口检查
-      maxdd: {min: -0.22}   # 每个评分窗口最大回撤不深于 −22%
+    metric: sharpe_rf       # any metric in evaluate.METRICS: sharpe_rf sharpe sortino calmar cagr maxdd vol alpha_qqq max_single ...
+    aggregate: mean         # mean | min | median across the scoring windows
+    constraints:            # optional; each one is checked on every scoring window
+      maxdd: {min: -0.22}   # max drawdown no deeper than -22% in each window
       max_single: {max: 0.20}
-    penalty: {vol: 0.0}     # 可选：score -= 系数 × 评分窗口该指标的平均值
+    penalty: {vol: 0.0}     # optional: score -= coefficient x mean of that metric over the scoring windows
 """
 import numpy as np
 

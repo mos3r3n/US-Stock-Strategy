@@ -67,3 +67,8 @@ body[data-theme="dark"] .up { color: #6cc28f; } body[data-theme="dark"] .dn { co
   border-radius: 999px; padding: .25rem .9rem; cursor: pointer; font: inherit; }
 .strat-switch button[aria-pressed="true"] { background: var(--color-brand-primary); border-color: var(--color-brand-primary); color: #fff; }
 .strat-switch button:focus-visible { outline: 2px solid var(--color-brand-primary); outline-offset: 2px; }
+
+/* language switch (lang.js) */
+.lang-switch { font-size: .85rem; font-weight: 600; padding: .15rem .6rem; margin-right: .5rem; border: 1px solid var(--color-background-border);
+  border-radius: 999px; text-decoration: none; color: var(--color-foreground-primary); white-space: nowrap; align-self: center; }
+.lang-switch:hover { border-color: var(--color-brand-primary); color: var(--color-brand-primary); }

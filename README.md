@@ -4,7 +4,7 @@
 
 > 仅供研究参考，不构成投资建议。回测用今天的百强名单回溯，有幸存者偏差。
 
-看结果：在 Mac 上双击 `Docs.command`，用最新数据重建并打开文档站（首页、下单与持仓、交易记录、宏观、回测、研究都在里面）。想让它每天自动更新，运行一次 `bash tools/docs_autobuild.sh install`。手机上可以看 Claude 仪表板：https://claude.ai/artifact/81zFaje8gUwnx6W4TB5mq1
+看结果：在 Mac 上双击 `Docs.command`，用最新数据重建并打开文档站（中文和英文两套，右上角切换；页面上可以切换查看 v3 / v4）。想让它每天自动更新，运行一次 `bash tools/docs_autobuild.sh install`。手机上可以看 Claude 仪表板：https://claude.ai/artifact/81zFaje8gUwnx6W4TB5mq1
 
 ## 当前状态（2026-12-03）
 

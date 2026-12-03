@@ -1,6 +1,6 @@
 #!/bin/bash
-# 本机更新：用已经写回的最新行情（data/us_prices.json.gz）在本机重算 v3、v4 报告和两者对照，再重建文档站。
-# 不下载任何东西，不改任何参数。由 tools/docs_autobuild.sh 安装的后台任务在每日数据写回后自动调用，也可以手动运行：
+# Local update: with the prices already written back (data/us_prices.json.gz), recompute the v3 and v4 reports and the v3/v4 comparison, then rebuild the docs.
+# Downloads nothing and changes no parameter. Called by the agent installed with tools/docs_autobuild.sh after each data write-back; can also be run by hand:
 #   bash tools/local_update.sh
 cd "$(dirname "$0")/.."
 PY="${PYTHON:-python3}"

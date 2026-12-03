@@ -1,19 +1,22 @@
-"""时点代表股，规则 M（v4 用）：每年第一个交易日 D，只用 D 之前的行情，每类取“时点市值”最大的 N 只。
+"""Point-in-time representatives, rule M (used by v4): on the first trading day D of each year, using only prices
+before D, pick the N stocks with the largest point-in-time market cap in each category.
 
-时点市值 ≈ 快照市值 × D 前一交易日收盘价 ÷ 快照日收盘价（收盘价已按拆股调整、未按分红调整；假设股本不变，
-回购多的公司早年会被略微低估）。快照市值与快照日写在策略文件的 ``pit_rule`` 里，所以结果不随以后的行情变化。
-股票池与类别沿用 ``cats``（2025-10 的美股百强 + 台积电），仍有股票池层面的幸存者偏差。"""
+Point-in-time market cap ~= snapshot market cap x close on the day before D / close on the snapshot day
+(closes are split-adjusted, not dividend-adjusted; share counts are assumed constant, so heavy buyback companies are
+slightly understated in early years). The snapshot and its date are stored in the policy's ``pit_rule``, so the lists
+never change when new prices arrive. Universe and categories are the policy's ``cats`` (2025-10 top 100 + TSM),
+so survivorship bias at the universe level remains."""
 import pandas as pd
 
 
 def first_day(idx, year):
-    """``idx`` 里 ``year`` 年的第一个交易日；没有则返回 None。"""
+    """First trading day of ``year`` in ``idx``, or None."""
     d = idx[(idx >= f'{year}-01-01') & (idx < f'{year + 1}-01-01')]
     return d[0] if len(d) else None
 
 
 def picks_at(fr, rule, cats, D):
-    """日期 D 的代表股 {类别: [股票]}，只用 D 之前的数据。"""
+    """Representatives {category: [tickers]} for date D, using only data before D."""
     anchor = pd.Timestamp(rule['anchor']); mc = rule['mcap']; rows = []
     for s, c in cats.items():
         if s not in fr or s not in mc: continue
@@ -33,7 +36,8 @@ def schedule(fr, rule, cats, years):
 
 
 def extend(PR, fr, end=None):
-    """按 ``PR['pit_rule']`` 把 ``picks_schedule`` 补到 ``end``（默认行情最新日）所在年份。只追加新年份，已有年份不改。"""
+    """Extend ``picks_schedule`` with ``PR['pit_rule']`` up to the year of ``end`` (default: last day of data).
+    Only new years are appended; existing years are never changed."""
     sched = sorted(PR.get('picks_schedule') or [], key=lambda e: e['from'])
     rule = PR.get('pit_rule')
     if not rule: return sched

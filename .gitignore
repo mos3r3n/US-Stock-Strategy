@@ -30,3 +30,7 @@ tools/docs_autobuild.log
 
 # regenerable research caches
 research/*/cache/
+
+# English docs site (generated parts)
+docs/en/_generated/
+docs/en/_static/gen/

@@ -1,7 +1,8 @@
-// v3 / v4 切换：页面里有 <div class="strat" data-strat="..."> 时，在正文顶部放一组按钮，只显示选中的策略。
-// 选择记在浏览器里（localStorage，读写失败时默认 v3），换页后保持。
+// v3 / v4 switch: when a page has <div class="strat" data-strat="..."> blocks, put buttons under the title and show only the selected strategy.
+// The choice is kept in localStorage (falls back to v3 if storage is unavailable) and carries across pages.
 (() => {
-  const NAMES = { v3: 'v3（在用）', v4: 'v4（候选）' };
+  const EN = (document.documentElement.lang || '').toLowerCase().startsWith('en');
+  const NAMES = EN ? { v3: 'v3 (in use)', v4: 'v4 (candidate)' } : { v3: 'v3（在用）', v4: 'v4（候选）' };
   const KEY = 'us-strategy-strat';
   const get = () => { try { return localStorage.getItem(KEY) || 'v3'; } catch (e) { return 'v3'; } };
   const set = (v) => { try { localStorage.setItem(KEY, v); } catch (e) { /* 隐私模式等 */ } };
@@ -13,8 +14,8 @@
     const blocks = document.querySelectorAll('.strat');
     if (!blocks.length) return;
     const ids = [...new Set([...blocks].map((b) => b.dataset.strat))];
-    const bar = document.createElement('div'); bar.className = 'strat-switch'; bar.setAttribute('role', 'group'); bar.setAttribute('aria-label', '选择策略');
-    const lab = document.createElement('span'); lab.textContent = '查看策略：'; bar.append(lab);
+    const bar = document.createElement('div'); bar.className = 'strat-switch'; bar.setAttribute('role', 'group'); bar.setAttribute('aria-label', EN ? 'Choose strategy' : '选择策略');
+    const lab = document.createElement('span'); lab.textContent = EN ? 'Strategy:' : '查看策略：'; bar.append(lab);
     for (const id of ids) {
       const b = document.createElement('button'); b.type = 'button'; b.dataset.s = id; b.textContent = NAMES[id] || id;
       b.addEventListener('click', () => { set(id); apply(id); });

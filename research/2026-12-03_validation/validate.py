@@ -1,18 +1,22 @@
-"""验证层（2026-12-03，回应外部评估：btlab / pitbacktest / AlphaForge / QuantMine 的方法）。只读行情、策略文件和因子数据，不改任何参数。
-用法（项目根目录）：python3 research/2026-12-03_validation/validate.py [curves|wf|pbo|stress|carhart|all]
-各步骤的结果写在本目录的 *.csv，中间数据在 cache/。
+"""Validation layer (2026-12-03, following the external review: btlab / pitbacktest / AlphaForge / QuantMine methods).
+Reads prices, policy files and factor data only; changes no parameter.
+Usage (project root): python3 research/2026-12-03_validation/validate.py [curves|wf|pbo|stress|carhart|all]
+Each step writes a *.csv in this folder; intermediate data goes to cache/ (git-ignored).
 
-候选集：单股上限网格的 24 组（单股上限 × 每类每周只数 × 单笔额度），基础为时点选股的 v3
-（research/2026-12-03_pit/policy_v3_pitM.json），v4 是其中一组（10% · 2 只 · ×3）。
+Candidate set: the 24 combinations of the single-stock-cap grid (cap x names per category x order size) on v3 with
+point-in-time representatives (research/2026-12-03_pit/policy_v3_pitM.json); v4 is one of them (10% · 2 · x3).
 
-1. curves：24 组 + 固定代表股的 v3 从 2015-01-02 连续模拟到最新一天，存每日净值。
-2. wf（walk-forward）：每年 1 月只用之前的数据（扩展窗口，扣无风险夏普）选一组参数，当年从 9 万美元重新开始真实模拟
-   （不是把连续模拟的收益直接拼接），每次换年扣 0.1% 的切换成本（卖出再买入）。同样的做法也用在固定参数上，作公平对照。
-3. pbo：CSCV（Bailey、Borwein、López de Prado、Zhu 2017）求回测过拟合概率；v4 的 Deflated Sharpe（Bailey、López de Prado 2014），
-   按试验次数 N = 24 / 100 / 300 给出敏感性，分别检验“扣无风险利率”和“相对 70% QQQ + 30% 国库券”。
-4. stress（退市情景，pitbacktest 思路）：数据里没有后来衰落、退市的股票，这里不声称修正，而是把 v4 训练期一部分个股交易换成
-   “退市收益”，蒙特卡洛 500 次，看结论在多大比例下会被推翻。
-5. carhart：日超额收益对 Fama-French 三因子 + 动量回归（Newey-West t 值），另加一组把 QQQ 也放进去，分离长期仓的 beta。"""
+1. curves: the 24 candidates + v3 with fixed picks, simulated continuously from 2015-01-02 to the last day.
+2. wf (walk-forward): every January pick a candidate using only earlier data (expanding window, excess-return Sharpe),
+   then simulate that year from USD 90k (a real re-start, not a splice of the continuous curves), charging 0.1% to
+   switch. Fixed parameters are simulated the same way so the comparison is fair.
+3. pbo: CSCV (Bailey, Borwein, Lopez de Prado, Zhu 2017) probability of backtest overfitting; v4's Deflated Sharpe
+   (Bailey, Lopez de Prado 2014) for N = 24 / 100 / 300 trials, both excess of T-bills and relative to 70% QQQ + 30% T-bills.
+4. stress (delisting scenarios, pitbacktest style): the data has no stocks that later declined or were delisted; instead of
+   claiming a correction, replace a share of v4's training-period stock trades with a "delisting return" and report the
+   distribution over 500 Monte Carlo runs.
+5. carhart: daily excess returns regressed on the Fama-French factors + momentum (Newey-West t-stats), and once more
+   with QQQ added to separate the beta of the long-term QQQ sleeve."""
 import os, sys, json, itertools, math
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = HERE
 while not os.path.exists(os.path.join(ROOT, 'policy.json')): ROOT = os.path.dirname(ROOT)

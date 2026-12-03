@@ -1,8 +1,9 @@
+# Robustness check: the same 24-candidate grid, but on v3 with point-in-time representatives
+# (re-picked each January by point-in-time market cap). Checks whether v4's sizing parameters depend on the
+# hindsight-picked names. A check only: no parameter is changed.
 extends: v4_cap_grid.yaml
 name: pit_cap_grid
-title: 稳健性检查：时点选股下重跑单股上限网格
-description: |
-  与 v4_cap_grid 完全相同的 24 组网格和评分口径，只把基础策略换成时点选股的 v3（代表股每年 1 月按时点市值重选）。
-  目的是检查 v4 采用的仓位参数（单股 ≤10%、每类 2 只、额度 ×3）是否依赖事后挑定的代表股。只检查，不改任何参数。
+title: "Robustness: sizing grid with point-in-time representatives"
+description: Same grid and score as v4_cap_grid; base policy = v3 rules with yearly point-in-time picks.
 base_policy: research/2026-12-03_pit/policy_v3_pitM.json
 output_dir: research/runs/pit_cap_grid

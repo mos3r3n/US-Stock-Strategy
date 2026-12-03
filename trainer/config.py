@@ -1,12 +1,13 @@
-"""读取实验 YAML：支持 ``extends`` 字段（相对路径，可多层）做深合并，并检查必填项。"""
+"""Read an experiment YAML. `extends` (a relative path or a list, any depth) is deep-merged first; then required
+fields and every parameter name/value used in the file are checked against trainer.schema."""
 import copy, os
 try:
     import yaml
 except ImportError as e:  # pragma: no cover
-    raise SystemExit('需要 PyYAML：python3 -m pip install --user pyyaml') from e
+    raise SystemExit('PyYAML is required: python3 -m pip install --user pyyaml') from e
 
 def deep_merge(a, b):
-    """b 覆盖 a；字典逐层合并，其他类型（含列表）整体替换。"""
+    """b overrides a; dicts are merged key by key, anything else (lists included) is replaced."""
     out = copy.deepcopy(a)
     for k, v in (b or {}).items():
         out[k] = deep_merge(out[k], v) if isinstance(v, dict) and isinstance(out.get(k), dict) else copy.deepcopy(v)
@@ -25,12 +26,23 @@ def load_config(path):
     cfg['_file'] = path
     return cfg
 
-def validate(cfg, need_search=True):
+def validate(cfg, need_search=True, log=print):
+    """Stop with a clear message if the config is incomplete or names an unknown parameter / invalid value."""
+    from . import schema
     errs = []
     for k in ['name', 'base_policy', 'windows', 'objective']:
-        if k not in cfg: errs.append(f'缺少 {k}')
+        if k not in cfg: errs.append(f'missing `{k}`')
     if 'windows' in cfg and not any(w.get('role') == 'score' for w in cfg['windows'].values()):
-        errs.append('windows 里至少要有一个 role: score 的窗口')
-    if need_search and 'search' not in cfg: errs.append('缺少 search')
-    if errs: raise SystemExit('配置错误（' + cfg.get('_file', '?') + '）：\n  ' + '\n  '.join(errs))
+        errs.append('`windows` needs at least one window with role: score')
+    if need_search and 'search' not in cfg: errs.append('missing `search` (needed by `run`)')
+    if need_search and 'search' in cfg and not (cfg['search'].get('grid') or cfg['search'].get('steps')):
+        errs.append('`search` needs `grid` (mode: grid) or `steps` (mode: coordinate)')
+    from .evaluate import METRICS
+    o = cfg.get('objective') or {}
+    for m in [o.get('metric', 'sharpe')] + list(o.get('constraints') or {}) + list(o.get('penalty') or {}):
+        if m not in METRICS: errs.append(f'objective: unknown metric `{m}` (choose from {", ".join(METRICS)})')
+    if o.get('aggregate', 'mean') not in ('mean', 'min', 'median'): errs.append('objective.aggregate must be mean, min or median')
+    e2, warns = schema.check_config(cfg); errs += e2
+    for w in warns: log('note: ' + w)
+    if errs: raise SystemExit('config error (' + cfg.get('_file', '?') + '):\n  ' + '\n  '.join(errs))
     return cfg

@@ -1,35 +1,44 @@
-# 所有实验共用的设置。实验文件用 `extends: ../base.yaml` 继承，再覆盖需要改的部分。
-# 日期可写 YYYY-MM-DD，或 cutoff / paper_start（取策略里的值）/ latest（数据最后一天）。
+# Settings shared by every experiment. An experiment starts with `extends: ../base.yaml` and overrides what it needs.
+# Dates may be written as YYYY-MM-DD, or as `cutoff` / `paper_start` / `dev_start` (read from the starting policy),
+# or `latest` (last day in data/us_prices.json.gz).
+# All parameter names below are checked against trainer/schema.py; list them with `python3 -m trainer params`.
 
-base_policy: policy.json          # 起点策略（相对项目根目录）；只读，从不改写
+base_policy: policy.json          # starting policy, relative to the project root; read only, never rewritten
 
-defaults:                         # 策略文件里缺失时补上的默认值（v3 没有这两项）
-  per_cat: 1                      # 每类每周最多选几只
-  cap_single: null                # 单股上限（占净值比例），null = 不限
+defaults:                         # filled in when the policy file lacks the field (v3's policy.json has neither)
+  per_cat: 1                      # max names per category per week
+  cap_single: null                # single-stock cap as a share of equity; null = no cap
 
 settings:
-  capital: 90000
-  workers: 0                      # 并行进程数；0 = CPU 核数 − 1，1 = 不并行
-  max_single_step: 5              # 统计“单股最高占比”时每隔几个交易日检查一次
-  report_all_windows: false       # true = 每个候选都跑全部窗口（慢），false = 只跑评分窗口
+  capital: 90000                  # starting capital for every simulation, USD
+  workers: 0                      # parallel processes; 0 = CPU cores - 1, 1 = no parallelism
+  max_single_step: 5              # check the "max single-stock share" metric every N trading days (smaller = slower, more exact)
+  report_all_windows: false       # true = run every candidate on all windows (slower); false = scoring windows only
 
-windows:                          # role: score 参与评分；report / reference 只出现在对照表
+windows:                          # role: score  -> used for the objective (selection)
+                                  # role: report -> shown in tables only (here: the whole training period)
+                                  # role: reference -> data after the freeze; shown only, never used to select
   train_2015_18: {start: 2015-01-02, end: 2018-12-31, role: score}
   train_2019_22: {start: 2019-01-02, end: 2022-12-30, role: score}
   train_2023_25: {start: 2023-01-03, end: cutoff,     role: score}
   train_full:    {start: 2015-01-02, end: cutoff,     role: report}
-  reference:     {start: 2025-10-27, end: latest,     role: reference}   # v3 冻结后的数据（v3 模拟盘起点），挑 v4 时已被看过
+  reference:     {start: 2025-10-27, end: latest,     role: reference}   # v3 paper start; already seen when v4 was chosen
 
 objective:
-  metric: sharpe_rf               # 推荐：扣 13 周国库券的夏普。其他：sharpe（不扣，历史口径）sortino calmar cagr vol maxdd
-                                  #       alpha_qqq beta_qqq total max_single share_stocks util trades
-  aggregate: mean                 # 评分窗口之间怎么汇总：mean | min | median
+  metric: sharpe_rf               # recommended: Sharpe ratio of returns in excess of 13-week T-bills.
+                                  # Other metrics: sharpe (no risk-free deduction, the historical definition), sortino,
+                                  # calmar, cagr, vol, maxdd, alpha_qqq, beta_qqq, total, max_single, share_stocks, util, trades
+  aggregate: mean                 # how scoring windows are combined: mean | min (robust, rewards the worst window) | median
+  # constraints:                  # optional: reject a candidate if any scoring window breaks a limit, e.g.
+  #   maxdd: {min: -0.22}         #   max drawdown no deeper than -22% in every scoring window
+  #   max_single: {max: 0.20}     #   no single stock above 20% of equity
+  # penalty: {vol: 0.5}           # optional: score -= 0.5 x mean annual volatility of the scoring windows
 
 search:
-  derive:                         # 每个候选都会重算的派生参数
-    weekly_k: 4 * per_cat
-    monthly_max: 15 * per_cat
+  derive:                         # recomputed for every candidate after its parameters are set
+    weekly_k: 4 * per_cat         # 4 new orders per week per allowed name per category
+    monthly_max: 15 * per_cat     # 15 new orders per month per allowed name per category
 
-compare:                          # 对照表里一起列出的策略
-  - {id: v3, label: v3 现行, policy: policy.json}
-  - {id: v4, label: v4 候选, policy: policy_v4.json}
+compare:                          # policies listed next to the results in compare.csv / summary.md
+  - {id: v3, label: "v3 (in use)", policy: policy.json}
+  - {id: v4, label: "v4 (candidate)", policy: policy_v4.json}

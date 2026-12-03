@@ -1,49 +1,47 @@
-# 时点代表股 vs 固定代表股
+# Point-in-time vs. fixed representatives
 
-生成：2026-12-03 08:12　配置：`configs/experiments/pit_compare.yaml`
+Generated 2026-12-03 08:28 from `configs/experiments/pit_compare.yaml`
 
-代表股每年 1 月按当时可见的数据重选（规则 M：类内时点市值最大，见 pit.py），不剔除、不人工增删，
-与 2025 年事后挑定的 21 只对比，量化“事后选股”带来的偏差。股票池仍是 2025-10 的市值前 100，这部分偏差没有修正。
-“v4 规则 · 固定代表股”用 policy_v4.json 加 set 换回 v3 的 21 只固定代表股，只作对照（即原来的 v4C）。
+Same rules, two ways of choosing the representatives.
 
-评分：评分窗口（train_2015_18, train_2019_22, train_2023_25）的 sharpe_rf 取 mean
+Score: mean of sharpe_rf over the scoring windows (train_2015_18, train_2019_22, train_2023_25)
 
-## 夏普
+## Sharpe (excess of T-bills)
 
-| 方案 | train_2015_18 | train_2019_22 | train_2023_25 | train_full | reference |
+| variant | train_2015_18 | train_2019_22 | train_2023_25 | train_full | reference |
 |---|---|---|---|---|---|
-| v3 · 固定代表股（事后挑选） | 1.09 | 0.86 | 1.94 | 1.12 | 1.00 |
-| v3 · 时点选股 | 0.77 | 0.78 | 1.82 | 0.97 | 0.65 |
-| v4 规则 · 固定代表股（事后挑选） | 1.17 | 0.96 | 2.04 | 1.26 | 0.90 |
-| v4 · 时点选股 | 0.93 | 0.95 | 1.95 | 1.13 | 1.66 |
+| v3 rules + fixed picks (hindsight) | 1.04 | 0.81 | 1.57 | 0.99 | 0.71 |
+| v3 rules + point-in-time picks | 0.71 | 0.72 | 1.44 | 0.84 | 0.35 |
+| v4 rules + fixed picks (hindsight) | 1.11 | 0.90 | 1.66 | 1.12 | 0.57 |
+| v4 rules + point-in-time picks (= v4) | 0.87 | 0.88 | 1.57 | 1.00 | 1.27 |
 
-## 年化收益
+## CAGR
 
-| 方案 | train_2015_18 | train_2019_22 | train_2023_25 | train_full | reference |
+| variant | train_2015_18 | train_2019_22 | train_2023_25 | train_full | reference |
 |---|---|---|---|---|---|
-| v3 · 固定代表股（事后挑选） | 13.5% | 14.4% | 27.2% | 16.5% | 12.9% |
-| v3 · 时点选股 | 8.6% | 12.5% | 24.9% | 14.2% | 7.4% |
-| v4 规则 · 固定代表股（事后挑选） | 13.8% | 14.8% | 28.3% | 17.7% | 9.9% |
-| v4 · 时点选股 | 10.5% | 14.9% | 26.4% | 15.8% | 16.2% |
+| v3 rules + fixed picks (hindsight) | 13.5% | 14.4% | 27.2% | 16.5% | 12.9% |
+| v3 rules + point-in-time picks | 8.6% | 12.5% | 24.9% | 14.2% | 7.4% |
+| v4 rules + fixed picks (hindsight) | 13.8% | 14.8% | 28.3% | 17.7% | 9.9% |
+| v4 rules + point-in-time picks (= v4) | 10.5% | 14.9% | 26.4% | 15.8% | 16.2% |
 
-## 最大回撤
+## Max drawdown
 
-| 方案 | train_2015_18 | train_2019_22 | train_2023_25 | train_full | reference |
+| variant | train_2015_18 | train_2019_22 | train_2023_25 | train_full | reference |
 |---|---|---|---|---|---|
-| v3 · 固定代表股（事后挑选） | -15.6% | -20.7% | -15.1% | -21.6% | -8.7% |
-| v3 · 时点选股 | -15.7% | -23.9% | -15.1% | -23.0% | -10.6% |
-| v4 规则 · 固定代表股（事后挑选） | -17.4% | -21.7% | -14.6% | -21.0% | -9.4% |
-| v4 · 时点选股 | -15.8% | -17.6% | -14.7% | -21.2% | -7.3% |
+| v3 rules + fixed picks (hindsight) | -15.6% | -20.7% | -15.1% | -21.6% | -8.7% |
+| v3 rules + point-in-time picks | -15.7% | -23.9% | -15.1% | -23.0% | -10.6% |
+| v4 rules + fixed picks (hindsight) | -17.4% | -21.7% | -14.6% | -21.0% | -9.4% |
+| v4 rules + point-in-time picks (= v4) | -15.8% | -17.6% | -14.7% | -21.2% | -7.3% |
 
-## 单股最高占比
+## Max single-stock share
 
-| 方案 | train_2015_18 | train_2019_22 | train_2023_25 | train_full | reference |
+| variant | train_2015_18 | train_2019_22 | train_2023_25 | train_full | reference |
 |---|---|---|---|---|---|
-| v3 · 固定代表股（事后挑选） | 39% | 24% | 18% | 39% | 54% |
-| v3 · 时点选股 | 32% | 33% | 29% | 32% | 18% |
-| v4 规则 · 固定代表股（事后挑选） | 11% | 11% | 11% | 11% | 11% |
-| v4 · 时点选股 | 11% | 11% | 11% | 11% | 11% |
+| v3 rules + fixed picks (hindsight) | 39% | 24% | 18% | 39% | 54% |
+| v3 rules + point-in-time picks | 32% | 33% | 29% | 32% | 18% |
+| v4 rules + fixed picks (hindsight) | 11% | 11% | 11% | 11% | 11% |
+| v4 rules + point-in-time picks (= v4) | 11% | 11% | 11% | 11% | 11% |
 
-role 为 reference 的窗口挑选时没有使用，但如果之前看过这段数据，就不能算真正的样本外检验。
+Windows with role: reference are never used for selection, but if that data was looked at before, they are not a true out-of-sample test.
 
-仅供研究参考，不构成投资建议。
+For research only. Not investment advice.

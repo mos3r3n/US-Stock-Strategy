@@ -1,10 +1,10 @@
-"""行情只读一次；在并行子进程里各自加载一次。"""
+"""Load prices once per process (each worker process loads its own copy)."""
 import os
 _FR = {}
 
 def root_dir():
-    d = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-    return d
+    """Project root (the folder that contains policy.json)."""
+    return os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 def prices(path=None):
     from load import load

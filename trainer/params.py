@@ -1,8 +1,10 @@
-"""按点分路径读写策略参数，并展开搜索选项。
+"""Read and write policy parameters by dotted path, derive dependent parameters, and expand search options.
 
-路径例子：``slot_mult``、``cap_single``、``exit_by_cat.2.tp_fixed``（类别键是字符串）。
-派生参数：``derive: {weekly_k: "4 * per_cat"}``，表达式只能引用参数名和 + - * / // ( ) 数字、min、max、round。"""
-import ast, copy, itertools, json, math
+Paths: ``slot_mult``, ``cap_single``, ``exit_by_cat.2.tp_fixed`` (category keys are strings "1".."5").
+Derived parameters: ``derive: {weekly_k: "4 * per_cat"}``; an expression may only use parameter names, numbers,
++ - * / // ( ) and min, max, round."""
+import ast, copy, itertools, json
+from .schema import expand
 
 def get(P, path, default=None):
     cur = P
@@ -19,6 +21,7 @@ def put(P, path, value):
     cur[ks[-1]] = value
 
 def apply(P, changes):
+    """Return a copy of policy P with {path: value} changes applied."""
     X = copy.deepcopy(P)
     for k, v in (changes or {}).items(): put(X, k, v)
     return X
@@ -28,13 +31,13 @@ _OK = (ast.Expression, ast.BinOp, ast.UnaryOp, ast.Name, ast.Load, ast.Constant,
 _FN = {'min': min, 'max': max, 'round': round}
 
 def derive(P, rules):
-    """按 rules 计算派生参数（如 weekly_k = 4 * per_cat）。"""
+    """Recompute derived parameters (e.g. weekly_k = 4 * per_cat) after every change."""
     X = copy.deepcopy(P)
     for k, expr in (rules or {}).items():
         tree = ast.parse(str(expr), mode='eval')
         for n in ast.walk(tree):
             if not isinstance(n, _OK) or (isinstance(n, ast.Call) and getattr(n.func, 'id', None) not in _FN):
-                raise ValueError(f'派生表达式不允许：{expr}')
+                raise ValueError(f'expression not allowed in derive: {expr}')
         names = {n.id for n in ast.walk(tree) if isinstance(n, ast.Name)} - set(_FN)
         env = {nm: get(X, nm) for nm in names}
         val = eval(compile(tree, '<derive>', 'eval'), {'__builtins__': {}, **_FN}, env)
@@ -42,36 +45,35 @@ def derive(P, rules):
     return X
 
 def fmt(v):
-    if v is None: return '无'
+    if v is None: return 'none'
     if isinstance(v, float): return f'{v:g}'
     return str(v)
 
 def options(step):
-    """把一个搜索步骤展开成 ``[(标签, {路径: 值})]`` 列表。
-
-    支持三种写法：
+    """Expand one search step into ``[(label, {path: value})]``. Three forms:
 
     .. code-block:: yaml
 
-        - {name: 单个参数, param: cap_single, values: [null, 0.15]}
-        - {name: 笛卡尔积, grid: {slot_mult: [2, 3], spy_frac: [0, 0.5]}}
-        - {name: 逐个列出, options: [{label: A, set: {slot_mult: 2}}]}
+        - {name: one parameter, param: cap_single, values: [null, 0.15]}
+        - {name: a range,       param: entry_a, values: {from: 0.3, to: 0.7, step: 0.1}}   # both ends included
+        - {name: cartesian,     grid: {slot_mult: [2, 3], spy_frac: [0, 0.5]}}
+        - {name: listed,        options: [{label: A, set: {slot_mult: 2}}, {label: B, set: {slot_mult: 3, cap_single: 0.1}}]}
     """
     out = []
     if 'param' in step:
-        for v in step['values']: out.append((fmt(v), {step['param']: v}))
+        for v in expand(step['values']): out.append((fmt(v), {step['param']: v}))
     elif 'grid' in step:
         keys = list(step['grid'])
-        for combo in itertools.product(*[step['grid'][k] for k in keys]):
+        for combo in itertools.product(*[expand(step['grid'][k]) for k in keys]):
             out.append(('·'.join(f'{k.split(".")[-1]}={fmt(v)}' for k, v in zip(keys, combo)), dict(zip(keys, combo))))
     elif 'options' in step:
-        for i, o in enumerate(step['options']): out.append((o.get('label', f'选项{i+1}'), o.get('set', {})))
+        for i, o in enumerate(step['options']): out.append((o.get('label', f'option{i+1}'), o.get('set', {})))
     else:
-        raise ValueError(f"搜索步骤 {step.get('name')} 需要 param/values、grid 或 options")
+        raise ValueError(f"search step {step.get('name')} needs param/values, grid or options")
     return out
 
 def with_defaults(P, defaults):
-    """缺失的参数补默认值（如 v3 的 policy.json 没有 per_cat、cap_single）。"""
+    """Fill parameters missing from the policy file (e.g. v3's policy.json has no per_cat or cap_single)."""
     X = copy.deepcopy(P)
     for k, v in (defaults or {}).items():
         if get(X, k, '__missing__') == '__missing__': put(X, k, v)
