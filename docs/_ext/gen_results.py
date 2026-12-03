@@ -242,6 +242,42 @@ def experiments():
             out.append(table(head, rows, ['---'] + ['---:'] * (len(head) - 1)))
     write('experiments.md', '\n'.join(out))
 
+
+def validation():
+    """验证层的表格（research/2026-12-03_validation/*.csv，由 validate.py 生成）。"""
+    import pandas as pd
+    D = os.path.join(ROOT, 'research', '2026-12-03_validation')
+    if not os.path.exists(os.path.join(D, 'walkforward_years.csv')):
+        for n in ('val_wf', 'val_wf_sum', 'val_pbo', 'val_dsr', 'val_stress', 'val_carhart'): write(n + '.md', '_没有验证结果，运行 `python3 research/2026-12-03_validation/validate.py all`。_\n')
+        return
+    W = pd.read_csv(os.path.join(D, 'walkforward_years.csv'))
+    write('val_wf.md', table(['年份', '按过去数据选中的参数', '样本外名次', '选中参数', 'v4M 固定', 'v3 · 时点选股', 'v3 固定代表股', '70/30 组合'],
+        [[f"{r.year}{'（至今）' if r.partial else ''}", r.picked, f'{r.oos_rank} / {r.n}', pct(r.ret_picked), pct(r.ret_v4m), pct(r.ret_v3m), pct(r.ret_v3), pct(r.ret_b70)] for r in W.itertuples()],
+        ['---', '---'] + ['---:'] * 6) + '\n参数写法：单股上限 · 每类每周只数 · 单笔额度。每年从 9 万美元重新开始模拟，已扣 0.1% 切换成本。\n')
+    S = pd.read_csv(os.path.join(D, 'walkforward_summary.csv')); S = S[S.span == '2016–至今']
+    write('val_wf_sum.md', table(['做法', '年化（2016 至今）', '最差一年', '跑赢 70/30 的年数'],
+        [[r.method, pct(r.cagr, False), pct(r.worst_year), f'{r.beat_b70} / {r.years}'] for r in S.itertuples()], ['---'] + ['---:'] * 3))
+    P = pd.read_csv(os.path.join(D, 'pbo.csv'))
+    write('val_pbo.md', table(['检验', '过拟合概率 PBO', '样本内最优的夏普', '它在样本外的夏普', '拆分次数'],
+        [[r.test, f'{r.pbo:.0%}', f'{r.is_sharpe:.2f}', f'{r.oos_sharpe:.2f}', f'{r.n_splits:,}'] for r in P.itertuples()], ['---'] + ['---:'] * 4))
+    Q = pd.read_csv(os.path.join(D, 'dsr.csv'))
+    write('val_dsr.md', table(['检验', '假设试过的组合数', 'v4M 夏普', '运气能达到的夏普', '不扣试验次数的显著性', 'Deflated Sharpe'],
+        [[r.test, r.trials, f'{r.sr_ann:.2f}', f'{r.sr0_ann:.2f}', f'{r.psr0:.0%}', f'{r.dsr:.0%}'] for r in Q.itertuples()], ['---'] + ['---:'] * 5))
+    T = pd.read_csv(os.path.join(D, 'stress.csv'))
+    rows = []
+    for r in T.itertuples():
+        head = [r.mode, '—', '—'] if r.frac == 0 else [r.mode, f'{r.frac:.1%}', f'{r.delist_ret:.0%}']
+        rows.append(head + [pct(r.cagr_med, False), f'{r.sharpe_rf_med:.2f}', f'{r.sharpe_rf_p05:.2f}', pct(r.maxdd_med, False),
+                            '—' if pd.isna(r.p_beat_b70) else f'{r.p_beat_b70:.0%}'])
+    write('val_stress.md', table(['选哪些交易', '换掉的比例', '退市收益', '年化（中位数）', '夏普（中位数）', '夏普（最差 5%）', '最大回撤（中位数）', '夏普仍高于 70/30 的概率'],
+        rows, ['---', '---:', '---:'] + ['---:'] * 5) + '\n每种设置蒙特卡洛 500 次，v4M 训练期（2015-01 至 2025-10）。\n')
+    C = pd.read_csv(os.path.join(D, 'carhart.csv'))
+    def f(v, t): return '—' if pd.isna(v) else f'{v:.2f}（{t:.1f}）'
+    rows = [[r.span.split(' ')[0], r.strategy, r.model, f'{r.alpha_ann:+.1%}（{r.t_alpha:.1f}）', f(r.mkt_rf, r.t_mkt_rf), f(r.smb, r.t_smb), f(r.hml, r.t_hml),
+             f(r.mom, r.t_mom), f(r.qqq, r.t_qqq) if 'qqq' in C and not pd.isna(r.qqq) else '—', f'{r.r2:.2f}'] for r in C.itertuples() if not (r.strategy.startswith('70%') and 'QQQ' in r.model)]
+    write('val_carhart.md', table(['区间', '策略', '模型', '年化 α（t 值）', '市场', '规模 SMB', '价值 HML', '动量 MOM', 'QQQ', 'R²'], rows, ['---'] * 3 + ['---:'] * 7)
+          + '\n括号里是 Newey-West t 值（5 天滞后），|t| > 2 大致相当于 5% 显著。因子数据来自 Kenneth French 数据库（`data/ff_factors_daily.csv`）。\n')
+
 WLAB = {'train_2015_18': '2015–18', 'train_2019_22': '2019–22', 'train_2023_25': '2023–25.10', 'train_full': '训练全段', 'reference': '参考期*'}
 
 def pit():
@@ -324,7 +360,7 @@ def assets():
 
 def generate(app=None):
     for f in (kpis, market, alerts, v4, v4_orders, orders, holdings, picks_all, trades, macro, macro_chart, volume,
-              v3_stats, attribution, v4_picks, experiments, pit, compare, capgrid, pit_capgrid, policy_diff, assets):
+              v3_stats, attribution, v4_picks, experiments, validation, pit, compare, capgrid, pit_capgrid, policy_diff, assets):
         try: f()
         except Exception as e: print(f'[gen_results] {f.__name__} 失败：{e}')
 

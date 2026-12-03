@@ -27,3 +27,6 @@ docs/_static/dashboard.html
 
 # docs auto-rebuild log
 tools/docs_autobuild.log
+
+# regenerable research caches
+research/*/cache/

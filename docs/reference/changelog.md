@@ -2,6 +2,11 @@
 
 ## 2026-12-03
 
+**验证层（walk-forward、PBO、Deflated Sharpe、退市情景、Carhart 归因）**
+- `research/2026-12-03_validation/validate.py`：24 组时点选股网格的逐年 walk-forward（每年重新开始真实模拟，含切换成本）、CSCV 求 PBO、v4M 的 Deflated Sharpe、退市情景蒙特卡洛、Carhart 四因子 + QQQ 归因（Newey-West t 值）。
+- 新增因子数据 `data/ff_factors_daily.csv`（Kenneth French 数据库，2014 起，日频）。
+- 结论写进“研究过程 → 验证”。不改任何参数。
+
 **只保留合理的方案：v3 + v4M**
 - 新增 `policy_v4m.json`（v4C 的仓位规则 + 每年按时点市值重选代表股），取代 v4A、v4C 成为唯一的并行候选，前向从 2026-12-04 收盘起算。没有重新训练。
 - 新增 `pit.py`：规则 M 的实现。策略文件里的 `pit_rule` 冻结了规则和 2025-10-24 的市值快照，`portfolio.simulate` 遇到新的一年自动按规则补上名单，`v4.py` 把每年名单写到 `dash/v4_picks.json`。

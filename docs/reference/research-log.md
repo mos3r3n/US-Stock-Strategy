@@ -14,6 +14,7 @@
 | 2026-12-03 | 核查与重测、每日策略 | 扣无风险夏普、β/α、混合基准、收益来源拆分；大盘过滤、移动止盈、波动率止损、每日下单等改动均未采用 | `research/2026-12-03_audit/`、`archive/2026-12-03_rejected/` |
 | 2026-12-03 | 时点代表股 | 每年按当时市值重选代表股，量化选择偏差：v3 的 α 大部分来自事后选股 | `pit.py`、`research/2026-12-03_pit/`、`research/runs/pit_compare/` |
 | 2026-12-03 | **v4M** | v4C 的仓位规则 + 时点选股，未重新训练；时点选股下重跑网格，参数仍在前列。唯一并行候选，前向从 2026-12-04 起算。其余方案归档 | `policy_v4m.json`、`research/runs/pit_cap_grid/` |
+| 2026-12-03 | 验证层 | walk-forward：挑参数没有样本外好处；PBO（相对 70/30）约 44%；Deflated Sharpe 相对 70/30 不显著；加 QQQ 的四因子归因中 v4M α ≈ 2.8%（t ≈ 2.7），时点选股的 v3 不显著 | `research/2026-12-03_validation/` |
 
 ## 2. 方法约定
 
@@ -48,6 +49,7 @@
 |---|---|
 | `research/2026-10-28_v3/` | v3 重训脚本与结果（`v3_study.py`），入金计划回测 |
 | `research/2026-12-03_v4_cap/` | 单股上限原始脚本 `cap_test.py` 与 `results.csv` |
+| `research/2026-12-03_validation/` | walk-forward、PBO、Deflated Sharpe、退市情景、Carhart 归因（`validate.py`） |
 | `research/2026-12-03_pit/` | 时点代表股：生成 `policy_v4m.json` 与 v3 的时点对照版（`pit_universe.py`）、每年名单 |
 | `research/runs/` | `trainer` 按 YAML 配置生成的结果：`v4_cap_grid`、`pit_compare`、`pit_cap_grid` |
 | `research/compare_current/` | v3 / v4M 五个窗口对照 |
