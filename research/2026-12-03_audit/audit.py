@@ -12,7 +12,7 @@ import portfolio as PF, live
 from trainer import params as PM
 _, fr, _ = load(os.path.join(ROOT, 'data', 'us_prices.json.gz'))
 D = {'per_cat': 1, 'cap_single': None}
-POL = {'v3': json.load(open(os.path.join(ROOT, 'policy.json'))), 'v4A': json.load(open(os.path.join(ROOT, 'policy_v4a.json'))), 'v4C': json.load(open(os.path.join(ROOT, 'policy_v4c.json')))}
+POL = {'v3': json.load(open(os.path.join(ROOT, 'policy.json'))), 'v4A': json.load(open(os.path.join(ROOT, 'archive', '2026-12-03_rejected', 'policies', 'policy_v4a.json'))), 'v4C': json.load(open(os.path.join(ROOT, 'archive', '2026-12-03_rejected', 'policies', 'policy_v4c.json')))}
 POL = {k: PM.with_defaults(v, D) for k, v in POL.items()}
 END = fr['SPY'].index[-1]
 WIN = {'训练期 2015-01~2025-10': ('2015-01-02', '2025-10-24'), '封存期 2025-10-27~': ('2025-10-27', str(END.date()))}

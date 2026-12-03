@@ -1,0 +1,27 @@
+窗口：train_2015_18 2015-01-02～2018-12-31（score）；train_2019_22 2019-01-02～2022-12-30（score）；train_2023_25 2023-01-03～2025-10-24（score）；train_full 2015-01-02～2025-10-24（report）；reference 2025-10-27～2026-12-02（reference）
+    37s grid | cap_single=无·per_cat=1·slot_mult=2 | 评分 1.122 最差回撤 -23.9% 单股最高 33%
+    37s grid | cap_single=无·per_cat=1·slot_mult=3 | 评分 1.141 最差回撤 -24.0% 单股最高 48%
+    37s grid | cap_single=无·per_cat=2·slot_mult=2 | 评分 1.258 最差回撤 -19.3% 单股最高 41%
+    37s grid | cap_single=无·per_cat=2·slot_mult=3 | 评分 1.172 最差回撤 -19.8% 单股最高 59%
+    37s grid | cap_single=0.25·per_cat=1·slot_mult=2 | 评分 1.169 最差回撤 -23.9% 单股最高 26%
+    37s grid | cap_single=0.25·per_cat=1·slot_mult=3 | 评分 1.177 最差回撤 -23.9% 单股最高 26%
+    37s grid | cap_single=0.25·per_cat=2·slot_mult=2 | 评分 1.268 最差回撤 -19.6% 单股最高 26%
+    37s grid | cap_single=0.25·per_cat=2·slot_mult=3 | 评分 1.195 最差回撤 -19.8% 单股最高 27%
+    37s grid | cap_single=0.2·per_cat=1·slot_mult=2 | 评分 1.179 最差回撤 -23.9% 单股最高 21%
+    37s grid | cap_single=0.2·per_cat=1·slot_mult=3 | 评分 1.240 最差回撤 -23.8% 单股最高 22%
+    37s grid | cap_single=0.2·per_cat=2·slot_mult=2 | 评分 1.280 最差回撤 -19.6% 单股最高 21%
+    37s grid | cap_single=0.2·per_cat=2·slot_mult=3 | 评分 1.222 最差回撤 -19.8% 单股最高 22%
+    37s grid | cap_single=0.15·per_cat=1·slot_mult=2 | 评分 1.198 最差回撤 -23.8% 单股最高 16%
+    37s grid | cap_single=0.15·per_cat=1·slot_mult=3 | 评分 1.229 最差回撤 -23.3% 单股最高 16%
+    37s grid | cap_single=0.15·per_cat=2·slot_mult=2 | 评分 1.292 最差回撤 -19.5% 单股最高 16%
+    37s grid | cap_single=0.15·per_cat=2·slot_mult=3 | 评分 1.256 最差回撤 -20.1% 单股最高 16%
+    37s grid | cap_single=0.12·per_cat=1·slot_mult=2 | 评分 1.191 最差回撤 -23.7% 单股最高 13%
+    37s grid | cap_single=0.12·per_cat=1·slot_mult=3 | 评分 1.217 最差回撤 -20.5% 单股最高 14%
+    37s grid | cap_single=0.12·per_cat=2·slot_mult=2 | 评分 1.301 最差回撤 -19.5% 单股最高 13%
+    37s grid | cap_single=0.12·per_cat=2·slot_mult=3 | 评分 1.270 最差回撤 -18.3% 单股最高 13%
+    37s grid | cap_single=0.1·per_cat=1·slot_mult=2 | 评分 1.175 最差回撤 -23.4% 单股最高 11%
+    37s grid | cap_single=0.1·per_cat=1·slot_mult=3 | 评分 1.227 最差回撤 -21.1% 单股最高 11%
+    37s grid | cap_single=0.1·per_cat=2·slot_mult=2 | 评分 1.267 最差回撤 -20.3% 单股最高 11%
+    37s grid | cap_single=0.1·per_cat=2·slot_mult=3 | 评分 1.274 最差回撤 -17.6% 单股最高 11%
+>> 网格最优 cap_single=0.12·per_cat=2·slot_mult=2（评分 1.301）
+完成，用时 42 秒，结果在 research/runs/pit_cap_grid/

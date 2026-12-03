@@ -11,11 +11,9 @@
 | 版本 | 文件 | 角色 | 说明 |
 |---|---|---|---|
 | **v3-QQQ** | `policy.json` | **唯一在用的冻结策略** | 2025-10-27 起模拟盘 +14.2%，最大回撤 −8.7%（截至 2026-12-02） |
-| v4A | `policy_v4a.json` | 并行对照 | v3 + 单只股票 ≤ 净值 15% |
-| v4C | `policy_v4c.json` | 并行对照 | 单只股票 ≤ 10%、每类每周最多 2 只、单笔额度 ×3 |
-| v4R | `research/2026-12-03_v4_retrain/policy_v4r.json` | 研究，不运行 | 全面重新训练；训练期夏普更高但回撤更深，不建议使用 |
+| v4M | `policy_v4m.json` | 唯一的并行候选 | v4C 的仓位规则（单股 ≤10%、每类每周 2 只、额度 ×3）+ 每年 1 月按时点市值重选代表股（`pit.py`），没有重新训练 |
 
-v4A、v4C 的前向成绩从 **2026-12-04 收盘** 起算，之前的部分挑选时已看过，只作参考。详见 [docs/results/performance.md](docs/results/performance.md)。
+v4M 的前向成绩从 **2026-12-04 收盘** 起算，之前的部分挑选时已看过，只作参考。v4A、v4C、v4R、v4L 和被否决的实验已移到 `archive/2026-12-03_rejected/`，原因见 [docs/results/research.md](docs/results/research.md)。
 
 ## 快速开始
 
@@ -32,7 +30,7 @@ bash run.sh ~/Downloads/us_prices_update.json.gz
 
 # 3. 复现研究（各约 6–10 分钟，MacBook Air 可以跑）
 python3 research/2026-12-03_v4_cap/cap_test.py
-python3 research/2026-12-03_v4_retrain/retrain.py
+python3 research/2026-12-03_pit/pit_universe.py      # 时点代表股，重新生成 policy_v4m.json
 ```
 
 平时由两个 Claude 定时任务自动完成上面 1–2 步并更新仪表板：每日风险检查（周二至周五）和周一周报。见 [docs/guide/pipeline.md](docs/guide/pipeline.md)。
@@ -41,11 +39,11 @@ python3 research/2026-12-03_v4_retrain/retrain.py
 
 ```
 policy.json            v3 冻结参数（唯一在用）
-policy_v4a.json        v4A 候选（并行对照）
-policy_v4c.json        v4C 候选（并行对照）
+policy_v4m.json        v4M 候选（并行对照）
+pit.py                 时点选股规则 M（v4M 每年 1 月重选代表股）
 config.py load.py engine.py live.py portfolio.py   核心：读数据、波动率、买卖规则、组合模拟
 report.py              v3 报告 → dash/meta|market|picks|portfolio|trades|equity|stats.json
-v4.py                  v3/A/C 并行对照 → dash/v4_*.json
+v4.py                  v3/v4M 并行对照 → dash/v4_*.json
 daily_check.py         风险提示 → dash/alerts.json
 context.py             成交量与宏观（只作参考）→ dash/volume*|macro*.json，并追加提示
 merge.py               把行情增量并入 data/us_prices.json.gz
@@ -56,13 +54,13 @@ tools/fill_fetch.py    生成可直接粘贴到浏览器控制台的 fetch 脚�
 data/                  行情（2014-01 起）、财报日期、宏观数据缓存
 dash/                  每日数据（JSON），文档站和 Claude 仪表板都从这里读；index.html 是 Claude 仪表板页面的备份
 docs/                  Sphinx 文档站：strategy/ results/ guide/ reference/；_ext/ 生成表格与曲线数据；用 tools/build_docs.py 构建
-research/              研究记录（按日期）：v3 重训、v4 单股上限、v4 重新训练
-archive/               旧版本（v1、v2、v2b）与 2015–2025 重训流程
+research/              研究记录（按日期）：v3 重训、单股上限、审计、时点代表股
+archive/               旧版本（v1、v2、v2b）、2015–2025 重训流程、2026-12-03 放弃的方案
 ```
 
 ## 文档
 
-文档是一个 Sphinx 站点。首页显示最新状态卡片、可选时间段和策略的交互收益曲线、v4 前向对照和风险提示，每次构建都从项目数据重新生成：
+文档是一个 Sphinx 站点。首页显示最新状态卡片、可选时间段和策略的交互收益曲线、v4M 前向对照和风险提示，每次构建都从项目数据重新生成：
 
 ```bash
 python3 -m pip install --user -r docs/requirements.txt   # 第一次
@@ -74,9 +72,9 @@ python3 tools/build_docs.py --open                         # 生成 docs/_build/
 | 文档 | 内容 |
 |---|---|
 | [docs/strategy/rules.md](docs/strategy/rules.md) | 规则全文、参数与 `policy.json` 字段对照 |
-| [docs/strategy/candidates.md](docs/strategy/candidates.md) | v4 候选与研究方案、参数对照、前向状态 |
+| [docs/strategy/candidates.md](docs/strategy/candidates.md) | v4M 候选、参数对照、每年代表股、前向状态 |
 | [docs/results/performance.md](docs/results/performance.md) | 交互收益曲线、v3 与基准、各方案五窗口对照与解读 |
-| [docs/results/research.md](docs/results/research.md) | 单股上限网格、重新训练、防过拟合约定 |
+| [docs/results/research.md](docs/results/research.md) | 单股上限网格、选择偏差、稳健性检查、已放弃的方案 |
 | [docs/guide/quickstart.md](docs/guide/quickstart.md) | 安装、看结果、更新行情、跑研究 |
 | [docs/guide/pipeline.md](docs/guide/pipeline.md) | 数据来源、每日/每周流程、脚本输入输出、仪表板、风险提示 |
 | [docs/guide/training.md](docs/guide/training.md) | 训练框架 `python3 -m trainer` 与 YAML 配置 |

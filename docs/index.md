@@ -17,15 +17,15 @@
 
 ## 收益曲线
 
-选择时间段和策略；“回撤”显示从区间内高点算起的跌幅。下方表格按所选区间重新计算。虚线标出冻结日（2025-10-24）和 v4 前向起点。
+选择时间段和策略；“回撤”显示从区间内高点算起的跌幅。下方表格按所选区间重新计算。虚线标出冻结日（2025-10-24）和 v4M 前向起点。
 
 ```{raw} html
-<div class="ts-chart" data-default="v3,v4A,v4C,SPY"></div>
+<div class="ts-chart" data-default="v3,v4M,B70,SPY"></div>
 ```
 
-## v4 前向对照
+## v4M 前向对照
 
-v4A（单股 ≤15%）和 v4C（单股 ≤10%、每类每周 2 只、额度 ×3）与 v3 并行运行，v3 仍是唯一在用的策略。差异见 [v4 候选](strategy/candidates.md)。
+v4M（每年按时点市值重选代表股；单股 ≤10%、每类每周 2 只、额度 ×3）与 v3 并行运行，v3 仍是唯一在用的策略。差异见 [v4M 候选](strategy/candidates.md)。
 
 ```{include} _generated/v4.md
 ```
@@ -44,7 +44,7 @@ v4A（单股 ≤15%）和 v4C（单股 ≤10%、每类每周 2 只、额度 ×3�
 <a href="daily/macro.html"><b>宏观与成交量</b><span>数据发布日程、利率通胀就业、量比</span></a>
 <a href="strategy/rules.html"><b>策略规则</b><span>股票池、每周选股、限价买入、止盈止损、仓位</span></a>
 <a href="results/performance.html"><b>表现</b><span>任选区间与策略的收益曲线，v3 与基准、各候选方案</span></a>
-<a href="results/research.html"><b>研究过程</b><span>单股上限网格、重新训练、防过拟合约定</span></a>
+<a href="results/research.html"><b>研究过程</b><span>单股上限网格、选择偏差、已放弃的方案</span></a>
 <a href="guide/quickstart.html"><b>快速开始</b><span>安装、看结果、更新行情、跑研究</span></a>
 <a href="guide/pipeline.html"><b>数据与运行流程</b><span>每日流程、定时任务、仪表板、风险提示</span></a>
 <a href="guide/training.html"><b>训练框架</b><span>python3 -m trainer 与 YAML 配置</span></a>

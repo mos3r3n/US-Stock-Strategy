@@ -23,7 +23,7 @@ python3 -m pip install --user -r docs/requirements.txt   # 构建文档：sphinx
 
 ```bash
 python3 -m trainer eval configs/experiments/compare_current.yaml          # 对照各方案（约 1 分钟）
-python3 -m trainer run  configs/experiments/v4_retrain.yaml --workers 4   # 搜索参数（约 4 分钟）
+python3 -m trainer run  configs/experiments/v4_cap_grid.yaml --workers 4  # 网格搜索（约 1 分钟）
 ```
 
 新实验：复制 `configs/experiments/` 里的一个 YAML，改搜索空间或约束后运行。见 [训练框架](training.md)。
@@ -31,7 +31,7 @@ python3 -m trainer run  configs/experiments/v4_retrain.yaml --workers 4   # 搜�
 ## 项目结构
 
 ```
-policy.json  policy_v4a.json  policy_v4c.json     策略参数（v3 冻结；v4 并行对照）
+policy.json  policy_v4m.json  pit.py            策略参数（v3 冻结；v4M 并行候选）与时点选股规则
 config.py load.py engine.py live.py portfolio.py  核心：数据、波动率、买卖规则、组合模拟
 report.py v4.py daily_check.py context.py merge.py run.sh   每日流程
 trainer/  configs/                                训练框架与实验配置

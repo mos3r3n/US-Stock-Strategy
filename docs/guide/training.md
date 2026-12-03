@@ -4,9 +4,9 @@
 
 ```bash
 python3 -m pip install --user -r requirements.txt        # 含 pyyaml
-python3 -m trainer show configs/experiments/v4_retrain.yaml   # 打印合并后的完整配置，不运行
+python3 -m trainer show configs/experiments/v4_cap_grid.yaml  # 打印合并后的完整配置，不运行
 python3 -m trainer eval configs/experiments/compare_current.yaml   # 只对照，不搜索（约 1 分钟）
-python3 -m trainer run  configs/experiments/v4_retrain.yaml  --workers 4   # 搜索
+python3 -m trainer run  configs/experiments/v4_cap_grid.yaml  --workers 4   # 搜索（约 1 分钟）
 ```
 
 - `--workers N`：并行进程数。0 = CPU 核数 − 1；M 芯片 MacBook Air 建议 4–6。
@@ -117,10 +117,10 @@ compare:                       # 对照表（全部窗口都跑）
 
 不需要改任何代码，四步：
 
-1. 复制一个现有实验，例如 `cp configs/experiments/exp_regime.yaml configs/experiments/exp_myidea.yaml`。文件名必须以 `exp_` 开头。
+1. 写一个新的 YAML，例如 `configs/experiments/exp_myidea.yaml`，文件名必须以 `exp_` 开头。可以参考 `v4_cap_grid.yaml`，或存档里的旧实验（`archive/2026-12-03_rejected/configs/exp_regime.yaml`，复制回来后把 `extends` 改成 `../base.yaml`）。基础策略写 `base_policy: policy_v4m.json`。
 2. 改里面的 `name`（与文件名相同）、`title`、`description`、`output_dir: research/runs/exp_myidea` 和 `search` 里的选项。保留 `settings: {report_all_windows: true}`，网站表格才会有训练全段和参考期的年化、回撤列。第一个选项写成“现行做法”（`set: {}`），网站上的“较第一行”就以它为基准。
-3. 运行：`python3 -m trainer run configs/experiments/exp_myidea.yaml --workers 4`。想在另一个基础上再测一次，再建一个 `exp_myidea_v3.yaml`，内容只写 `extends: exp_myidea.yaml`、`name`、`base_policy: policy.json`、`output_dir: research/runs/exp_myidea_v3`，同组结果会排在一起。
-4. 重建文档：双击 `Docs.command`，或 `python3 tools/build_docs.py --open`。新实验会出现在“结果 → 研究过程 → 实验结果”里。
+3. 运行：`python3 -m trainer run configs/experiments/exp_myidea.yaml --workers 4`。想在另一个基础上再测一次，再建一个 `exp_myidea_v3.yaml`，内容只写 `extends: exp_myidea.yaml`、`name`、`base_policy: policy.json`、`output_dir: research/runs/exp_myidea_v3`，同组结果会排在一起（后缀可用 `_v3`、`_v4m`）。
+4. 重建文档：双击 `Docs.command`，或 `python3 tools/build_docs.py --open`。新实验会出现在“结果 → 研究过程 → 新实验”里。决定不采用后，把配置和结果移到 `archive/`，网站上就不再显示，在“已放弃的方案”表里补一行原因。
 
 不想显示某个实验，在它的 YAML 里加一行 `docs: false`。想让不以 `exp_` 开头的实验也显示，加 `docs: true`。结论文字（采用或不采用、原因）是手写的，写在 `docs/results/research.md`。
 
@@ -128,12 +128,12 @@ compare:                       # 对照表（全部窗口都跑）
 
 | 配置 | 方式 | 说明 | 输出 |
 |---|---|---|---|
-| `compare_current.yaml` | eval | v3、v4A、v4C、v4R 在 5 个窗口上的对照 | `research/compare_current/` |
-| `v4_cap_grid.yaml` | grid | 单股上限 × 每类只数 × 额度，24 组 × 5 个窗口 | `research/runs/v4_cap_grid/` |
-| `v4_retrain.yaml` | coordinate | 不加约束的全面重训（得到 v4R） | `research/runs/v4_retrain/` |
-| `v4_retrain_lowrisk.yaml` | coordinate | 同上，加约束：每个训练子区间回撤不深于 −22%、单股最高 ≤ 17%、闲置资金买 QQQ ≤ 50% | `research/runs/v4_retrain_lowrisk/` |
+| `compare_current.yaml` | eval | v3 与 v4M 在 5 个窗口上的对照（也是收益曲线的策略列表） | `research/compare_current/` |
+| `v4_cap_grid.yaml` | grid | 单股上限 × 每类只数 × 额度，24 组 × 5 个窗口（v4M 仓位参数的来源） | `research/runs/v4_cap_grid/` |
+| `pit_compare.yaml` | eval | 固定代表股与时点选股对照（选择偏差） | `research/runs/pit_compare/` |
+| `pit_cap_grid.yaml` | grid | 同一网格，基础换成时点选股的 v3（稳健性检查） | `research/runs/pit_cap_grid/` |
 
-`v4_cap_grid` 和 `v4_retrain` 的结果与 2026-12-03 的原始脚本（`research/2026-12-03_*`）逐项一致，以此作为框架的回归测试。
+`v4_cap_grid` 的结果与 2026-12-03 的原始脚本（`research/2026-12-03_v4_cap/`）逐项一致，以此作为框架的回归测试。已放弃方案的配置（全面重训、大盘过滤、每日策略等）在 `archive/2026-12-03_rejected/configs/`。
 
 ## 4. 从研究到上线（约定）
 
@@ -147,4 +147,4 @@ compare:                       # 对照表（全部窗口都跑）
 - 搜索的参数越多、取值越细，训练期成绩越好看，前向越容易失望。逐项搜索每一步都在挑最好的，会放大这种偏差。
 - 选中的值落在搜索范围边缘（如额度 ×4），说明结果还在往极端走，要警惕。
 - 相邻取值之间评分跳动大（如科技类 +6%/−8% 与其他组合差 0.1 以上），说明是噪声。
-- 优先接受“训练期几乎不变、风险明显变小”的改动（如 v4A），而不是“训练期大幅变好”的改动。
+- 优先接受“训练期几乎不变、风险明显变小”的改动（如单股上限），而不是“训练期大幅变好”的改动。

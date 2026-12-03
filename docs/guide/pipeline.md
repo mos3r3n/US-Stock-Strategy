@@ -22,7 +22,7 @@ bash run.sh <us_prices_update.json.gz>
 |---|---|---|---|
 | 1 并入行情 | `merge.py` | 更新文件 | `data/us_prices.json.gz` |
 | 2 v3 报告 | `report.py` | 行情、`policy.json`、财报日期 | `dash/meta, market, picks, portfolio, trades, equity, stats, attribution.json`（stats 含扣无风险夏普、β/α 和混合基准） |
-| 3 v4 对照 | `v4.py` | `policy.json`、`policy_v4a.json`、`policy_v4c.json` | `dash/v4_summary, v4_positions, v4_orders, v4_curve.json` |
+| 3 v4M 对照 | `v4.py`（调用 `pit.py`） | `policy.json`、`policy_v4m.json` | `dash/v4_summary, v4_positions, v4_orders, v4_curve, v4_picks.json` |
 | 4 风险检查 | `daily_check.py` | 行情、`dash/picks.json`、财报日期 | `dash/alerts.json` |
 | 5 成交量与宏观 | `context.py` | 行情、宏观缓存 | `dash/volume, volume_daily, macro, macro_monthly, macro_events.json`；向 `alerts.json` 追加提示 |
 
@@ -60,7 +60,7 @@ git add . && git commit -m "update $(date +%F)" && git push
 | 每日 → 下单与持仓 | 下单与持仓 | picks、trades |
 | 每日 → 交易记录 | 下单与持仓 | trades |
 | 每日 → 宏观与成交量 | 宏观与成交量 | macro、macro_monthly、macro_events、volume |
-| 策略 → v4 候选 | v4 对照 | v4_summary、v4_positions、v4_orders、v4_curve |
+| 策略 → v4M 候选 | v4 对照 | v4_summary、v4_positions、v4_orders、v4_curve、v4_picks |
 | 结果 → 表现 | 回测 | equity、stats、attribution（文档站另有全部策略的交互曲线） |
 | 策略 → 规则 | 规则 | meta |
 

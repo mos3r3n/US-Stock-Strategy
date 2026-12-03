@@ -1,17 +1,18 @@
-"""v4 候选（A、C）与 v3 并行的模拟盘。只读 policy.json、policy_v4a.json、policy_v4c.json，不改任何参数。
-三套都从 v3 模拟盘起点（2025-10-27）起连续模拟，带着同样的暂停与持仓历史；前向成绩从 v4 的 paper_start（2026-12-04 收盘）起算。
+"""v4M 候选与 v3 并行的模拟盘。只读 policy.json、policy_v4m.json，不改任何参数。
+v4M = v4C 的仓位规则 + 每年 1 月按时点市值重选代表股（pit.py）；新年份的名单由冻结的规则自动生成，并写入 dash/v4_picks.json。
+两套都从 v3 模拟盘起点（2025-10-27）起连续模拟，带着同样的暂停与持仓历史；前向成绩从 v4M 的 paper_start（2026-12-04 收盘）起算。
 2025-10-27 至 2026-12-04 这段挑选 v4 时已看过，只作参考；另附训练期 2015-01 至 2025-10-24 的结果。
 输出 dash/v4_summary.json、v4_positions.json、v4_orders.json、v4_curve.json。"""
 import json, os, numpy as np, pandas as pd
 from load import load
-import portfolio as PF, live
+import portfolio as PF, live, pit
 BASE = os.path.dirname(os.path.abspath(__file__)); O = os.path.join(BASE, 'dash')
 r2 = lambda x: None if x is None or not np.isfinite(float(x)) else round(float(x), 2)
 r4 = lambda x: None if x is None or not np.isfinite(float(x)) else round(float(x), 4)
-VERS = [('v3', 'policy.json', 'v3 现行（对照）'), ('v4A', 'policy_v4a.json', 'A：单股 ≤15%'), ('v4C', 'policy_v4c.json', 'C：单股 ≤10%、每类 2 只、单笔 ×3')]
+VERS = [('v3', 'policy.json', 'v3 现行（冻结）'), ('v4M', 'policy_v4m.json', 'v4M：时点选股、单股 ≤10%、每类 2 只、单笔 ×3')]
 PRS = {k: json.load(open(os.path.join(BASE, f))) for k, f, _ in VERS}
 m, fr, _ = load(os.path.join(BASE, 'data', 'us_prices.json.gz')); asof = fr['SPY'].index[-1]
-START = pd.Timestamp(PRS['v4A']['paper_start']); REF = pd.Timestamp(PRS['v3']['paper_start'])
+START = pd.Timestamp(PRS['v4M']['paper_start']); REF = pd.Timestamp(PRS['v3']['paper_start'])
 TRAIN = (pd.Timestamp('2015-01-02'), pd.Timestamp(PRS['v3']['cutoff']))
 
 def sim(PR, a, b):
@@ -53,7 +54,8 @@ for k, _, label in VERS:
                               ret=r4(px / p.buy - 1 - 0.001), tp=r2(p.tp), sl=r2(p.sl)))
     if len(Od) and 'rank' in Od:
         last = Od[(Od.t == Od.t.max()) & Od['rank'].notna() & (Od.get('shares', 0) > 0)]
-        catn = {s: c for c, pk in PR['picks'].items() for s in pk}
+        cur = pit.extend(PR, fr, asof)[-1]['picks'] if PR.get('pit_rule') else PR['picks']
+        catn = {s: c for c, pk in cur.items() for s in pk}
         for _, o in last.sort_values('rank').iterrows():
             ex = PR.get('exit_by_cat', {}).get(catn[o.s], {}); tpf = ex.get('tp_fixed', PR['tp_fixed']); slf = ex.get('sl_fixed', PR['sl_fixed'])
             orders.append(dict(id=f'{k}|{o.s}', ver=k, rank=int(o['rank']), s=o.s, cn=cn.get(o.s, o.s), decided=str(o.t.date()), status=o.status,
@@ -63,8 +65,10 @@ for k, _, label in VERS:
     summary.append(row); curves[k] = E.equity / CAP - 1
 
 spy = fr['SPY'].C.reindex(curves['v3'].index).ffill()
-curve = [dict(date=str(d.date()), v3=r4(curves['v3'][d]), v4A=r4(curves['v4A'][d]), v4C=r4(curves['v4C'][d]), spy=r4(spy[d] / spy.iloc[0] - 1)) for d in curves['v3'].index]
-for n, dta in dict(v4_summary=summary, v4_positions=positions, v4_orders=orders, v4_curve=curve).items():
+curve = [dict(date=str(d.date()), **{k: r4(curves[k][d]) for k, _, _ in VERS}, spy=r4(spy[d] / spy.iloc[0] - 1)) for d in curves['v3'].index]
+sched = pit.extend(PRS['v4M'], fr, asof)
+v4_picks = [dict(id=f"{e['from']}|{c}", **{'from': e['from']}, cat=c, catname=PRS['v4M']['catname'].get(c, c), picks=' '.join(e['picks'][c])) for e in sched for c in sorted(e['picks'])]
+for n, dta in dict(v4_summary=summary, v4_positions=positions, v4_orders=orders, v4_curve=curve, v4_picks=v4_picks).items():
     json.dump(dta, open(os.path.join(O, n + '.json'), 'w'), ensure_ascii=False)
 for r in summary:
     print(r['id'], r['status'], '净值', r['equity_now'], '持仓', r['n_names'], '只', f"最大单股{r['top_weight']:.0%}", '| 参考期', f"{r['ref_ret']:+.1%}", '回撤', f"{r['ref_maxdd']:.1%}", '单股最高', f"{r['ref_max_single']:.0%}", '| 训练夏普', r['train_sharpe'])

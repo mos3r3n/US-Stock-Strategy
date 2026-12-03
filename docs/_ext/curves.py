@@ -9,13 +9,13 @@ DOCS = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); ROOT = os.pa
 CFG = os.path.join(ROOT, 'configs', 'experiments', 'compare_current.yaml')
 CACHE = os.path.join(DOCS, '_generated', 'curves_cache.json')
 START = '2015-01-02'
-COLORS = {'v3': '#4e79a7', 'v4A': '#f28e2b', 'v4C': '#59a14f', 'v4R': '#b07aa1', 'v4L': '#e15759', 'SPY': '#8c8c8c', 'QQQ': '#76b7b2', 'B70': '#9c755f', 'v3M': '#a0cbe8', 'v4CM': '#8cd17d'}
+COLORS = {'v3': '#4e79a7', 'v4M': '#59a14f', 'SPY': '#8c8c8c', 'QQQ': '#76b7b2', 'B70': '#9c755f'}
 
 def _fingerprint(items):
-    h = hashlib.sha256(b'curves-v3')   # 改数据格式时换这个标记
+    h = hashlib.sha256(b'curves-v4')   # 改数据格式时换这个标记
     for p in [os.path.join(ROOT, 'data', 'us_prices.json.gz')]:
         st = os.stat(p); h.update(f'{p}{st.st_size}{st.st_mtime_ns}'.encode())
-    for f in ['portfolio.py', 'live.py', 'engine.py', 'load.py']:
+    for f in ['portfolio.py', 'live.py', 'engine.py', 'load.py', 'pit.py']:
         h.update(open(os.path.join(ROOT, f), 'rb').read())
     h.update(json.dumps(items, sort_keys=True, ensure_ascii=False, default=str).encode())
     return h.hexdigest()

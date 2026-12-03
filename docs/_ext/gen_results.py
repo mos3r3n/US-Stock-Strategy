@@ -77,6 +77,15 @@ def v4_orders():
     write('v4_book.md', '\n'.join(out) or '_没有数据。_\n')
 
 
+def v4_picks():
+    """v4M 每年 1 月按时点市值重选的代表股（dash/v4_picks.json，由 v4.py 写出）。"""
+    S = _j('v4_picks')
+    if not S: return write('v4_picks.md', '_没有 dash/v4_picks.json。_\n')
+    import pandas as pd
+    D = pd.DataFrame(S); names = dict(zip(D.cat, D.catname)); T = D.pivot(index='from', columns='cat', values='picks').sort_index(ascending=False)
+    write('v4_picks.md', table(['生效日'] + [names[c].split('（')[0] for c in T.columns], [[i] + list(r) for i, r in T.iterrows()], ['---'] * (len(T.columns) + 1)))
+
+
 # ---------------------------------------------------------------- 每日页面（原 Claude 仪表板的内容）
 def asof_line():
     M = _j('meta'); return f"数据截至 **{M[0]['asof']}** 美东收盘。" if M else ''
@@ -183,14 +192,14 @@ def attribution():
     write('attribution.md', table(['区间', '来源', '盈亏（美元）', '占比'], [[a['window'], a['part'], num(a['pnl']), '—' if a['share'] is None else f"{a['share']:.0%}"] for a in A],
                                   ['---', '---', '---:', '---:']))
 
-BASE_LABEL = {'policy.json': 'v3', 'policy_v4a.json': 'v4A', 'policy_v4c.json': 'v4C'}
-SUFFIXES = ('_v3', '_v4a', '_v4c')
+BASE_LABEL = {'policy.json': 'v3', 'policy_v4m.json': 'v4M', 'research/2026-12-03_pit/policy_v3_pitM.json': 'v3（时点选股）'}
+SUFFIXES = ('_v3', '_v4m')
 
 def experiments():
     """自动收集 research/runs/ 下所有实验，生成“研究过程”页的结果表。
 
     规则：目录名以 ``exp_`` 开头的都会出现（YAML 里写 ``docs: false`` 可隐藏，写 ``docs: true`` 可让别的名字也出现）。
-    同名加 ``_v3`` / ``_v4a`` / ``_v4c`` 后缀的实验归为一组（同一个改动换个基础再测），组标题取主实验 YAML 的 ``title``，
+    同名加 ``_v3`` / ``_v4m`` 后缀的实验归为一组（同一个改动换个基础再测），组标题取主实验 YAML 的 ``title``，
     说明取 ``description``。排列顺序按主实验的运行时间。新增实验只要写 YAML、运行 trainer、再重建文档，不用改代码。"""
     import glob, pandas as pd, yaml
     runs = {}
@@ -204,7 +213,7 @@ def experiments():
         for suf in SUFFIXES:
             if name.endswith(suf): key = name[: -len(suf)]
         runs.setdefault(key, []).append((name, cfg, sel, os.path.getmtime(sel)))
-    if not runs: return write('experiments.md', '_还没有实验结果。_\n')
+    if not runs: return write('experiments.md', '_目前没有进行中的实验。_\n')
     order = sorted(runs, key=lambda k: min(r[3] for r in runs[k]))
     out = []
     for key in order:
@@ -257,12 +266,12 @@ def compare():
     out += ['\n**训练全段与参考期**\n', table(['方案', '训练年化', '训练波动', '训练回撤', '训练单股最高', '参考期年化', '参考期回撤', '参考期单股最高'],
         [[i, pct(T.cagr[i], False), pct(T.vol[i], False), pct(T.maxdd[i], False), f'{T.max_single[i]:.0%}', pct(R.cagr[i], False), pct(R.maxdd[i], False), f'{R.max_single[i]:.0%}'] for i in order])]
     ref = C[C.window == 'reference'].iloc[0]
-    out.append(f"\n\\*参考期 = {ref.start} 至 {ref.end}。挑选 v4 时已看过，不算样本外。表格来自 `research/compare_current/compare.csv`。\n")
+    out.append(f"\n\\*参考期 = {ref.start} 至 {ref.end}。对 v3 是样本外；挑选 v4M 时已看过，对 v4M 不算样本外。表格来自 `research/compare_current/compare.csv`。\n")
     write('compare.md', '\n'.join(out))
 
-def capgrid(top=10):
-    p = os.path.join(ROOT, 'research', 'runs', 'v4_cap_grid', 'selection.csv')
-    if not os.path.exists(p): return write('capgrid.md', '_没有 research/runs/v4_cap_grid/selection.csv。_\n')
+def capgrid(run='v4_cap_grid', out='capgrid.md', top=10):
+    p = os.path.join(ROOT, 'research', 'runs', run, 'selection.csv')
+    if not os.path.exists(p): return write(out, f'_没有 research/runs/{run}/selection.csv。_\n')
     import pandas as pd
     S = pd.read_csv(p); S['rank'] = S.score.rank(ascending=False, method='first').astype(int); S = S.sort_values('rank')
     def val(x):
@@ -275,12 +284,15 @@ def capgrid(top=10):
         return ('无' if c is None else f'{c:.0%}'), str(int(d.get('per_cat', 1))), f"×{d.get('slot_mult', 2):g}"
     rows = []
     for _, r in S.iterrows():
-        c, k, m = lab(r.option); tag = {('15%', '1', '×2'): '（v4A）', ('10%', '2', '×3'): '（v4C）', ('无', '1', '×2'): '（v3）'}.get((c, k, m), '')
+        c, k, m = lab(r.option); tag = {('10%', '2', '×3'): '（v4M 采用）', ('无', '1', '×2'): '（v3）'}.get((c, k, m), '')
         if r['rank'] <= top or tag:
             rows.append([r['rank'], c + tag, k, m, f'{r.score:.2f}', pct(r['cagr|train_full'], False), pct(r['maxdd|train_full'], False),
                          pct(r['vol|train_full'], False), f"{r['max_single|train_full']:.0%}"])
-    write('capgrid.md', table(['名次', '单股上限', '每类每周', '额度', '平均夏普', '训练年化', '训练回撤', '年化波动', '单股最高'], rows)
-          + f"\n共 {len(S)} 组；完整结果见 `research/runs/v4_cap_grid/selection.csv`。\n")
+    write(out, table(['名次', '单股上限', '每类每周', '额度', '平均夏普', '训练年化', '训练回撤', '年化波动', '单股最高'], rows)
+          + f"\n共 {len(S)} 组；完整结果见 `research/runs/{run}/selection.csv`。\n")
+
+def pit_capgrid():
+    capgrid('pit_cap_grid', 'pit_capgrid.md')
 
 def policy_diff():
     """各对照策略相对 v3 改了哪些参数（读策略文件，不手写）。"""
@@ -289,7 +301,7 @@ def policy_diff():
     def flat(P, pre=''):
         o = {}
         for k, v in P.items():
-            if k in ('name', 'version', 'note', 'trained_on', 'paper_start', 'probs', 'qt', 'qgrid', 'universe', 'cats', 'cn', 'catname', 'picks'): continue
+            if k in ('name', 'version', 'note', 'trained_on', 'paper_start', 'probs', 'qt', 'qgrid', 'universe', 'cats', 'cn', 'catname', 'picks', 'picks_schedule', 'pit_rule'): continue
             if isinstance(v, dict): o.update(flat(v, pre + k + '.'))
             else: o[pre + k] = v
         return o
@@ -299,6 +311,7 @@ def policy_diff():
             if fb.get(k) != v and k not in keys: keys.append(k)
     show = lambda v: '无' if v is None else (f'{v:g}' if isinstance(v, float) else str(v))
     rows = [[f'`{k}`'] + [show(f.get(k)) for f in fs] for k in keys]
+    rows.append(['代表股'] + [('每年 1 月按时点市值重选（`pit_rule`）' if s['P'].get('pit_rule') else '固定 ' + str(sum(len(v) for v in s['P']['picks'].values())) + ' 只') for s in S])
     write('policy_diff.md', table(['参数'] + [s['id'] for s in S], rows, ['---'] + [':---:'] * len(S)) + '\n只列出与 v3 不同的参数，读自各策略文件。\n')
 
 # ---------------------------------------------------------------- 静态资源
@@ -311,7 +324,7 @@ def assets():
 
 def generate(app=None):
     for f in (kpis, market, alerts, v4, v4_orders, orders, holdings, picks_all, trades, macro, macro_chart, volume,
-              v3_stats, attribution, experiments, pit, compare, capgrid, policy_diff, assets):
+              v3_stats, attribution, v4_picks, experiments, pit, compare, capgrid, pit_capgrid, policy_diff, assets):
         try: f()
         except Exception as e: print(f'[gen_results] {f.__name__} 失败：{e}')
 

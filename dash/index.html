@@ -68,7 +68,7 @@
     <button class="wk-tab" role="tab" id="tab-orders" data-page="orders" aria-selected="false">下单与持仓</button>
     <button class="wk-tab" role="tab" id="tab-real" data-page="real" aria-selected="false" hidden>真实账户</button>
     <button class="wk-tab" role="tab" id="tab-mine" data-page="mine" aria-selected="false" hidden>我的交易</button>
-    <button class="wk-tab" role="tab" id="tab-v4" data-page="v4" aria-selected="false">v4 对照</button>
+    <button class="wk-tab" role="tab" id="tab-v4" data-page="v4" aria-selected="false">v4M 对照</button>
     <button class="wk-tab" role="tab" id="tab-test" data-page="test" aria-selected="false">回测</button>
     <button class="wk-tab" role="tab" id="tab-macro" data-page="macro" aria-selected="false">宏观与成交量</button>
     <button class="wk-tab" role="tab" id="tab-rules" data-page="rules" aria-selected="false">规则</button>
@@ -227,8 +227,8 @@
 
   <section class="wk-page" id="v4" data-pagebody="v4" hidden>
     <div class="wk-card" id="v4-sum-card">
-      <h3>v3 与两个 v4 候选并行模拟</h3>
-      <p class="wk-note">A = v3 + 单只股票不超过净值 15%；C = 单只股票不超过 10%、每类每周最多 2 只、单笔额度 ×3。三套都从 2025-10-27 起用 9 万美元连续模拟，带着同样的暂停与持仓历史；<b>前向成绩从 <span data-source="v4_summary" data-field="start" data-row="0">—</span> 收盘起算</b>，这之后的数据挑选 v4 时没见过。2025-10-27 至今的“参考期”在挑选 v4 时已看过，只作参考。v3 仍是唯一在用的冻结策略。</p>
+      <h3>v3 与 v4M 候选并行模拟</h3>
+      <p class="wk-note">v4M = 单只股票不超过净值 10%、每类每周最多 2 只、单笔额度 ×3，代表股每年 1 月按当时市值重选（去掉事后选股的偏差），没有重新训练。两套都从 2025-10-27 起用 9 万美元连续模拟，带着同样的暂停与持仓历史；<b>前向成绩从 <span data-source="v4_summary" data-field="start" data-row="0">—</span> 收盘起算</b>，这之后的数据挑选 v4M 时没见过。2025-10-27 至今的“参考期”在挑选 v4M 时已看过，只作参考。v3 仍是唯一在用的冻结策略。</p>
       <div class="wk-tablebox">
         <table class="wk-table" id="v4sum" data-source="v4_summary" data-row-key="id">
           <thead><tr><th data-field="label" class="wk-l">方案</th><th data-field="status" class="wk-l">前向状态</th><th data-field="fwd_ret">前向收益</th><th data-field="fwd_maxdd">前向回撤</th><th data-field="equity_now">当前净值</th><th data-field="n_names">个股只数</th><th data-field="top_weight">最大单股占比</th><th data-field="ref_ret">参考期收益</th><th data-field="ref_maxdd">参考期回撤</th><th data-field="ref_max_single">参考期单股最高</th><th data-field="train_cagr">训练期年化</th><th data-field="train_maxdd">训练期回撤</th><th data-field="train_sharpe">训练期夏普</th></tr></thead><tbody></tbody>
@@ -254,7 +254,7 @@
           <thead><tr><th data-field="ver">方案</th><th data-field="rank">排序</th><th data-field="s">代码</th><th data-field="cn" class="wk-l">名称</th><th data-field="buy">限价买入</th><th data-field="shares">股数</th><th data-field="amount">金额</th><th data-field="tp">止盈价</th><th data-field="sl">止损价</th></tr></thead><tbody></tbody>
         </table>
       </div>
-      <p class="wk-note" id="v4ord-empty" hidden>本周三个方案都没有新单。</p>
+      <p class="wk-note" id="v4ord-empty" hidden>本周两个方案都没有新单。</p>
     </div>
   </section>
 
@@ -475,7 +475,7 @@ dash.calc('holdings', {
 // v4 comparison tab
 (() => {
   const { pct, px, usd, mk, row } = window.WK; const p1 = d3.format('.1%'), w0 = d3.format('.0%');
-  const NM = { v3: 'v3', v4A: 'A', v4C: 'C' };
+  const NM = { v3: 'v3', v4M: 'v4M' };
   const box = document.getElementById('v4curve');
   function tables() {
     const S = dash.data('v4_summary'), sb = document.querySelector('#v4sum tbody');
@@ -498,13 +498,13 @@ dash.calc('holdings', {
     if (window.WK.page !== 'v4') return;
     const C = dash.data('v4_curve'); if (C.status !== 'ok' || C.data.length < 2) return;
     box.replaceChildren();
-    const rows = C.data.map((d) => ({ d: new Date(d.date + 'T00:00:00Z'), v3: d.v3, v4A: d.v4A, v4C: d.v4C, spy: d.spy }));
-    const ser = [{ k: 'v3', n: 'v3', c: 'var(--cds-chart-muted)' }, { k: 'v4A', n: 'A', c: dash.colors[0] }, { k: 'v4C', n: 'C', c: dash.colors[1] }, { k: 'spy', n: '标普500', c: 'var(--color-fg-muted)', dash: '4 3' }];
+    const rows = C.data.map((d) => ({ d: new Date(d.date + 'T00:00:00Z'), v3: d.v3, v4M: d.v4M, spy: d.spy }));
+    const ser = [{ k: 'v3', n: 'v3', c: 'var(--cds-chart-muted)' }, { k: 'v4M', n: 'v4M', c: dash.colors[0] }, { k: 'spy', n: '标普500', c: 'var(--color-fg-muted)', dash: '4 3' }];
     const Wd = Math.max(320, box.clientWidth), H = 280, m = { t: 14, r: 96, b: 26, l: 52 };
     const x = d3.scaleUtc(d3.extent(rows, (d) => d.d), [m.l, Wd - m.r]);
     const lo = d3.min(rows, (d) => Math.min(...ser.map((s) => d[s.k]))), hi = d3.max(rows, (d) => Math.max(...ser.map((s) => d[s.k])));
     const y = d3.scaleLinear([Math.min(0, lo), Math.max(0, hi)], [H - m.b, m.t]).nice();
-    const svg = d3.select(box).append('svg').attr('width', '100%').attr('viewBox', `0 0 ${Wd} ${H}`).attr('role', 'img').attr('aria-label', 'v3 与 v4 候选累计收益');
+    const svg = d3.select(box).append('svg').attr('width', '100%').attr('viewBox', `0 0 ${Wd} ${H}`).attr('role', 'img').attr('aria-label', 'v3 与 v4M 候选累计收益');
     svg.append('g').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(Math.max(3, Math.floor(Wd / 110))).tickFormat(d3.utcFormat('%Y-%m')).tickSizeOuter(0))
       .attr('font-size', null).attr('font-family', null).call((g) => { g.selectAll('text').style('fill', 'var(--color-fg-muted)').style('font-size', 'var(--cds-font-size-caption)'); g.selectAll('line,path').style('stroke', 'var(--cds-chart-axis)'); });
     svg.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickSize(-(Wd - m.l - m.r)).tickFormat(d3.format('+.0%')))
@@ -516,7 +516,7 @@ dash.calc('holdings', {
     }
     const ends = [];
     for (const s of ser) {
-      const pth = svg.append('path').datum(rows).attr('fill', 'none').style('stroke', s.c).attr('stroke-width', s.k === 'v4A' || s.k === 'v4C' ? 2 : 1.5).attr('d', d3.line().x((d) => x(d.d)).y((d) => y(d[s.k])));
+      const pth = svg.append('path').datum(rows).attr('fill', 'none').style('stroke', s.c).attr('stroke-width', s.k === 'v4M' ? 2 : 1.5).attr('d', d3.line().x((d) => x(d.d)).y((d) => y(d[s.k])));
       if (s.dash) pth.attr('stroke-dasharray', s.dash);
       ends.push({ y: y(rows[rows.length - 1][s.k]), t: s.n + ' ' + pct(rows[rows.length - 1][s.k]), c: s.c });
     }

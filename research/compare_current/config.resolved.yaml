@@ -4,7 +4,7 @@ defaults:
   cap_single: null
 settings:
   capital: 90000
-  workers: 2
+  workers: 4
   max_single_step: 5
   report_all_windows: false
 windows:
@@ -37,26 +37,11 @@ search:
     monthly_max: 15 * per_cat
 compare:
 - id: v3
-  label: v3 现行
+  label: v3 现行（冻结）
   policy: policy.json
-- id: v4A
-  label: v4A 单股≤15%
-  policy: policy_v4a.json
-- id: v4C
-  label: v4C 单股≤10%·每类2只·×3
-  policy: policy_v4c.json
-- id: v4R
-  label: v4R 重新训练（研究）
-  policy: research/2026-12-03_v4_retrain/policy_v4r.json
-- id: v4L
-  label: v4L 风险约束重训（研究）
-  policy: research/runs/v4_retrain_lowrisk/policy_v4_retrain_lowrisk.json
-- id: v3M
-  label: v3 时点选股（研究）
-  policy: research/2026-12-03_pit/policy_v3_pitM.json
-- id: v4CM
-  label: v4C 时点选股（研究）
-  policy: research/2026-12-03_pit/policy_v4c_pitM.json
+- id: v4M
+  label: v4M 候选（时点选股）
+  policy: policy_v4m.json
 name: compare_current
 title: 现行策略与候选对照
 description: 不搜索，只把 compare 里的策略在全部窗口上跑一遍（python3 -m trainer eval ...）。

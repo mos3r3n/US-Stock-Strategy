@@ -1,0 +1,434 @@
+[
+ {
+  "from": "2015-01-02",
+  "picks": {
+   "4": [
+    "BRK-B",
+    "WMT",
+    "PG"
+   ],
+   "1": [
+    "JNJ",
+    "PFE",
+    "MRK"
+   ],
+   "2": [
+    "MSFT",
+    "GOOGL",
+    "META",
+    "AMZN",
+    "CRM",
+    "TSLA"
+   ],
+   "5": [
+    "XOM",
+    "CVX",
+    "JPM"
+   ],
+   "3": [
+    "AAPL",
+    "INTC",
+    "ORCL",
+    "TSM",
+    "CSCO",
+    "QCOM"
+   ]
+  }
+ },
+ {
+  "from": "2016-01-04",
+  "picks": {
+   "4": [
+    "BRK-B",
+    "KO",
+    "VZ"
+   ],
+   "1": [
+    "JNJ",
+    "PFE",
+    "MRK"
+   ],
+   "2": [
+    "GOOGL",
+    "MSFT",
+    "AMZN",
+    "META",
+    "CRM",
+    "TSLA"
+   ],
+   "5": [
+    "XOM",
+    "CVX",
+    "JPM"
+   ],
+   "3": [
+    "AAPL",
+    "INTC",
+    "TSM",
+    "ORCL",
+    "CSCO",
+    "AVGO"
+   ]
+  }
+ },
+ {
+  "from": "2017-01-03",
+  "picks": {
+   "4": [
+    "BRK-B",
+    "T",
+    "VZ"
+   ],
+   "1": [
+    "JNJ",
+    "PFE",
+    "MRK"
+   ],
+   "2": [
+    "GOOGL",
+    "MSFT",
+    "AMZN",
+    "META",
+    "CRM",
+    "NFLX"
+   ],
+   "5": [
+    "XOM",
+    "CVX",
+    "JPM"
+   ],
+   "3": [
+    "AAPL",
+    "INTC",
+    "TSM",
+    "ORCL",
+    "CSCO",
+    "NVDA"
+   ]
+  }
+ },
+ {
+  "from": "2018-01-02",
+  "picks": {
+   "4": [
+    "BRK-B",
+    "WMT",
+    "UNH"
+   ],
+   "1": [
+    "JNJ",
+    "PFE",
+    "ABBV"
+   ],
+   "2": [
+    "GOOGL",
+    "MSFT",
+    "AMZN",
+    "META",
+    "CRM",
+    "NFLX"
+   ],
+   "5": [
+    "XOM",
+    "JPM",
+    "CVX"
+   ],
+   "3": [
+    "AAPL",
+    "INTC",
+    "TSM",
+    "ORCL",
+    "NVDA",
+    "CSCO"
+   ]
+  }
+ },
+ {
+  "from": "2019-01-02",
+  "picks": {
+   "4": [
+    "BRK-B",
+    "UNH",
+    "V"
+   ],
+   "1": [
+    "JNJ",
+    "PFE",
+    "MRK"
+   ],
+   "2": [
+    "MSFT",
+    "AMZN",
+    "GOOGL",
+    "META",
+    "CRM",
+    "NFLX"
+   ],
+   "5": [
+    "XOM",
+    "BA",
+    "JPM"
+   ],
+   "3": [
+    "AAPL",
+    "INTC",
+    "TSM",
+    "CSCO",
+    "ORCL",
+    "AVGO"
+   ]
+  }
+ },
+ {
+  "from": "2020-01-02",
+  "picks": {
+   "4": [
+    "BRK-B",
+    "V",
+    "UNH"
+   ],
+   "1": [
+    "JNJ",
+    "PFE",
+    "MRK"
+   ],
+   "2": [
+    "MSFT",
+    "AMZN",
+    "GOOGL",
+    "META",
+    "CRM",
+    "ADBE"
+   ],
+   "5": [
+    "JPM",
+    "XOM",
+    "BA"
+   ],
+   "3": [
+    "AAPL",
+    "INTC",
+    "TSM",
+    "NVDA",
+    "CSCO",
+    "ORCL"
+   ]
+  }
+ },
+ {
+  "from": "2021-01-04",
+  "picks": {
+   "4": [
+    "BRK-B",
+    "V",
+    "UNH"
+   ],
+   "1": [
+    "JNJ",
+    "PFE",
+    "MRK"
+   ],
+   "2": [
+    "MSFT",
+    "AMZN",
+    "GOOGL",
+    "TSLA",
+    "META",
+    "NFLX"
+   ],
+   "5": [
+    "JPM",
+    "BAC",
+    "XOM"
+   ],
+   "3": [
+    "AAPL",
+    "TSM",
+    "NVDA",
+    "INTC",
+    "ORCL",
+    "AVGO"
+   ]
+  }
+ },
+ {
+  "from": "2022-01-03",
+  "picks": {
+   "4": [
+    "BRK-B",
+    "UNH",
+    "V"
+   ],
+   "1": [
+    "JNJ",
+    "PFE",
+    "ABBV"
+   ],
+   "2": [
+    "MSFT",
+    "GOOGL",
+    "AMZN",
+    "TSLA",
+    "META",
+    "NFLX"
+   ],
+   "5": [
+    "JPM",
+    "BAC",
+    "XOM"
+   ],
+   "3": [
+    "AAPL",
+    "NVDA",
+    "TSM",
+    "INTC",
+    "ORCL",
+    "AVGO"
+   ]
+  }
+ },
+ {
+  "from": "2023-01-03",
+  "picks": {
+   "4": [
+    "BRK-B",
+    "UNH",
+    "V"
+   ],
+   "1": [
+    "JNJ",
+    "PFE",
+    "LLY"
+   ],
+   "2": [
+    "MSFT",
+    "GOOGL",
+    "AMZN",
+    "TSLA",
+    "META",
+    "ADBE"
+   ],
+   "5": [
+    "XOM",
+    "CVX",
+    "JPM"
+   ],
+   "3": [
+    "AAPL",
+    "NVDA",
+    "TSM",
+    "ORCL",
+    "AVGO",
+    "INTC"
+   ]
+  }
+ },
+ {
+  "from": "2024-01-02",
+  "picks": {
+   "4": [
+    "BRK-B",
+    "UNH",
+    "V"
+   ],
+   "1": [
+    "LLY",
+    "JNJ",
+    "MRK"
+   ],
+   "2": [
+    "MSFT",
+    "GOOGL",
+    "AMZN",
+    "META",
+    "TSLA",
+    "ADBE"
+   ],
+   "5": [
+    "JPM",
+    "XOM",
+    "CVX"
+   ],
+   "3": [
+    "AAPL",
+    "NVDA",
+    "TSM",
+    "AVGO",
+    "INTC",
+    "ORCL"
+   ]
+  }
+ },
+ {
+  "from": "2025-01-02",
+  "picks": {
+   "4": [
+    "BRK-B",
+    "WMT",
+    "V"
+   ],
+   "1": [
+    "LLY",
+    "JNJ",
+    "ABBV"
+   ],
+   "2": [
+    "MSFT",
+    "GOOGL",
+    "AMZN",
+    "META",
+    "TSLA",
+    "NFLX"
+   ],
+   "5": [
+    "JPM",
+    "XOM",
+    "BAC"
+   ],
+   "3": [
+    "NVDA",
+    "AAPL",
+    "TSM",
+    "AVGO",
+    "ORCL",
+    "CSCO"
+   ]
+  }
+ },
+ {
+  "from": "2026-01-02",
+  "picks": {
+   "4": [
+    "BRK-B",
+    "WMT",
+    "V"
+   ],
+   "1": [
+    "LLY",
+    "JNJ",
+    "ABBV"
+   ],
+   "2": [
+    "GOOGL",
+    "MSFT",
+    "AMZN",
+    "META",
+    "TSLA",
+    "PLTR"
+   ],
+   "5": [
+    "JPM",
+    "XOM",
+    "BAC"
+   ],
+   "3": [
+    "NVDA",
+    "AAPL",
+    "TSM",
+    "AVGO",
+    "ORCL",
+    "AMD"
+   ]
+  }
+ }
+]

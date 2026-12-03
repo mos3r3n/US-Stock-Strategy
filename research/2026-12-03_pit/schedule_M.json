@@ -5,20 +5,20 @@
    "4": [
     "BRK-B",
     "WMT",
-    "PG"
+    "KO"
    ],
    "1": [
     "JNJ",
-    "PFE",
-    "MRK"
+    "MRK",
+    "PFE"
    ],
    "2": [
-    "MSFT",
     "GOOGL",
-    "META",
+    "MSFT",
     "AMZN",
-    "CRM",
-    "TSLA"
+    "META",
+    "TSLA",
+    "CRM"
    ],
    "5": [
     "XOM",
@@ -28,9 +28,9 @@
    "3": [
     "AAPL",
     "INTC",
-    "ORCL",
     "TSM",
     "CSCO",
+    "MU",
     "QCOM"
    ]
   }
@@ -65,8 +65,8 @@
     "AAPL",
     "INTC",
     "TSM",
-    "ORCL",
     "CSCO",
+    "TXN",
     "AVGO"
    ]
   }
@@ -76,13 +76,13 @@
   "picks": {
    "4": [
     "BRK-B",
-    "T",
-    "VZ"
+    "VZ",
+    "KO"
    ],
    "1": [
     "JNJ",
-    "PFE",
-    "MRK"
+    "MRK",
+    "PFE"
    ],
    "2": [
     "GOOGL",
@@ -90,7 +90,7 @@
     "AMZN",
     "META",
     "CRM",
-    "NFLX"
+    "TSLA"
    ],
    "5": [
     "XOM",
@@ -101,9 +101,9 @@
     "AAPL",
     "INTC",
     "TSM",
-    "ORCL",
     "CSCO",
-    "NVDA"
+    "TXN",
+    "MU"
    ]
   }
  },
@@ -113,33 +113,33 @@
    "4": [
     "BRK-B",
     "WMT",
-    "UNH"
+    "KO"
    ],
    "1": [
     "JNJ",
     "PFE",
-    "ABBV"
+    "MRK"
    ],
    "2": [
     "GOOGL",
-    "MSFT",
     "AMZN",
+    "MSFT",
     "META",
     "CRM",
-    "NFLX"
+    "TSLA"
    ],
    "5": [
     "XOM",
-    "JPM",
-    "CVX"
+    "CVX",
+    "JPM"
    ],
    "3": [
     "AAPL",
     "INTC",
     "TSM",
-    "ORCL",
-    "NVDA",
-    "CSCO"
+    "CSCO",
+    "MU",
+    "TXN"
    ]
   }
  },
@@ -148,25 +148,25 @@
   "picks": {
    "4": [
     "BRK-B",
-    "UNH",
-    "V"
+    "V",
+    "WMT"
    ],
    "1": [
     "JNJ",
-    "PFE",
-    "MRK"
+    "MRK",
+    "PFE"
    ],
    "2": [
-    "MSFT",
     "AMZN",
     "GOOGL",
+    "MSFT",
     "META",
     "CRM",
-    "NFLX"
+    "TSLA"
    ],
    "5": [
     "XOM",
-    "BA",
+    "CVX",
     "JPM"
    ],
    "3": [
@@ -174,8 +174,8 @@
     "INTC",
     "TSM",
     "CSCO",
-    "ORCL",
-    "AVGO"
+    "TXN",
+    "MU"
    ]
   }
  },
@@ -185,12 +185,12 @@
    "4": [
     "BRK-B",
     "V",
-    "UNH"
+    "WMT"
    ],
    "1": [
     "JNJ",
-    "PFE",
-    "MRK"
+    "MRK",
+    "PFE"
    ],
    "2": [
     "MSFT",
@@ -201,17 +201,17 @@
     "ADBE"
    ],
    "5": [
-    "JPM",
     "XOM",
-    "BA"
+    "JPM",
+    "CVX"
    ],
    "3": [
     "AAPL",
     "INTC",
     "TSM",
-    "NVDA",
     "CSCO",
-    "ORCL"
+    "MU",
+    "TXN"
    ]
   }
  },
@@ -221,74 +221,38 @@
    "4": [
     "BRK-B",
     "V",
-    "UNH"
+    "WMT"
    ],
    "1": [
     "JNJ",
-    "PFE",
-    "MRK"
+    "MRK",
+    "PFE"
    ],
    "2": [
-    "MSFT",
     "AMZN",
+    "MSFT",
     "GOOGL",
     "TSLA",
     "META",
-    "NFLX"
+    "CRM"
    ],
    "5": [
     "JPM",
-    "BAC",
-    "XOM"
+    "XOM",
+    "CVX"
    ],
    "3": [
     "AAPL",
     "TSM",
-    "NVDA",
     "INTC",
-    "ORCL",
-    "AVGO"
+    "NVDA",
+    "MU",
+    "AMD"
    ]
   }
  },
  {
   "from": "2022-01-03",
-  "picks": {
-   "4": [
-    "BRK-B",
-    "UNH",
-    "V"
-   ],
-   "1": [
-    "JNJ",
-    "PFE",
-    "ABBV"
-   ],
-   "2": [
-    "MSFT",
-    "GOOGL",
-    "AMZN",
-    "TSLA",
-    "META",
-    "NFLX"
-   ],
-   "5": [
-    "JPM",
-    "BAC",
-    "XOM"
-   ],
-   "3": [
-    "AAPL",
-    "NVDA",
-    "TSM",
-    "INTC",
-    "ORCL",
-    "AVGO"
-   ]
-  }
- },
- {
-  "from": "2023-01-03",
   "picks": {
    "4": [
     "BRK-B",
@@ -306,7 +270,43 @@
     "AMZN",
     "TSLA",
     "META",
-    "ADBE"
+    "CRM"
+   ],
+   "5": [
+    "JPM",
+    "XOM",
+    "CVX"
+   ],
+   "3": [
+    "AAPL",
+    "TSM",
+    "NVDA",
+    "INTC",
+    "AMD",
+    "MU"
+   ]
+  }
+ },
+ {
+  "from": "2023-01-03",
+  "picks": {
+   "4": [
+    "BRK-B",
+    "UNH",
+    "V"
+   ],
+   "1": [
+    "JNJ",
+    "LLY",
+    "MRK"
+   ],
+   "2": [
+    "MSFT",
+    "GOOGL",
+    "AMZN",
+    "TSLA",
+    "META",
+    "CRM"
    ],
    "5": [
     "XOM",
@@ -315,11 +315,11 @@
    ],
    "3": [
     "AAPL",
-    "NVDA",
     "TSM",
-    "ORCL",
-    "AVGO",
-    "INTC"
+    "NVDA",
+    "INTC",
+    "CSCO",
+    "TXN"
    ]
   }
  },
@@ -328,8 +328,8 @@
   "picks": {
    "4": [
     "BRK-B",
-    "UNH",
-    "V"
+    "V",
+    "UNH"
    ],
    "1": [
     "LLY",
@@ -340,22 +340,22 @@
     "MSFT",
     "GOOGL",
     "AMZN",
-    "META",
     "TSLA",
-    "ADBE"
+    "META",
+    "CRM"
    ],
    "5": [
-    "JPM",
     "XOM",
+    "JPM",
     "CVX"
    ],
    "3": [
     "AAPL",
     "NVDA",
     "TSM",
-    "AVGO",
     "INTC",
-    "ORCL"
+    "AVGO",
+    "AMD"
    ]
   }
  },
@@ -370,28 +370,28 @@
    "1": [
     "LLY",
     "JNJ",
-    "ABBV"
+    "MRK"
    ],
    "2": [
     "MSFT",
     "GOOGL",
     "AMZN",
-    "META",
     "TSLA",
-    "NFLX"
+    "META",
+    "CRM"
    ],
    "5": [
     "JPM",
     "XOM",
-    "BAC"
+    "CVX"
    ],
    "3": [
-    "NVDA",
     "AAPL",
+    "NVDA",
     "TSM",
     "AVGO",
-    "ORCL",
-    "CSCO"
+    "AMD",
+    "MU"
    ]
   }
  },
@@ -412,21 +412,21 @@
     "GOOGL",
     "MSFT",
     "AMZN",
-    "META",
     "TSLA",
+    "META",
     "PLTR"
    ],
    "5": [
     "JPM",
     "XOM",
-    "BAC"
+    "CVX"
    ],
    "3": [
-    "NVDA",
     "AAPL",
+    "NVDA",
     "TSM",
     "AVGO",
-    "ORCL",
+    "MU",
     "AMD"
    ]
   }
