@@ -4,7 +4,7 @@
     python3 tools/build_docs.py --open   # 生成后用浏览器打开（Docs.command 就是这条命令）
 
 需要：python3 -m pip install --user -r docs/requirements.txt"""
-import argparse, os, subprocess, sys, webbrowser
+import argparse, os, shutil, subprocess, sys, webbrowser
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); DOCS = os.path.join(ROOT, 'docs')
 OUT = os.path.join(DOCS, '_build', 'html')
 sys.path.insert(0, ROOT)                          # autodoc 导入核心模块与 trainer
@@ -19,7 +19,7 @@ SETTINGS = dict(
     exclude_patterns=['_build', '_generated', 'requirements.txt', 'Thumbs.db', '.DS_Store'],
     suppress_warnings=['myst.xref_missing', 'myst.header'],
     autodoc_member_order='bysource',
-    html_theme='furo', html_title='美股周度回调策略', html_static_path=['_static'], html_css_files=['custom.css'],
+    html_theme='furo', html_title='美股周度回调策略', html_static_path=['_static'], html_css_files=['custom.css'], html_js_files=['gen/d3.min.js', 'gen/curves.js', 'charts.js'],
     html_last_updated_fmt='%Y-%m-%d', html_theme_options={'navigation_with_keys': True},
 )
 
@@ -32,6 +32,7 @@ def main():
         from sphinx.application import Sphinx
     except ImportError:
         sys.exit('缺少 Sphinx：python3 -m pip install --user -r docs/requirements.txt')
+    shutil.rmtree(os.path.join(DOCS, '_build'), ignore_errors=True)   # 生成目录，每次重建，避免改名后留下旧页面
     app = Sphinx(DOCS, None, OUT, os.path.join(DOCS, '_build', 'doctrees'), 'html',
                  confoverrides=SETTINGS, status=None if a.quiet else sys.stdout, warningiserror=False, freshenv=True)
     app.build()

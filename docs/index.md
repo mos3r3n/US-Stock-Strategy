@@ -7,65 +7,79 @@
 仅供研究参考，不构成投资建议。回测用今天的百强名单回溯，有幸存者偏差。
 ```
 
-**[打开交互仪表板（离线版）](_static/dashboard.html)**：与 Claude 仪表板是同一份页面，数据来自项目里的 `dash/*.json`。
-
 ## 最新状态
 
-```{include} _generated/status.md
+```{include} _generated/kpis.md
 ```
 
-## v3 回测与模拟盘
-
-v3（`policy.json`）是唯一在用的冻结策略。虚线是冻结日（2025-10-24），左边是训练期，右边是封存期（样本外）。
-
-![v3 与标普500累计收益](_static/gen/equity.svg)
-
-```{include} _generated/v3_stats.md
+```{include} _generated/market.md
 ```
 
-## v4 候选（与 v3 并行）
+## 收益曲线
 
-- **A**：v3 + 单只股票不超过净值 15%。
-- **C**：单只股票不超过 10%、每类每周最多 2 只、单笔额度 ×3。
+选择时间段和策略；“回撤”显示从区间内高点算起的跌幅。下方表格按所选区间重新计算。虚线标出冻结日（2025-10-24）和 v4 前向起点。
 
-三套都从 2025-10-27 起连续模拟。前向成绩从 2026-12-04 收盘起算，之前的部分挑选时已看过，只作参考。
+```{raw} html
+<div class="ts-chart" data-default="v3,v4A,v4C,SPY"></div>
+```
 
-![v3、A、C 与标普500累计收益（2025-10-27 起）](_static/gen/v4_curve.svg)
+## v4 前向对照
+
+v4A（单股 ≤15%）和 v4C（单股 ≤10%、每类每周 2 只、额度 ×3）与 v3 并行运行，v3 仍是唯一在用的策略。差异见 [v4 候选](strategy/candidates.md)。
 
 ```{include} _generated/v4.md
 ```
 
-## 研究方案对照
+## 风险提示
 
-训练期三段（score）、训练全段（report）和参考期（reference，挑选时已看过）的结果。v4R 是不加约束的全面重新训练，v4L 是加了回撤与单股约束的重新训练，都只是研究，没有启用。解读见 [结果](RESULTS.md)。
+```{include} _generated/alerts.md
+```
 
-```{include} _generated/compare.md
+[打开交互仪表板（离线版）](_static/dashboard.html)：与 Claude 仪表板同一份页面，含下周推荐、持仓、交易记录、宏观与成交量。
+
+## 从这里开始
+
+```{raw} html
+<div class="navcards">
+<a href="strategy/rules.html"><b>策略规则</b><span>股票池、每周选股、限价买入、止盈止损、仓位</span></a>
+<a href="results/performance.html"><b>表现</b><span>任选区间与策略的收益曲线，v3 与基准、各候选方案</span></a>
+<a href="results/research.html"><b>研究过程</b><span>单股上限网格、重新训练、防过拟合约定</span></a>
+<a href="guide/quickstart.html"><b>快速开始</b><span>安装、看结果、更新行情、跑研究</span></a>
+<a href="guide/pipeline.html"><b>数据与运行流程</b><span>每日流程、定时任务、仪表板、风险提示</span></a>
+<a href="guide/training.html"><b>训练框架</b><span>python3 -m trainer 与 YAML 配置</span></a>
+</div>
 ```
 
 ```{toctree}
-:maxdepth: 2
-:caption: 文档
+:caption: 策略
 :hidden:
 
-STRATEGY
-RESULTS
-PIPELINE
-TRAINING
-RESEARCH_LOG
-CHANGELOG
-api
+strategy/rules
+strategy/candidates
 ```
 
-## 文档目录
+```{toctree}
+:caption: 结果
+:hidden:
 
-| 页面 | 内容 |
-|---|---|
-| [策略规则](STRATEGY.md) | 规则全文、参数与 `policy.json` 字段对照、v4 各方案的差异 |
-| [结果](RESULTS.md) | 训练期、封存期、单股上限网格和重新训练的全部结果与解读 |
-| [数据与运行流程](PIPELINE.md) | 数据来源、每日/每周流程、脚本输入输出、仪表板、风险提示 |
-| [训练框架](TRAINING.md) | `python3 -m trainer` 与 YAML 配置 |
-| [研究记录](RESEARCH_LOG.md) | 版本演变、方法约定、已知弱点 |
-| [变更记录](CHANGELOG.md) | 每次改动 |
-| [代码参考](api.md) | 核心模块与训练框架的 API |
+results/performance
+results/research
+```
 
-本页的表和图在每次构建文档时从项目数据重新生成（`docs/_ext/gen_results.py`）。
+```{toctree}
+:caption: 使用指南
+:hidden:
+
+guide/quickstart
+guide/pipeline
+guide/training
+```
+
+```{toctree}
+:caption: 参考
+:hidden:
+
+reference/research-log
+reference/changelog
+reference/api
+```

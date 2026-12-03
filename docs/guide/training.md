@@ -98,7 +98,7 @@ compare:                       # 对照表（全部窗口都跑）
 | `slot_mult` | 单笔额度倍数 | 2.0 |
 | `spy_frac` | 闲置资金买 QQQ 的比例 | 0.5 |
 | `spy_sleeve` | 长期 QQQ 仓比例 | 0.3 |
-| `cat_weight.<类>` | 各类资金权重（"1"…"5"） | 见 STRATEGY.md |
+| `cat_weight.<类>` | 各类资金权重（"1"…"5"） | 见 [规则](../strategy/rules.md) |
 | `exit_by_cat.2.tp_fixed` / `.sl_fixed` | 科技类止盈 / 止损 | 0.08 / 0.04 |
 | `exit_by_cat.3.tp_fixed` / `.sl_fixed` | 半导体类止盈 / 止损 | 0.12 / 0.04 |
 | `tp_fixed` / `sl_fixed` | 其余类止盈 / 止损 | 0.10 / 0.08 |
@@ -127,7 +127,7 @@ compare:                       # 对照表（全部窗口都跑）
 1. 只用 `score` 窗口挑选；`reference` 只看不挑。
 2. 选出的参数写成新文件（如 `policy_v5.json`），不覆盖 `policy.json`。
 3. 先作为并行对照跑前向模拟（加进 `v4.py` 的版本列表），记录起算日。
-4. 前向积累足够长（建议至少半年、几十笔交易）再考虑替换 v3，并在 `docs/CHANGELOG.md` 记录。
+4. 前向积累足够长（建议至少半年、几十笔交易）再考虑替换 v3，并在 `docs/reference/changelog.md` 记录。
 
 ## 5. 小心过拟合
 

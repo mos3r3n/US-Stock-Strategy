@@ -15,7 +15,7 @@
 | v4C | `policy_v4c.json` | 并行对照 | 单只股票 ≤ 10%、每类每周最多 2 只、单笔额度 ×3 |
 | v4R | `research/2026-12-03_v4_retrain/policy_v4r.json` | 研究，不运行 | 全面重新训练；训练期夏普更高但回撤更深，不建议使用 |
 
-v4A、v4C 的前向成绩从 **2026-12-04 收盘** 起算，之前的部分挑选时已看过，只作参考。详见 [docs/RESULTS.md](docs/RESULTS.md)。
+v4A、v4C 的前向成绩从 **2026-12-04 收盘** 起算，之前的部分挑选时已看过，只作参考。详见 [docs/results/performance.md](docs/results/performance.md)。
 
 ## 快速开始
 
@@ -46,7 +46,7 @@ python3 tools/build_dashboard.py --serve 8765  # 或：本地服务，刷新页�
 
 和 Claude 仪表板是同一份页面代码（`dash/index.html`），数据来自项目里的 `dash/*.json`，只用 Python 标准库。每日检查把新数据写回后，重新双击一次即可看到最新结果。
 
-平时由两个 Claude 定时任务自动完成上面 1–2 步并更新仪表板：每日风险检查（周二至周五）和周一周报。见 [docs/PIPELINE.md](docs/PIPELINE.md)。
+平时由两个 Claude 定时任务自动完成上面 1–2 步并更新仪表板：每日风险检查（周二至周五）和周一周报。见 [docs/guide/pipeline.md](docs/guide/pipeline.md)。
 
 ## 目录
 
@@ -67,14 +67,14 @@ tools/fill_fetch.py    生成可直接粘贴到浏览器控制台的 fetch 脚�
 tools/build_dashboard.py  生成本地离线仪表板 dashboard.html（Dashboard.command 双击即用）
 data/                  行情（2014-01 起）、财报日期、宏观数据缓存
 dash/                  仪表板数据（JSON）和页面模板 index.html
-docs/                  Sphinx 文档站（index.md 首页结果、_ext/gen_results.py 生成表和图；用 tools/build_docs.py 构建）
+docs/                  Sphinx 文档站：strategy/ results/ guide/ reference/；_ext/ 生成表格与曲线数据；用 tools/build_docs.py 构建
 research/              研究记录（按日期）：v3 重训、v4 单股上限、v4 重新训练
 archive/               旧版本（v1、v2、v2b）与 2015–2025 重训流程
 ```
 
 ## 文档
 
-文档是一个 Sphinx 站点，首页直接显示最新结果和图表（每次构建都从项目数据重新生成）：
+文档是一个 Sphinx 站点。首页显示最新状态卡片、可选时间段和策略的交互收益曲线、v4 前向对照和风险提示，每次构建都从项目数据重新生成：
 
 ```bash
 python3 -m pip install --user -r docs/requirements.txt   # 第一次
@@ -85,12 +85,17 @@ python3 tools/build_docs.py --open                         # 生成 docs/_build/
 
 | 文档 | 内容 |
 |---|---|
-| [docs/STRATEGY.md](docs/STRATEGY.md) | 规则全文、参数与 `policy.json` 字段对照、v4 各方案的差异 |
-| [docs/RESULTS.md](docs/RESULTS.md) | 训练期、封存期、v4 研究和重新训练的全部结果表 |
-| [docs/PIPELINE.md](docs/PIPELINE.md) | 数据来源、每日/每周流程、每个脚本的输入输出、仪表板数据集、风险提示种类 |
-| [docs/TRAINING.md](docs/TRAINING.md) | 训练框架 `python3 -m trainer` 与 YAML 配置 |
-| [docs/RESEARCH_LOG.md](docs/RESEARCH_LOG.md) | 版本演变（v1 → v4）、方法与防过拟合约定、已知弱点 |
-| [docs/CHANGELOG.md](docs/CHANGELOG.md) | 变更记录 |
+| [docs/strategy/rules.md](docs/strategy/rules.md) | 规则全文、参数与 `policy.json` 字段对照 |
+| [docs/strategy/candidates.md](docs/strategy/candidates.md) | v4 候选与研究方案、参数对照、前向状态 |
+| [docs/results/performance.md](docs/results/performance.md) | 交互收益曲线、v3 与基准、各方案五窗口对照与解读 |
+| [docs/results/research.md](docs/results/research.md) | 单股上限网格、重新训练、防过拟合约定 |
+| [docs/guide/quickstart.md](docs/guide/quickstart.md) | 安装、看结果、更新行情、跑研究 |
+| [docs/guide/pipeline.md](docs/guide/pipeline.md) | 数据来源、每日/每周流程、脚本输入输出、仪表板、风险提示 |
+| [docs/guide/training.md](docs/guide/training.md) | 训练框架 `python3 -m trainer` 与 YAML 配置 |
+| [docs/reference/research-log.md](docs/reference/research-log.md) | 版本演变（v1 → v4）、方法约定、已知弱点 |
+| [docs/reference/changelog.md](docs/reference/changelog.md) | 变更记录 |
+
+表格中的数字（如 `docs/_generated/` 下的表、首页卡片和收益曲线）只有构建后的站点里才有。
 
 ## 隐私
 

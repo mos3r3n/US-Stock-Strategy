@@ -1,6 +1,6 @@
 # 代码参考
 
-从源码文档字符串自动生成。只列出可安全导入的模块：`report.py`、`v4.py`、`daily_check.py`、`context.py`、`merge.py` 是脚本，导入即运行，作用见 [数据与运行流程](PIPELINE.md)。
+从源码文档字符串自动生成。只列出可安全导入的模块：`report.py`、`v4.py`、`daily_check.py`、`context.py`、`merge.py` 是脚本，导入即运行，作用见 [数据与运行流程](../guide/pipeline.md)。
 
 ## 核心模块
 

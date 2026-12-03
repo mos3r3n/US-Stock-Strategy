@@ -1,0 +1,41 @@
+# 快速开始
+
+## 安装
+
+```bash
+cd ~/AI-Learning/us_strategy
+python3 -m pip install --user -r requirements.txt        # 运行与训练：pandas、numpy、pyyaml
+python3 -m pip install --user -r docs/requirements.txt   # 构建文档：sphinx、myst-parser、furo、matplotlib
+```
+
+## 日常
+
+| 想做什么 | 怎么做 |
+|---|---|
+| 看最新结果 | 双击 `Docs.command`（构建并打开本文档站），或双击 `Dashboard.command`（离线仪表板） |
+| 手动更新行情 | `python3 tools/fill_fetch.py 7 > /tmp/fetch.js`，在浏览器打开 `https://query1.finance.yahoo.com/v8/finance/chart/SPY`，开发者控制台粘贴运行；然后 `bash run.sh ~/Downloads/us_prices_update.json.gz` |
+| 保存一个版本 | `git add -A && git commit -m "update $(date +%F)" && git push` |
+
+平时不需要手动更新：每日风险检查（周二至周五）和周一周报两个 Claude 定时任务会取行情、运行 `run.sh`、更新 Claude 仪表板，并把数据写回项目文件夹。见 [数据与运行流程](pipeline.md)。
+
+## 研究
+
+```bash
+python3 -m trainer eval configs/experiments/compare_current.yaml          # 对照各方案（约 1 分钟）
+python3 -m trainer run  configs/experiments/v4_retrain.yaml --workers 4   # 搜索参数（约 4 分钟）
+```
+
+新实验：复制 `configs/experiments/` 里的一个 YAML，改搜索空间或约束后运行。见 [训练框架](training.md)。
+
+## 项目结构
+
+```
+policy.json  policy_v4a.json  policy_v4c.json     策略参数（v3 冻结；v4 并行对照）
+config.py load.py engine.py live.py portfolio.py  核心：数据、波动率、买卖规则、组合模拟
+report.py v4.py daily_check.py context.py merge.py run.sh   每日流程
+trainer/  configs/                                训练框架与实验配置
+tools/                                            取行情脚本、离线仪表板、文档构建
+data/  dash/                                      行情与仪表板数据
+docs/                                             本文档站
+research/  archive/                               研究结果与旧版本
+```

@@ -98,4 +98,4 @@ git add . && git commit -m "update $(date +%F)" && git push
 
 ## 6. 训练与研究
 
-研究不在每日流程里，用 `python3 -m trainer`，配置写在 `configs/`。见 [TRAINING.md](TRAINING.md)。
+研究不在每日流程里，用 `python3 -m trainer`，配置写在 `configs/`。见 [训练框架](training.md)。

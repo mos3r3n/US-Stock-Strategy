@@ -30,6 +30,6 @@ search:
     monthly_max: 15 * per_cat
 
 compare:                          # 对照表里一起列出的策略
-  - {label: v3 现行, policy: policy.json}
-  - {label: v4A 单股≤15%, policy: policy_v4a.json}
-  - {label: v4C 单股≤10%·每类2只·×3, policy: policy_v4c.json}
+  - {id: v3, label: v3 现行, policy: policy.json}
+  - {id: v4A, label: v4A 单股≤15%, policy: policy_v4a.json}
+  - {id: v4C, label: v4C 单股≤10%·每类2只·×3, policy: policy_v4c.json}
