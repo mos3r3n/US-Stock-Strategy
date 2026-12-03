@@ -42,7 +42,7 @@ overrides:                     # 起点上先改的参数（可选）
   spy_frac: 0.5
 
 objective:
-  metric: sharpe               # sharpe | cagr | vol | maxdd | total | max_single | util | trades
+  metric: sharpe_rf            # sharpe_rf（推荐）| sharpe | sortino | calmar | cagr | vol | maxdd | alpha_qqq | beta_qqq | max_single | share_stocks …
   aggregate: mean              # 评分窗口之间：mean | min | median
   constraints:                 # 每个评分窗口都要满足，否则淘汰
     maxdd: {min: -0.21}
@@ -79,7 +79,7 @@ compare:                       # 对照表（全部窗口都跑）
 | train_2019_22 | 2019-01-02 ～ 2022-12-30 | score |
 | train_2023_25 | 2023-01-03 ～ cutoff（2025-10-24） | score |
 | train_full | 2015-01-02 ～ cutoff | report |
-| reference | paper_start（2025-10-27）～ latest | reference |
+| reference | 2025-10-27（v3 模拟盘起点）～ latest | reference |
 
 - `score`：参与评分。
 - `report`：只出现在对照表。
@@ -106,7 +106,7 @@ compare:                       # 对照表（全部窗口都跑）
 | `entry_a` | 限价折扣（× σ√5） | 0.5 |
 | `exclude_rule` | 暂停规则：none / track52 / track26 / mom6 / rel12 | track52 |
 | `select` | 排序：rev / mom / fewest / all | rev |
-| `regime` | none / half（跌破 200 日线新单减半） | none |
+| `regime` | none / half / ma50 / pause / vix / three（大盘过滤，见研究过程页） | none |
 | `park` | 长期仓和闲置资金买什么：QQQ / SPY | QQQ |
 
 `picks`（代表股）和 `cats`（分类）也能改，但改了就要重新做分类与代表股选择（见 `archive/`），不建议在这里直接改。

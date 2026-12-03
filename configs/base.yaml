@@ -18,10 +18,11 @@ windows:                          # role: score 参与评分；report / referenc
   train_2019_22: {start: 2019-01-02, end: 2022-12-30, role: score}
   train_2023_25: {start: 2023-01-03, end: cutoff,     role: score}
   train_full:    {start: 2015-01-02, end: cutoff,     role: report}
-  reference:     {start: paper_start, end: latest,    role: reference}   # 冻结后的数据，已被看过
+  reference:     {start: 2025-10-27, end: latest,     role: reference}   # v3 冻结后的数据（v3 模拟盘起点），挑 v4 时已被看过
 
 objective:
-  metric: sharpe                  # 指标：sharpe cagr vol maxdd total max_single util trades
+  metric: sharpe_rf               # 推荐：扣 13 周国库券的夏普。其他：sharpe（不扣，历史口径）sortino calmar cagr vol maxdd
+                                  #       alpha_qqq beta_qqq total max_single share_stocks util trades
   aggregate: mean                 # 评分窗口之间怎么汇总：mean | min | median
 
 search:

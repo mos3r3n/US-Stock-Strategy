@@ -26,6 +26,20 @@ RULES={
  # pause a stock whose 12-month return trails its category average by more than 20 points
  'rel12': lambda ctx,s,t: ctx['mom12'][s] - np.mean([ctx['mom12'][x] for x in ctx['cat_of'][s]]) < -0.20,
 }
+def regime_mult(regime, fr, day, spyMA):
+    """Market-regime multiplier for new orders (1 = normal, 0.5 = half size, 0 = no new orders). 'none' and 'half' are handled inline.
+    pause     : SPY below its 200-day average -> 0
+    ma50      : SPY 50-day average below its 200-day average -> 0.5
+    vix       : VIX >= 25 -> 0.5, VIX >= 35 -> 0
+    three     : normal 1; SPY below 200-day OR VIX >= 25 -> 0.5; SPY below 200-day AND VIX >= 30 -> 0"""
+    spy=float(fr['SPY'].C.asof(day)); below=spy<float(spyMA.asof(day))
+    vix=float(fr['^VIX'].Craw.asof(day)) if '^VIX' in fr else 0.0
+    if regime=='pause': return 0.0 if below else 1.0
+    if regime=='ma50': return 0.5 if float(fr['SPY'].C.rolling(50).mean().asof(day))<float(spyMA.asof(day)) else 1.0
+    if regime=='vix': return 0.0 if vix>=35 else 0.5 if vix>=25 else 1.0
+    if regime=='three': return 0.0 if (below and vix>=30) else 0.5 if (below or vix>=25) else 1.0
+    raise ValueError(f'unknown regime {regime}')
+
 def simulate(fr, start, end, capital=90000.0, PR=None, rule='none', interest=True, select=None, weekly_k=None, monthly_max=None, slot_mult=None, spy_frac=None, regime=None, contribs=None):
     """Simulate the policy PR day by day from start to end with `capital` dollars.
 
@@ -99,6 +113,7 @@ def simulate(fr, start, end, capital=90000.0, PR=None, rule='none', interest=Tru
                 d=fr[s]
                 slot=capital*w[s]/cap*slot_mult
                 if regime=='half' and float(fr['SPY'].C.asof(day))<float(spyMA.asof(day)): slot*=0.5
+                elif regime not in ('none','half'): slot*=regime_mult(regime,fr,day,spyMA)
                 PRs={**PR,**PR['exit_by_cat'][catn[s]]} if catn[s] in PR.get('exit_by_cat',{}) else PR
                 r=live.track(d,day,sn[s],PRs); amt=min(slot,max(avail+spy_sh*float(spyC.asof(day))*(1-COST),0))
                 if cap_single:   # v4: one stock (open + pending + reserved + this order) <= cap_single x current equity

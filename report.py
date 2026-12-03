@@ -1,5 +1,5 @@
 """Weekly / daily report for the single frozen policy (policy.json). Inputs: data/us_prices.json.gz, data/earnings.json.
-Outputs dash/*.json: meta, market, picks, portfolio, trades, equity, stats. No parameter is fitted here."""
+Outputs dash/*.json: meta, market, picks, portfolio, trades, equity, stats (incl. risk-free-adjusted Sharpe, Sortino, Calmar,\nbeta/alpha vs QQQ and a 70% QQQ + 30% T-bill benchmark), attribution (P&L from stocks / QQQ / cash interest). No parameter is fitted here."""
 import json, os, numpy as np, pandas as pd
 from config import *; from load import load
 from engine import decision_dates
@@ -57,17 +57,27 @@ for _, p in (P.sort_values('fill_date', ascending=False).iterrows() if len(P) el
 START = pd.Timestamp('2015-01-02')
 EL, _, _ = sim(START, asof); spy = spyC.reindex(EL.index).ffill()
 equity = [dict(date=str(d.date()), policy=r2(v), spy=r2(CAP * spy[d] / spy.iloc[0])) for d, v in EL.equity.items()]
-stats = []
+stats, attribution = [], []
+import metrics as MX
 for name, a, b in [('训练期 2015-01 至 2025-10', START, CUTOFF), ('封存期·模拟盘（2025-10-27 起）', PAPER, asof)]:
-    Ex = E if a == PAPER else sim(a, b)[0]; s_ = PF.stats(Ex, CAP); sb = PF.stats(PF.bench(fr, a, b, kind='SPY'), CAP)
-    sq = PF.stats(PF.bench(fr, a, b, kind='QQQ'), CAP)
-    for who, x in [('策略', s_), ('标普500', sb), ('纳指100', sq)]:
-        stats.append(dict(id=f'{name}|{who}', window=name, who=who, total=r4(x['total']), cagr=r4(x['cagr']), vol=r4(x['vol']), maxdd=r4(x['maxdd']), sharpe=r4(x['sharpe'])))
+    Ex, Px = (E, P) if a == PAPER else sim(a, b)[:2]
+    bs, bq = PF.bench(fr, a, b, kind='SPY'), PF.bench(fr, a, b, kind='QQQ')
+    bm = MX.blend(fr, Ex.index, 0.7) * CAP; bm = pd.DataFrame({'equity': bm, 'invested': bm})
+    for who, X in [('策略', Ex), ('标普500', bs), ('纳指100', bq), ('70% QQQ + 30% 国库券', bm)]:
+        x = PF.stats(X, CAP); m = MX.perf(X.equity, fr)
+        stats.append(dict(id=f'{name}|{who}', window=name, who=who, total=r4(x['total']), cagr=r4(x['cagr']), vol=r4(x['vol']), maxdd=r4(x['maxdd']),
+                          sharpe=r4(x['sharpe']), sharpe_rf=r4(m['sharpe_rf']), sortino=r4(m['sortino']),
+                          calmar=r4(x['cagr'] / abs(x['maxdd'])) if x['maxdd'] < 0 else None,
+                          beta_qqq=r4(m.get('beta_qqq')) if who != '纳指100' else 1.0, alpha_qqq=r4(m.get('alpha_qqq')) if who != '纳指100' else 0.0))
+    at = MX.attribution(Ex, Px, fr, CAP, PF.COST)
+    for part, lab in [('pnl_stocks', '个股交易'), ('pnl_qqq', 'QQQ（长期仓 + 闲置资金）'), ('pnl_interest', '现金利息')]:
+        attribution.append(dict(id=f'{name}|{part}', window=name, part=lab, pnl=r2(at[part]), share=r4(at[part] / at['pnl_total']) if at['pnl_total'] else None))
+    attribution.append(dict(id=f'{name}|total', window=name, part='合计', pnl=r2(at['pnl_total']), share=1.0))
 meta = [dict(asof=str(asof.date()), prev=str(prev.date()), fetched=fetched[:10], name=PR['name'], version=PR['version'], cutoff=PR['cutoff'], paper_start=PR['paper_start'],
              trained_on=PR['trained_on'], note=PR['note'], capital=CAP, weekly_k=PR['weekly_k'], monthly_max=PR['monthly_max'], max_positions=PR['max_positions'],
              slot_mult=PR['slot_mult'], spy_frac=PR['spy_frac'], spy_sleeve=PR['spy_sleeve'], tp=PR['tp_fixed'], sl=PR['sl_fixed'],
              tech_tp=exits('2')[0], tech_sl=exits('2')[1], semi_tp=exits('3')[0], semi_sl=exits('3')[1], park=PR.get('park', 'SPY'), cash_rate=PR.get('cash_rate'), hold=PR['hold'], entry_a=PR['entry_a'], excluded='、'.join(PR.get('excluded_names', [])))]
-for n, dta in dict(meta=meta, market=market, picks=picks, portfolio=portfolio, trades=trades, equity=equity, stats=stats).items():
+for n, dta in dict(meta=meta, market=market, picks=picks, portfolio=portfolio, trades=trades, equity=equity, stats=stats, attribution=attribution).items():
     json.dump(dta, open(os.path.join(O, n + '.json'), 'w'), ensure_ascii=False)
 print(json.dumps(portfolio[0], ensure_ascii=False))
 for x in picks:

@@ -2,7 +2,7 @@
 约束不满足时 score = -inf（候选被淘汰），结果表里记下原因。配置示例::
 
   objective:
-    metric: sharpe          # 任一指标：sharpe cagr maxdd vol total max_single …
+    metric: sharpe_rf       # 任一指标：sharpe_rf sharpe sortino calmar cagr maxdd vol alpha_qqq max_single …
     aggregate: mean         # mean | min | median
     constraints:            # 可选；每项对所有评分窗口检查
       maxdd: {min: -0.22}   # 每个评分窗口最大回撤不深于 −22%

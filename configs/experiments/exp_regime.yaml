@@ -1,0 +1,19 @@
+extends: ../base.yaml
+name: exp_regime
+title: 重测：大盘环境过滤（以 v4C 为基础）
+description: |
+  回应外部评估的建议：按大盘状态调整新单额度。在 v4C 上只改 regime 一项，其他不动。
+  none = 不过滤（现行）；half = SPY 跌破 200 日线新单减半；pause = 跌破 200 日线暂停新单；ma50 = 50 日线低于 200 日线新单减半；
+  vix = VIX ≥ 25 减半、≥ 35 暂停；three = 三档：正常 / （跌破 200 日线或 VIX ≥ 25）减半 / （跌破 200 日线且 VIX ≥ 30）暂停。
+  只改新单额度，不因此卖出已有持仓。评分 = 训练期三段扣无风险利率夏普的平均；参考期只看不挑。
+base_policy: policy_v4c.json
+output_dir: research/runs/exp_regime
+settings: {report_all_windows: true}
+search:
+  mode: coordinate
+  steps:
+    - {name: 大盘过滤, param: regime, values: [none, half, ma50, pause, vix, three]}
+result_label: 本次最优
+compare:
+  - {id: v3, label: v3 现行, policy: policy.json}
+  - {id: v4C, label: v4C, policy: policy_v4c.json}

@@ -1,0 +1,5 @@
+extends: exp_trailing.yaml
+name: exp_trailing_v3
+title: 同一实验，以 v3 为基础
+base_policy: policy.json
+output_dir: research/runs/exp_trailing_v3

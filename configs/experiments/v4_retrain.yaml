@@ -5,6 +5,7 @@ description: |
   复现 research/2026-12-03_v4_retrain/retrain.py：在 v3 上加入单股上限、每类只数后，逐项重选额度、闲置资金、
   三类止盈止损、暂停规则与排序。评分 = 训练期三段平均夏普，没有风险约束。
 output_dir: research/runs/v4_retrain
+objective: {metric: sharpe, aggregate: mean}   # 2026-12-03 原始研究用的口径（不扣无风险利率），保留以便复现
 search:
   mode: coordinate
   steps:

@@ -7,14 +7,16 @@
   const el = (tag, attrs = {}, text) => { const e = document.createElement(tag); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v); if (text != null) e.textContent = text; return e; };
   const iso = (d) => d.toISOString().slice(0, 10);
 
-  function stats(vals) {
+  // 区间指标：vals 为净值，rf 为同期每日无风险收益，q 为同期 QQQ 净值（算 β）
+  function stats(vals, rf, q) {
     if (vals.length < 2) return null;
-    const r = []; for (let i = 1; i < vals.length; i++) r.push(vals[i] / vals[i - 1] - 1);
-    const mean = r.reduce((a, b) => a + b, 0) / r.length;
-    const sd = Math.sqrt(r.reduce((a, b) => a + (b - mean) ** 2, 0) / (r.length - 1));
+    const r = [], ex = [], qx = [];
+    for (let i = 1; i < vals.length; i++) { const ri = vals[i] / vals[i - 1] - 1, f = rf ? rf[i] : 0; r.push(ri); ex.push(ri - f); if (q) qx.push(q[i] / q[i - 1] - 1 - f); }
+    const mean = (a) => a.reduce((x, y) => x + y, 0) / a.length, sd = (a) => { const m = mean(a); return Math.sqrt(a.reduce((x, y) => x + (y - m) ** 2, 0) / (a.length - 1)); };
     let peak = vals[0], mdd = 0; for (const v of vals) { peak = Math.max(peak, v); mdd = Math.min(mdd, v / peak - 1); }
-    const tot = vals[vals.length - 1] / vals[0] - 1, yrs = vals.length / 252;
-    return { tot, cagr: Math.pow(1 + tot, 1 / yrs) - 1, vol: sd * Math.sqrt(252), mdd, sharpe: sd > 0 ? mean / sd * Math.sqrt(252) : null };
+    const tot = vals[vals.length - 1] / vals[0] - 1, yrs = r.length / 252, cagr = Math.pow(1 + tot, 1 / yrs) - 1;
+    let beta = null; if (q) { const mx = mean(qx), my = mean(ex); let c = 0, v = 0; for (let i = 0; i < qx.length; i++) { c += (qx[i] - mx) * (ex[i] - my); v += (qx[i] - mx) ** 2; } beta = v > 0 ? c / v : null; }
+    return { tot, cagr, vol: sd(r) * Math.sqrt(252), mdd, sharpe: sd(ex) > 0 ? mean(ex) / sd(ex) * Math.sqrt(252) : null, calmar: mdd < 0 ? cagr / -mdd : null, beta };
   }
 
   function mount(root, D) {
@@ -133,8 +135,9 @@
       const line = d3.line().x((_, j) => x(dates[idx[j]])).y((v) => Y(v));
       const ends = [];
       for (const k of keys) {
-        svg.append('path').datum(val[k]).attr('fill', 'none').attr('stroke', D.colors[k]).attr('stroke-width', k === 'SPY' || k === 'QQQ' ? 1.3 : 1.8)
-          .attr('stroke-dasharray', k === 'SPY' || k === 'QQQ' ? '4 3' : null).attr('d', line);
+        const bench = k === 'SPY' || k === 'QQQ' || k === 'B70';
+        svg.append('path').datum(val[k]).attr('fill', 'none').attr('stroke', D.colors[k]).attr('stroke-width', bench ? 1.3 : 1.8)
+          .attr('stroke-dasharray', bench ? '4 3' : null).attr('d', line);
         const v = val[k][val[k].length - 1]; ends.push({ y: Y(v), t: `${k} ${pct(v)}`, c: D.colors[k] });
       }
       ends.sort((p, q) => p.y - q.y); for (let i = 1; i < ends.length; i++) if (ends[i].y - ends[i - 1].y < 13) ends[i].y = ends[i - 1].y + 13;
@@ -153,12 +156,13 @@
 
       // stats table for the selected window
       tbl.replaceChildren();
-      const th = el('tr'); for (const h of ['策略', '区间收益', '年化', '年化波动', '最大回撤', '夏普']) th.append(el('th', {}, h));
+      const th = el('tr'); for (const h of ['策略', '区间收益', '年化', '年化波动', '最大回撤', '夏普（扣无风险）', 'Calmar', 'β（对 QQQ）']) th.append(el('th', {}, h));
       const thead = el('thead'); thead.append(th); const tb = el('tbody');
       for (const k of keys) {
-        const s = stats((i0 === 0 ? [1] : []).concat(B.series[k].slice(i0, i1 + 1))); const tr = el('tr');
+        const pre = i0 === 0 ? [1] : [], sl = (a) => pre.concat(a.slice(i0, i1 + 1));
+        const s = stats(sl(B.series[k]), B.rf ? (i0 === 0 ? [0] : []).concat(B.rf.slice(i0, i1 + 1)) : null, sl(B.series.QQQ)); const tr = el('tr');
         const c0 = el('td', { class: 'l' }); const sw = el('i', { class: 'ts-sw' }); sw.style.background = D.colors[k]; c0.append(sw, document.createTextNode(D.labels[k])); tr.append(c0);
-        for (const [v, cls] of [[pct(s && s.tot), s && s.tot], [pct(s && s.cagr), s && s.cagr], [pct(s && s.vol, false)], [pct(s && s.mdd, false)], [s && s.sharpe != null ? s.sharpe.toFixed(2) : '—']]) {
+        for (const [v, cls] of [[pct(s && s.tot), s && s.tot], [pct(s && s.cagr), s && s.cagr], [pct(s && s.vol, false)], [pct(s && s.mdd, false)], [s && s.sharpe != null ? s.sharpe.toFixed(2) : '—'], [s && s.calmar != null ? s.calmar.toFixed(2) : '—'], [s && s.beta != null ? s.beta.toFixed(2) : '—']]) {
           const td = el('td', {}, v); if (cls != null) td.classList.add(cls > 0 ? 'up' : cls < 0 ? 'dn' : 'z'); tr.append(td);
         }
         tb.append(tr);

@@ -80,9 +80,42 @@ def v4_orders():
 def v3_stats():
     S = _j('stats')
     if not S: return write('v3_stats.md', '_没有 dash/stats.json。_\n')
-    write('v3_stats.md', table(['区间', '对象', '累计', '年化', '年化波动', '最大回撤', '夏普'],
-        [[s['window'], s['who'], pct(s['total']), pct(s['cagr']), pct(s['vol'], False), pct(s['maxdd'], False), f"{s['sharpe']:.2f}"] for s in S],
-        ['---', '---', '---:', '---:', '---:', '---:', '---:']))
+    f2 = lambda v: '—' if v is None else f'{v:.2f}'
+    write('v3_stats.md', table(['区间', '对象', '累计', '年化', '年化波动', '最大回撤', '夏普（不扣）', '夏普（扣无风险）', 'Sortino', 'Calmar', 'β（QQQ）', '年化 α（QQQ）'],
+        [[s['window'], s['who'], pct(s['total']), pct(s['cagr']), pct(s['vol'], False), pct(s['maxdd'], False), f2(s['sharpe']), f2(s.get('sharpe_rf')),
+          f2(s.get('sortino')), f2(s.get('calmar')), f2(s.get('beta_qqq')), pct(s.get('alpha_qqq'))] for s in S],
+        ['---', '---'] + ['---:'] * 10))
+
+def attribution():
+    A = _j('attribution')
+    if not A: return write('attribution.md', '_没有 dash/attribution.json。_\n')
+    write('attribution.md', table(['区间', '来源', '盈亏（美元）', '占比'], [[a['window'], a['part'], num(a['pnl']), '—' if a['share'] is None else f"{a['share']:.0%}"] for a in A],
+                                  ['---', '---', '---:', '---:']))
+
+EXPS = [('exp_regime', '大盘环境过滤', [('v4C', ''), ('v3', '_v3')]),
+        ('exp_trailing', '移动止盈 / 涨后止损上移', [('v4C', ''), ('v3', '_v3')]),
+        ('exp_trailing_robust', '涨后止损移到成本：触发点稳健性', [('v4C', ''), ('v4A', '_v4a')]),
+        ('exp_volstop', '按波动率止损', [('v4C', ''), ('v3', '_v3')])]
+
+def experiments():
+    """三项重测：每个实验在 v4C 和 v3 两个基础上的结果（训练期三段扣无风险夏普平均 = 评分；参考期只看）。"""
+    import pandas as pd
+    out = []
+    for e, title, bases in EXPS:
+        out.append(f'### {title}\n')
+        for base, suffix in bases:
+            p = os.path.join(ROOT, 'research', 'runs', e + suffix, 'selection.csv')
+            if not os.path.exists(p): out.append(f'_{base} 基础：还没有结果（`python3 -m trainer run configs/experiments/{e}{suffix}.yaml`）。_\n'); continue
+            S = pd.read_csv(p); best = S.score.idxmax(); base_row = S.iloc[0]
+            rows = []
+            for i, r in S.iterrows():
+                rows.append([('**' + r.option + '**') if i == best else r.option, f'{r.score:.2f}', f"{r.score - base_row.score:+.2f}",
+                             pct(r['cagr|train_full'], False), pct(r['maxdd|train_full'], False), f"{r['sharpe_rf|train_full']:.2f}",
+                             pct(r['cagr|reference'], False), pct(r['maxdd|reference'], False)])
+            out.append(f'以 **{base}** 为基础（第一行是现行做法）：\n')
+            out.append(table(['方案', '评分', '较现行', '训练年化', '训练回撤', '训练夏普（扣无风险）', '参考期年化', '参考期回撤'], rows,
+                             ['---'] + ['---:'] * 7))
+    write('experiments.md', '\n'.join(out))
 
 WLAB = {'train_2015_18': '2015–18', 'train_2019_22': '2019–22', 'train_2023_25': '2023–25.10', 'train_full': '训练全段', 'reference': '参考期*'}
 
@@ -155,7 +188,7 @@ def dashboard():
     open(os.path.join(DOCS, '_static', 'dashboard.html'), 'w', encoding='utf-8').write(build_dashboard.build())
 
 def generate(app=None):
-    for f in (kpis, market, alerts, v4, v4_orders, v3_stats, compare, capgrid, policy_diff, assets, dashboard):
+    for f in (kpis, market, alerts, v4, v4_orders, v3_stats, attribution, experiments, compare, capgrid, policy_diff, assets, dashboard):
         try: f()
         except Exception as e: print(f'[gen_results] {f.__name__} 失败：{e}')
 

@@ -280,7 +280,16 @@
       <p class="wk-note">封存期是从冻结日后一天起拿 9 万美元重新开始的模拟盘。</p>
       <div class="wk-tablebox">
         <table class="wk-table" id="stattab" data-source="stats" data-row-key="id">
-          <thead><tr><th data-field="window" class="wk-l">区间</th><th data-field="who" class="wk-l">对象</th><th data-field="total">累计收益</th><th data-field="cagr">年化收益</th><th data-field="vol">年化波动</th><th data-field="maxdd">最大回撤</th><th data-field="sharpe">夏普比率</th></tr></thead><tbody></tbody>
+          <thead><tr><th data-field="window" class="wk-l">区间</th><th data-field="who" class="wk-l">对象</th><th data-field="total">累计收益</th><th data-field="cagr">年化收益</th><th data-field="vol">年化波动</th><th data-field="maxdd">最大回撤</th><th data-field="sharpe">夏普（不扣）</th><th data-field="sharpe_rf">夏普（扣无风险）</th><th data-field="sortino">Sortino</th><th data-field="calmar">Calmar</th><th data-field="beta_qqq">β（对 QQQ）</th><th data-field="alpha_qqq">年化 α（对 QQQ）</th></tr></thead><tbody></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="wk-card" id="attr-card">
+      <h3>收益从哪里来</h3>
+      <p class="wk-note">把 v3 的盈亏拆成三部分：个股回调交易（已平仓加持仓浮动，扣成本）、QQQ（30% 长期仓加闲置资金买的部分）、现金利息。“70% QQQ + 30% 国库券”是与策略市场暴露相近的被动组合，夏普一律扣除 13 周国库券利率后再比较更公平。</p>
+      <div class="wk-tablebox">
+        <table class="wk-table" id="attrtab" data-source="attribution" data-row-key="id">
+          <thead><tr><th data-field="window" class="wk-l">区间</th><th data-field="part" class="wk-l">来源</th><th data-field="pnl">盈亏（美元）</th><th data-field="share">占比</th></tr></thead><tbody></tbody>
         </table>
       </div>
     </div>
@@ -597,7 +606,10 @@ dash.calc('holdings', {
     const tb = document.querySelector('#wintab tbody'); tb.replaceChildren(); const note = document.getElementById('win-note'); note.textContent = '';
     const sb = document.querySelector('#stattab tbody'); sb.replaceChildren();
     const S0 = dash.data('stats');
-    if (S0.status === 'ok') for (const r of S0.data) row(sb, r.id, [[r.window, 'wk-l'], [r.who, 'wk-l'], [pct(r.total), null, r.total], [pct(r.cagr), null, r.cagr], [d3.format('.1%')(r.vol)], [pct(r.maxdd)], [d3.format('.2f')(r.sharpe)]]);
+    const f2 = (v) => (v == null ? '—' : d3.format('.2f')(v));
+    if (S0.status === 'ok') for (const r of S0.data) row(sb, r.id, [[r.window, 'wk-l'], [r.who, 'wk-l'], [pct(r.total), null, r.total], [pct(r.cagr), null, r.cagr], [d3.format('.1%')(r.vol)], [pct(r.maxdd)], [f2(r.sharpe)], [f2(r.sharpe_rf)], [f2(r.sortino)], [f2(r.calmar)], [f2(r.beta_qqq)], [r.alpha_qqq == null ? '—' : pct(r.alpha_qqq), null, r.alpha_qqq]]);
+    const AT = dash.data('attribution'), ab = document.querySelector('#attrtab tbody'); ab.replaceChildren();
+    if (AT.status === 'ok') for (const r of AT.data) row(ab, r.id, [[r.window, 'wk-l'], [r.part, 'wk-l'], [d3.format(',.0f')(r.pnl), null, r.pnl], [r.share == null ? '—' : d3.format('.0%')(r.share)]]);
     if (C.status !== 'ok' || !C.data.length || M.status !== 'ok' || !M.data.length) { box.replaceChildren(); return; }
     const all = C.data, last = all[all.length - 1].date, first = all[0].date, cut = M.data[0].cutoff, hold = M.data[0].paper_start;
     const back = (days) => new Date(Date.parse(last + 'T00:00:00Z') - days * 864e5).toISOString().slice(0, 10);
