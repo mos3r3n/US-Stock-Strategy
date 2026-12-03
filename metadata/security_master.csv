@@ -1,0 +1,122 @@
+ticker,name,name_cn,sector,industry,category,in_universe,first_price,last_price,mcap_snapshot,snapshot_date,v3_representative,v4_representative_any_year
+AAPL,Apple Inc.,苹果,Technology,Consumer Electronics,3,True,2014-01-02,2026-12-02,5081985449984,2025-10-24,True,True
+ABBV,AbbVie Inc.,艾伯维,Healthcare,Drug Manufacturers - General,1,True,2014-01-02,2026-12-02,503964205056,2025-10-24,False,True
+ABNB,"Airbnb, Inc.",,Consumer Cyclical,Travel Services,,False,2020-12-10,2026-12-02,,,False,False
+ABT,Abbott Laboratories,雅培,Healthcare,Medical Devices,1,True,2014-01-02,2026-12-02,177381605376,2025-10-24,True,False
+ADBE,Adobe Inc.,奥多比,Technology,Software - Application,2,True,2014-01-02,2026-12-02,105298059264,2025-10-24,False,True
+ADI,"Analog Devices, Inc.",亚德诺半导体,Technology,Semiconductors,3,True,2014-01-02,2026-12-02,186925973504,2025-10-24,True,False
+ADP,"Automatic Data Processing, Inc.",自动数据处理,Technology,Software - Application,4,True,2014-01-02,2026-12-02,122021707776,2025-10-24,False,False
+AMAT,"Applied Materials, Inc.",应用材料,Technology,Semiconductor Equipment & Materials,3,True,2014-01-02,2026-12-02,298059300864,2025-10-24,True,False
+AMD,"Advanced Micro Devices, Inc.",超威半导体,Technology,Semiconductors,3,True,2014-01-02,2026-12-02,829183033344,2025-10-24,False,True
+AMGN,Amgen Inc.,安进,Healthcare,Drug Manufacturers - General,1,True,2014-01-02,2026-12-02,241813880832,2025-10-24,True,False
+AMZN,"Amazon.com, Inc.",亚马逊,Consumer Cyclical,Internet Retail,2,True,2014-01-02,2026-12-02,2700677218304,2025-10-24,True,True
+ANET,"Arista Networks, Inc.",Arista网络,Technology,Computer Hardware,3,True,2014-06-06,2026-12-02,215757717504,2025-10-24,False,False
+APH,Amphenol Corporation,安费诺,Technology,Electronic Components,3,True,2014-01-02,2026-12-02,180188200960,2025-10-24,True,False
+AVGO,Broadcom Inc.,博通,Technology,Semiconductors,3,True,2014-01-02,2026-12-02,1543028080640,2025-10-24,False,True
+AXP,American Express Company,美国运通,Financial Services,Credit Services,5,True,2014-01-02,2026-12-02,219590508544,2025-10-24,False,False
+BA,The Boeing Company,波音,Industrials,Aerospace & Defense,5,True,2014-01-02,2026-12-02,148233912320,2025-10-24,False,False
+BAC,Bank of America Corporation,美国银行,Financial Services,Banks - Diversified,5,True,2014-01-02,2026-12-02,357189615616,2025-10-24,False,False
+BKNG,Booking Holdings Inc.,缤客控股,Consumer Cyclical,Travel Services,4,True,2014-01-02,2026-12-02,121047400448,2025-10-24,False,False
+BLK,"BlackRock, Inc.",贝莱德,Financial Services,Asset Management,4,True,2014-01-02,2026-12-02,184782553088,2025-10-24,False,False
+BMY,Bristol-Myers Squibb Company,百时美施贵宝,Healthcare,Drug Manufacturers - General,,False,2014-01-02,2026-12-02,,,False,False
+BRK-B,Berkshire Hathaway Inc.,伯克希尔B,Financial Services,Insurance - Diversified,4,True,2014-01-02,2026-12-02,1170903924736,2025-10-24,False,True
+BX,Blackstone Inc.,黑石,Financial Services,Asset Management,4,True,2014-01-02,2026-12-02,141941620736,2025-10-24,False,False
+C,Citigroup Inc.,花旗,Financial Services,Banks - Diversified,5,True,2014-01-02,2026-12-02,205502791680,2025-10-24,False,False
+CAT,Caterpillar Inc.,卡特彼勒,Industrials,Farm & Heavy Construction Machinery,5,True,2014-01-02,2026-12-02,323634102272,2025-10-24,True,False
+CME,CME Group Inc.,芝商所,Financial Services,Financial Data & Stock Exchanges,4,True,2014-01-02,2026-12-02,110024065024,2025-10-24,False,False
+COF,Capital One Financial Corporation,第一资本,Financial Services,Credit Services,5,True,2014-01-02,2026-12-02,124801220608,2025-10-24,False,False
+COP,ConocoPhillips,康菲石油,Energy,Oil & Gas E&P,5,True,2014-01-02,2026-12-02,174950776832,2025-10-24,False,False
+COST,Costco Wholesale Corporation,好市多,Consumer Defensive,Discount Stores,4,True,2014-01-02,2026-12-02,451198746624,2025-10-24,False,False
+CRM,"Salesforce, Inc.",赛富时,Technology,Software - Application,2,True,2014-01-02,2026-12-02,205988659200,2025-10-24,False,True
+CRWD,"CrowdStrike Holdings, Inc.",CrowdStrike,Technology,Software - Infrastructure,2,True,2019-06-12,2026-12-02,243635060736,2025-10-24,False,False
+CSCO,"Cisco Systems, Inc.",思科,Technology,Communication Equipment,3,True,2014-01-02,2026-12-02,413537927168,2025-10-24,False,True
+CVS,CVS Health Corporation,西维斯健康,Healthcare,Healthcare Plans,4,True,2014-01-02,2026-12-02,120837128192,2025-10-24,False,False
+CVX,Chevron Corporation,雪佛龙,Energy,Oil & Gas Integrated,5,True,2014-01-02,2026-12-02,444656222208,2025-10-24,True,True
+DE,Deere & Company,迪尔,Industrials,Farm & Heavy Construction Machinery,5,True,2014-01-02,2026-12-02,173536296960,2025-10-24,False,False
+DELL,Dell Technologies Inc.,戴尔科技,Technology,Computer Hardware,3,True,2016-08-17,2026-12-02,287991398400,2025-10-24,False,False
+DHR,Danaher Corporation,丹纳赫,Healthcare,Diagnostics & Research,1,True,2014-01-02,2026-12-02,161511047168,2025-10-24,False,False
+DIS,The Walt Disney Company,迪士尼,Communication Services,Entertainment,4,True,2014-01-02,2026-12-02,195340075008,2025-10-24,False,False
+FTNT,"Fortinet, Inc.",,Technology,Software - Infrastructure,,False,2014-01-02,2026-12-02,,,False,False
+GE,GE Aerospace,GE航空航天,Industrials,Aerospace & Defense,5,True,2014-01-02,2026-12-02,304566108160,2025-10-24,False,False
+GEV,GE Vernova Inc.,GE维诺瓦,Industrials,Specialty Industrial Machinery,3,True,2024-03-27,2026-12-02,220369731584,2025-10-24,False,False
+GILD,"Gilead Sciences, Inc.",吉利德科学,Healthcare,Drug Manufacturers - General,1,True,2014-01-02,2026-12-02,194908553216,2025-10-24,False,False
+GLW,Corning Incorporated,康宁,Technology,Electronic Components,,False,2014-01-02,2026-12-02,,,False,False
+GOOGL,Alphabet Inc.,谷歌A,Communication Services,Internet Content & Information,2,True,2014-01-02,2026-12-02,3965189619712,2025-10-24,True,True
+GS,"The Goldman Sachs Group, Inc.",高盛,Financial Services,Capital Markets,5,True,2014-01-02,2026-12-02,259521052672,2025-10-24,False,False
+HCA,"HCA Healthcare, Inc.",HCA医疗,Healthcare,Medical Care Facilities,4,True,2014-01-02,2026-12-02,101173313536,2025-10-24,False,False
+HD,"The Home Depot, Inc.",家得宝,Consumer Cyclical,Home Improvement Retail,4,True,2014-01-02,2026-12-02,326972833792,2025-10-24,True,False
+IBM,International Business Machines Corporation,IBM,Technology,Information Technology Services,5,True,2014-01-02,2026-12-02,237521502208,2025-10-24,False,False
+INTC,Intel Corporation,英特尔,Technology,Semiconductors,3,True,2014-01-02,2026-12-02,451909124096,2025-10-24,False,True
+ISRG,"Intuitive Surgical, Inc.",直觉外科,Healthcare,Medical Instruments & Supplies,4,True,2014-01-02,2026-12-02,156802465792,2025-10-24,False,False
+JNJ,Johnson & Johnson,强生,Healthcare,Drug Manufacturers - General,1,True,2014-01-02,2026-12-02,644912906240,2025-10-24,False,True
+JPM,JPMorgan Chase & Co.,摩根大通,Financial Services,Banks - Diversified,5,True,2014-01-02,2026-12-02,893715677184,2025-10-24,True,True
+KLAC,KLA Corporation,科磊,Technology,Semiconductor Equipment & Materials,3,True,2014-01-02,2026-12-02,192919109632,2025-10-24,False,False
+KO,The Coca-Cola Company,可口可乐,Consumer Defensive,Beverages - Non-Alcoholic,4,True,2014-01-02,2026-12-02,410204995584,2025-10-24,True,True
+LLY,Eli Lilly and Company,礼来,Healthcare,Drug Manufacturers - General,1,True,2014-01-02,2026-12-02,1165229424640,2025-10-24,False,True
+LMT,Lockheed Martin Corporation,洛克希德马丁,Industrials,Aerospace & Defense,5,True,2014-01-02,2026-12-02,136145764352,2025-10-24,False,False
+LOW,"Lowe's Companies, Inc.",劳氏,Consumer Cyclical,Home Improvement Retail,4,True,2014-01-02,2026-12-02,114662604800,2025-10-24,False,False
+LRCX,Lam Research Corporation,泛林集团,Technology,Semiconductor Equipment & Materials,3,True,2014-01-02,2026-12-02,288015319040,2025-10-24,False,False
+MA,Mastercard Incorporated,万事达,Financial Services,Credit Services,4,True,2014-01-02,2026-12-02,554698276864,2025-10-24,False,False
+MAR,"Marriott International, Inc.",,Consumer Cyclical,Lodging,,False,2014-01-02,2026-12-02,,,False,False
+MCD,McDonald's Corporation,麦当劳,Consumer Cyclical,Restaurants,4,True,2014-01-02,2026-12-02,178771492864,2025-10-24,False,False
+MCK,McKesson Corporation,麦克森,Healthcare,Medical Distribution,4,True,2014-01-02,2026-12-02,118029090816,2025-10-24,False,False
+META,"Meta Platforms, Inc.",Meta,Communication Services,Internet Content & Information,2,True,2014-01-02,2026-12-02,1652949385216,2025-10-24,False,True
+MO,"Altria Group, Inc.",奥驰亚,Consumer Defensive,Tobacco,4,True,2014-01-02,2026-12-02,127017418752,2025-10-24,False,False
+MPC,Marathon Petroleum Corporation,,Energy,Oil & Gas Refining & Marketing,,False,2014-01-02,2026-12-02,,,False,False
+MRK,"Merck & Co., Inc.",默沙东,Healthcare,Drug Manufacturers - General,1,True,2014-01-02,2026-12-02,363266342912,2025-10-24,False,True
+MRVL,"Marvell Technology, Inc.",迈威尔科技,Technology,Semiconductors,,False,2014-01-02,2026-12-02,,,False,False
+MS,Morgan Stanley,摩根士丹利,Financial Services,Capital Markets,5,True,2014-01-02,2026-12-02,288937082880,2025-10-24,False,False
+MSFT,Microsoft Corporation,微软,Technology,Software - Infrastructure,2,True,2014-01-02,2026-12-02,3869303373824,2025-10-24,True,True
+MU,"Micron Technology, Inc.",美光科技,Technology,Semiconductors,3,True,2014-01-02,2026-12-02,969052651520,2025-10-24,True,True
+NEE,"NextEra Energy, Inc.",新纪元能源,Utilities,Utilities - Regulated Electric,4,True,2014-01-02,2026-12-02,170841620480,2025-10-24,False,False
+NEM,Newmont Corporation,纽蒙特,Basic Materials,Gold,,False,2014-01-02,2026-12-02,,,False,False
+NET,"Cloudflare, Inc.",,Technology,Software - Infrastructure,,False,2019-09-13,2026-12-02,,,False,False
+NFLX,"Netflix, Inc.",奈飞,Communication Services,Entertainment,2,True,2014-01-02,2026-12-02,279192174592,2025-10-24,True,False
+NOW,"ServiceNow, Inc.",ServiceNow,Technology,Software - Application,2,True,2014-01-02,2026-12-02,162316337152,2025-10-24,True,False
+NVDA,NVIDIA Corporation,英伟达,Technology,Semiconductors,3,True,2014-01-02,2026-12-02,5124234674176,2025-10-24,False,True
+ORCL,Oracle Corporation,甲骨文,Technology,Software - Infrastructure,3,True,2014-01-02,2026-12-02,380574629888,2025-10-24,False,False
+PANW,"Palo Alto Networks, Inc.",派拓网络,Technology,Software - Infrastructure,2,True,2014-01-02,2026-12-02,290324578304,2025-10-24,False,False
+PEP,"PepsiCo, Inc.",百事,Consumer Defensive,Beverages - Non-Alcoholic,4,True,2014-01-02,2026-12-02,189189357568,2025-10-24,False,False
+PFE,Pfizer Inc.,辉瑞,Healthcare,Drug Manufacturers - General,1,True,2014-01-02,2026-12-02,173384073216,2025-10-24,False,True
+PG,The Procter & Gamble Company,宝洁,Consumer Defensive,Household & Personal Products,4,True,2014-01-02,2026-12-02,384611319808,2025-10-24,False,False
+PGR,The Progressive Corporation,前进保险,Financial Services,Insurance - Property & Casualty,4,True,2014-01-02,2026-12-02,133271445504,2025-10-24,False,False
+PH,Parker-Hannifin Corporation,派克汉尼汾,Industrials,Specialty Industrial Machinery,5,True,2014-01-02,2026-12-02,112644874240,2025-10-24,False,False
+PLD,"Prologis, Inc.",安博,Real Estate,REIT - Industrial,4,True,2014-01-02,2026-12-02,123125096448,2025-10-24,False,False
+PLTR,Palantir Technologies Inc.,Palantir,Technology,Software - Infrastructure,2,True,2020-09-30,2026-12-02,471456055296,2025-10-24,False,True
+PM,Philip Morris International Inc.,菲利普莫里斯,Consumer Defensive,Tobacco,4,True,2014-01-02,2026-12-02,314434682880,2025-10-24,False,False
+PSX,Phillips 66,,Energy,Oil & Gas Refining & Marketing,,False,2014-01-02,2026-12-02,,,False,False
+QCOM,QUALCOMM Incorporated,高通,Technology,Semiconductors,3,True,2014-01-02,2026-12-02,184554700800,2025-10-24,False,True
+QQQ,,,,,,False,2014-01-02,2026-12-02,,,False,False
+RTX,RTX Corporation,雷神技术,Industrials,Aerospace & Defense,5,True,2014-01-02,2026-12-02,262421987328,2025-10-24,False,False
+SBUX,Starbucks Corporation,星巴克,Consumer Cyclical,Restaurants,4,True,2014-01-02,2026-12-02,116177403904,2025-10-24,False,False
+SCCO,Southern Copper Corporation,南方铜业,Basic Materials,Copper,5,True,2014-01-02,2026-12-02,155013054464,2025-10-24,False,False
+SCHW,The Charles Schwab Corporation,嘉信理财,Financial Services,Capital Markets,5,True,2014-01-02,2026-12-02,158130454528,2025-10-24,False,False
+SNDK,Sandisk Corporation,闪迪,Technology,Computer Hardware,,False,2025-02-13,2026-12-02,,,False,False
+SNOW,Snowflake Inc.,,Technology,Software - Application,,False,2020-09-16,2026-12-02,,,False,False
+SO,The Southern Company,南方电力,Utilities,Utilities - Regulated Electric,4,True,2014-01-02,2026-12-02,107927060480,2025-10-24,False,False
+SPCX,Space Exploration Technologies Corp.,,Industrials,Aerospace & Defense,,False,2026-06-12,2026-12-02,,,False,False
+SPGI,S&P Global Inc.,标普全球,Financial Services,Financial Data & Stock Exchanges,4,True,2014-01-02,2026-12-02,133573877760,2025-10-24,False,False
+SPY,,,,,,False,2014-01-02,2026-12-02,,,False,False
+SYK,Stryker Corporation,史赛克,Healthcare,Medical Devices,4,True,2014-01-02,2026-12-02,117787607040,2025-10-24,False,False
+T,AT&T Inc.,AT&T,Communication Services,Telecom Services,4,True,2014-01-02,2026-12-02,155823243264,2025-10-24,False,False
+TJX,"The TJX Companies, Inc.",TJX公司,Consumer Cyclical,Apparel Retail,4,True,2014-01-02,2026-12-02,162114174976,2025-10-24,False,False
+TMO,Thermo Fisher Scientific Inc.,赛默飞世尔,Healthcare,Diagnostics & Research,1,True,2014-01-02,2026-12-02,250148831232,2025-10-24,True,False
+TMUS,"T-Mobile US, Inc.",T-Mobile美国,Communication Services,Telecom Services,4,True,2014-01-02,2026-12-02,170329522176,2025-10-24,False,False
+TSLA,"Tesla, Inc.",特斯拉,Consumer Cyclical,Auto Manufacturers,2,True,2014-01-02,2026-12-02,1479421460480,2025-10-24,True,True
+TSM,Taiwan Semiconductor Manufacturing Company Limited,台积电,Technology,Semiconductors,3,True,2014-01-02,2026-12-02,2265814925312,2025-10-24,True,True
+TXN,Texas Instruments Incorporated,德州仪器,Technology,Semiconductors,3,True,2014-01-02,2026-12-02,255252725760,2025-10-24,False,True
+UBER,"Uber Technologies, Inc.",优步,Technology,Software - Application,4,True,2019-05-10,2026-12-02,141079625728,2025-10-24,False,False
+UNH,UnitedHealth Group Incorporated,联合健康,Healthcare,Healthcare Plans,4,True,2014-01-02,2026-12-02,381459857408,2025-10-24,False,True
+UNP,Union Pacific Corporation,联合太平洋,Industrials,Railroads,5,True,2014-01-02,2026-12-02,177087971328,2025-10-24,False,False
+V,Visa Inc.,Visa,Financial Services,Credit Services,4,True,2014-01-02,2026-12-02,777863364608,2025-10-24,True,True
+VLO,Valero Energy Corporation,,Energy,Oil & Gas Refining & Marketing,,False,2014-01-02,2026-12-02,,,False,False
+VRTX,Vertex Pharmaceuticals Incorporated,福泰制药,Healthcare,Biotechnology,1,True,2014-01-02,2026-12-02,135644684288,2025-10-24,False,False
+VZ,Verizon Communications Inc.,威瑞森,Communication Services,Telecom Services,4,True,2014-01-02,2026-12-02,187795849216,2025-10-24,False,True
+WDC,Western Digital Corporation,西部数据,Technology,Computer Hardware,,False,2014-01-02,2026-12-02,,,False,False
+WELL,Welltower Inc.,Welltower,Real Estate,REIT - Healthcare Facilities,4,True,2014-01-02,2026-12-02,171063803904,2025-10-24,False,False
+WFC,Wells Fargo & Company,富国银行,Financial Services,Banks - Diversified,5,True,2014-01-02,2026-12-02,249166053376,2025-10-24,False,False
+WMT,Walmart Inc.,沃尔玛,Consumer Defensive,Discount Stores,4,True,2014-01-02,2026-12-02,963882516480,2025-10-24,False,True
+XOM,ExxonMobil Holdings Corporation,埃克森美孚,Energy,Oil & Gas Integrated,5,True,2014-01-02,2026-12-02,732866019328,2025-10-24,False,True
+^IRX,,,,,,False,2014-01-02,2026-12-02,,,False,False
+^TNX,,,,,,False,2014-01-02,2026-12-02,,,False,False
+^VIX,,,,,,False,2014-01-02,2026-12-02,,,False,False

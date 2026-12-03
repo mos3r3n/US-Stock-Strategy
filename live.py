@@ -39,7 +39,8 @@ def track(d, t, sg, PRx=None):
     B=P0*np.exp(-a*sg*np.sqrt(days))
     win=idx[i+1:i+1+days]
     if len(win)==0: return dict(status='待挂单',buy=B)
-    hit=[k for k in win if d.L[k]<=B]
+    buf=float(PRx.get('fill_buffer',0) or 0)    # research: require the low to go this fraction below the limit (queue / partial-fill risk)
+    hit=[k for k in win if d.L[k]<=B*(1-buf)]
     if not hit: return dict(status='未成交' if len(win)==days else '挂单中',buy=B)
     fd=hit[0]; fill=min(d.O[fd],B); sm=sg*np.sqrt(Hh)
     tp=fill*np.exp(b*sm); sl=fill*np.exp(-c*sm)
@@ -50,9 +51,12 @@ def track(d, t, sg, PRx=None):
     tr=PRx.get('trail')   # optional: {'trigger':g,'stop':'be'|trail_pct,'no_tp':bool} -- raise the stop once a trade is up g
     if tr and tr.get('no_tp'): tp=float('inf')
     peak=fill; armed=False
+    fde=PRx.get('fill_day_exits','sl')   # fill day (daily bars cannot tell the order of events): 'sl' = only the stop is checked (in use); 'none' = neither; 'both' = both, stop first
+    slip=float(PRx.get('stop_slip',0) or 0)   # research: stops fill this fraction worse
     for j,k in enumerate(days):
-        if d.L[k]<=sl: return dict(status='止损' if sl<fill else '移动止损',buy=fill,fill_date=fd,exit=min(d.O[k],sl) if j>0 else sl,exit_date=k,tp=tp,sl=sl)
-        if j>0 and d.H[k]>=tp: return dict(status='止盈',buy=fill,fill_date=fd,exit=max(d.O[k],tp),exit_date=k,tp=tp,sl=sl)
+        chk_sl = j>0 or fde in ('sl','both'); chk_tp = j>0 or fde=='both'
+        if chk_sl and d.L[k]<=sl: return dict(status='止损' if sl<fill else '移动止损',buy=fill,fill_date=fd,exit=(min(d.O[k],sl) if j>0 else sl)*(1-slip),exit_date=k,tp=tp,sl=sl)
+        if chk_tp and d.H[k]>=tp: return dict(status='止盈',buy=fill,fill_date=fd,exit=max(d.O[k],tp) if j>0 else tp,exit_date=k,tp=tp,sl=sl)
         if tr and j>0:
             peak=max(peak,d.H[k]); armed=armed or peak>=fill*(1+tr['trigger'])
             if armed: sl=max(sl, fill*1.001 if tr['stop']=='be' else peak*(1-tr['stop']))

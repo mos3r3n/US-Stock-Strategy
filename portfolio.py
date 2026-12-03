@@ -3,6 +3,7 @@ Capital split equally across the 5 categories, inverse-vol inside a category
 (renormalised over stocks not excluded), each stock budget split into max_positions slots."""
 import numpy as np,pandas as pd
 import live
+from load import dividends
 from engine import decision_dates
 COST=0.0005  # per side
 def cat_share(PR, c):
@@ -62,6 +63,14 @@ def simulate(fr, start, end, capital=90000.0, PR=None, rule='none', interest=Tru
         reps=list(dict.fromkeys(s for e in sched for pk in e['picks'].values() for s in pk))
         catn={s:c for e in sched for c,pk in e['picks'].items() for s in pk}
     sig={s:live.sigma_at(fr[s],PR.get('sigma_key')) for s in reps}
+    # Execution prices. 'adjusted' (in use): fills, stops and marks on dividend-adjusted OHLC. 'split' (research): fills, stops and marks on
+    # split-adjusted (as traded) OHLC, with cash dividends credited to open lots on the ex-date. Signals (sigma, ranking) always use adjusted prices.
+    exec_split=PR.get('exec_prices','adjusted')=='split'; FX={}; DIV={}
+    if exec_split:
+        for s in reps:
+            d=fr[s]; f=(d.C/d.Craw); FX[s]=pd.DataFrame({'O':d.O/f,'H':d.H/f,'L':d.L/f,'C':d.Craw},index=d.index)
+            DIV[s]=dividends(d).to_dict()   # ex-date cash dividend per share (load.dividends)
+    PX=(lambda s: FX[s]) if exec_split else (lambda s: fr[s]); div_total=0.0
     cal=fr['SPY'].index; cal=cal[(cal>=start)&(cal<=end)]
     daily=PR.get('decision','weekly')=='daily'     # research switch: decide every trading day instead of each week's last day
     dec=set(cal) if daily else set(t for t in decision_dates(fr['SPY'].index) if start<=t<=end)
@@ -70,7 +79,7 @@ def simulate(fr, start, end, capital=90000.0, PR=None, rule='none', interest=Tru
     trend_ma=PR.get('trend_ma'); trend_band=float(PR.get('trend_band',1.0))   # research: only buy stocks above band x their N-day average
     MAS=C.rolling(int(trend_ma)).mean() if trend_ma else None
     irx=fr['^IRX'].C.reindex(fr['SPY'].index).ffill().fillna(0) if '^IRX' in fr else pd.Series(0.0,index=fr['SPY'].index)
-    Cc=C.reindex(cal).ffill()
+    Cx=pd.DataFrame({s:PX(s).C for s in reps}); Cc=Cx.reindex(cal).ffill()   # marking prices (= C unless exec_prices is 'split')
     cash=capital; reserved={}; pending=[]; openp=[]; closed=[]; allpos=[]; orders=[]; eq=[]; interest_total=0.0; prev=None; excl_log=[]
     contribs=sorted((pd.Timestamp(k),v) for k,v in (contribs or {}).items()); contrib_log=[]
     first=True
@@ -82,7 +91,13 @@ def simulate(fr, start, end, capital=90000.0, PR=None, rule='none', interest=Tru
             k,v=contribs.pop(0); cash+=v; capital+=v; contrib_log.append((day,v))
             if sleeve>0: px_=float(spyC.asof(day)); core_sh+=v*sleeve/px_; cash-=v*sleeve*(1+COST)
         if prev is not None and interest:
-            r=PR['cash_rate'] if PR.get('cash_rate') is not None else float(irx.asof(prev))/100; gain=cash*r*(day-prev).days/365; cash+=gain; interest_total+=gain
+            r=PR['cash_rate'] if PR.get('cash_rate') is not None else float(irx.asof(prev))/100
+            if PR.get('apply_cash_spread'): r=max(r-float(PR.get('cash_spread',0) or 0),0.0)   # research: broker rate below T-bills
+            gain=cash*r*(day-prev).days/365; cash+=gain; interest_total+=gain
+        if exec_split:
+            for p in openp:
+                dv=DIV[p['s']].get(day)
+                if dv and p['fill_date']<day: cash+=p['shares']*dv; div_total+=p['shares']*dv
         # fills
         for o in [o for o in pending if o['fill_date']==day]:
             pending.remove(o); cash-=o['cost']; openp.append(o)
@@ -134,10 +149,10 @@ def simulate(fr, start, end, capital=90000.0, PR=None, rule='none', interest=Tru
                 if regime=='half' and float(fr['SPY'].C.asof(day))<float(spyMA.asof(day)): slot*=0.5
                 elif regime not in ('none','half'): slot*=regime_mult(regime,fr,day,spyMA)
                 PRs={**PR,**PR['exit_by_cat'][catn[s]]} if catn[s] in PR.get('exit_by_cat',{}) else PR
-                r=live.track(d,day,sn[s],PRs); amt=min(slot,max(avail+spy_sh*float(spyC.asof(day))*(1-COST),0))
+                r=live.track(PX(s),day,sn[s],PRs); amt=min(slot,max(avail+spy_sh*float(spyC.asof(day))*(1-COST),0))
                 if cap_single:   # v4: one stock (open + pending + reserved + this order) <= cap_single x current equity
-                    pxs=float(spyC.asof(day)); eqnow=cash+(spy_sh+core_sh)*pxs+sum(p['shares']*float(C[p['s']].asof(day)) for p in openp)
-                    expo=sum(p['shares']*float(C[s].asof(day)) for p in openp if p['s']==s)+sum(o['cost'] for o in pending if o['s']==s)+sum(v['amt'] for k,v in reserved.items() if k[0]==s)
+                    pxs=float(spyC.asof(day)); eqnow=cash+(spy_sh+core_sh)*pxs+sum(p['shares']*float(Cx[p['s']].asof(day)) for p in openp)
+                    expo=sum(p['shares']*float(Cx[s].asof(day)) for p in openp if p['s']==s)+sum(o['cost'] for o in pending if o['s']==s)+sum(v['amt'] for k,v in reserved.items() if k[0]==s)
                     amt=min(amt,max(cap_single*eqnow-expo,0))
                 sh=int(amt//r['buy'])
                 orders.append(dict(s=s,t=day,status=r['status'],buy=r['buy'],shares=sh,slot=slot,rank=chosen.index(s)+1))
@@ -169,7 +184,7 @@ def simulate(fr, start, end, capital=90000.0, PR=None, rule='none', interest=Tru
     P=pd.DataFrame(allpos)
     if len(P):
         P['pnl']=[p.get('pnl',np.nan) for p in allpos]
-    E.attrs['interest']=interest_total; E.attrs['contribs']=contrib_log; E.attrs['excluded']=excl_log
+    E.attrs['interest']=interest_total; E.attrs['dividends']=div_total; E.attrs['contribs']=contrib_log; E.attrs['excluded']=excl_log
     return E,P,pd.DataFrame(orders)
 def stats(E, capital=90000.0):
     """Total return, CAGR, annualised vol, max drawdown, average invested share, Sharpe (rf = 0) and interest earned."""

@@ -1,0 +1,26 @@
+# Execution-assumption sensitivity: the same v3 and v4 rules under different ways of simulating fills, exits, dividends and cash.
+# No parameter of the strategies is changed; each `set` only switches a simulation assumption (see `python3 -m trainer params`).
+#   python3 -m trainer eval configs/experiments/execution_check.yaml --workers 4
+extends: ../base.yaml
+name: execution_check
+title: Execution and price assumptions
+description: How much the v3 / v4 results depend on prices (dividend-adjusted vs as traded), fill-day exits, fill and stop slippage, and cash interest.
+output_dir: research/runs/execution_check
+settings: {max_single_step: 10}
+compare:
+  - {id: v3, label: "v3 | in use", policy: policy.json}
+  - {id: v3s, label: "v3 | traded prices + dividends", policy: policy.json, set: {exec_prices: split}}
+  - {id: v3n, label: "v3 | no exits on fill day", policy: policy.json, set: {fill_day_exits: none}}
+  - {id: v3b, label: "v3 | both exits on fill day", policy: policy.json, set: {fill_day_exits: both}}
+  - {id: v3f, label: "v3 | fill needs 0.25% below limit", policy: policy.json, set: {fill_buffer: 0.0025}}
+  - {id: v3p, label: "v3 | stop slippage 0.5%", policy: policy.json, set: {stop_slip: 0.005}}
+  - {id: v3c, label: "v3 | cash rate minus 0.3%", policy: policy.json, set: {apply_cash_spread: true}}
+  - {id: v3x, label: "v3 | all conservative", policy: policy.json, set: {exec_prices: split, fill_buffer: 0.0025, stop_slip: 0.005, apply_cash_spread: true}}
+  - {id: v4, label: "v4 | in use", policy: policy_v4.json}
+  - {id: v4s, label: "v4 | traded prices + dividends", policy: policy_v4.json, set: {exec_prices: split}}
+  - {id: v4n, label: "v4 | no exits on fill day", policy: policy_v4.json, set: {fill_day_exits: none}}
+  - {id: v4b, label: "v4 | both exits on fill day", policy: policy_v4.json, set: {fill_day_exits: both}}
+  - {id: v4f, label: "v4 | fill needs 0.25% below limit", policy: policy_v4.json, set: {fill_buffer: 0.0025}}
+  - {id: v4p, label: "v4 | stop slippage 0.5%", policy: policy_v4.json, set: {stop_slip: 0.005}}
+  - {id: v4c, label: "v4 | cash rate minus 0.3%", policy: policy_v4.json, set: {apply_cash_spread: true}}
+  - {id: v4x, label: "v4 | all conservative", policy: policy_v4.json, set: {exec_prices: split, fill_buffer: 0.0025, stop_slip: 0.005, apply_cash_spread: true}}

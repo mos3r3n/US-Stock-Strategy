@@ -1,0 +1,125 @@
+base_policy: policy.json
+defaults:
+  per_cat: 1
+  cap_single: null
+settings:
+  capital: 90000
+  workers: 4
+  max_single_step: 10
+  report_all_windows: false
+windows:
+  train_2015_18:
+    start: '2015-01-02'
+    end: '2018-12-31'
+    role: score
+  train_2019_22:
+    start: '2019-01-02'
+    end: '2022-12-30'
+    role: score
+  train_2023_25:
+    start: '2023-01-03'
+    end: '2025-10-24'
+    role: score
+  train_full:
+    start: '2015-01-02'
+    end: '2025-10-24'
+    role: report
+  reference:
+    start: '2025-10-27'
+    end: '2026-12-02'
+    role: reference
+objective:
+  metric: sharpe_rf
+  aggregate: mean
+search:
+  derive:
+    weekly_k: 4 * per_cat
+    monthly_max: 15 * per_cat
+compare:
+- id: v3
+  label: v3 | in use
+  policy: policy.json
+- id: v3s
+  label: v3 | traded prices + dividends
+  policy: policy.json
+  set:
+    exec_prices: split
+- id: v3n
+  label: v3 | no exits on fill day
+  policy: policy.json
+  set:
+    fill_day_exits: none
+- id: v3b
+  label: v3 | both exits on fill day
+  policy: policy.json
+  set:
+    fill_day_exits: both
+- id: v3f
+  label: v3 | fill needs 0.25% below limit
+  policy: policy.json
+  set:
+    fill_buffer: 0.0025
+- id: v3p
+  label: v3 | stop slippage 0.5%
+  policy: policy.json
+  set:
+    stop_slip: 0.005
+- id: v3c
+  label: v3 | cash rate minus 0.3%
+  policy: policy.json
+  set:
+    apply_cash_spread: true
+- id: v3x
+  label: v3 | all conservative
+  policy: policy.json
+  set:
+    exec_prices: split
+    fill_buffer: 0.0025
+    stop_slip: 0.005
+    apply_cash_spread: true
+- id: v4
+  label: v4 | in use
+  policy: policy_v4.json
+- id: v4s
+  label: v4 | traded prices + dividends
+  policy: policy_v4.json
+  set:
+    exec_prices: split
+- id: v4n
+  label: v4 | no exits on fill day
+  policy: policy_v4.json
+  set:
+    fill_day_exits: none
+- id: v4b
+  label: v4 | both exits on fill day
+  policy: policy_v4.json
+  set:
+    fill_day_exits: both
+- id: v4f
+  label: v4 | fill needs 0.25% below limit
+  policy: policy_v4.json
+  set:
+    fill_buffer: 0.0025
+- id: v4p
+  label: v4 | stop slippage 0.5%
+  policy: policy_v4.json
+  set:
+    stop_slip: 0.005
+- id: v4c
+  label: v4 | cash rate minus 0.3%
+  policy: policy_v4.json
+  set:
+    apply_cash_spread: true
+- id: v4x
+  label: v4 | all conservative
+  policy: policy_v4.json
+  set:
+    exec_prices: split
+    fill_buffer: 0.0025
+    stop_slip: 0.005
+    apply_cash_spread: true
+name: execution_check
+title: Execution and price assumptions
+description: How much the v3 / v4 results depend on prices (dividend-adjusted vs as
+  traded), fill-day exits, fill and stop slippage, and cash interest.
+output_dir: research/runs/execution_check

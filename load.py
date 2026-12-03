@@ -14,3 +14,15 @@ def load(path=None):
         out = pd.DataFrame({'O':df.o*f,'H':df.h*f,'L':df.l*f,'C':df.a,'V':df.v,'Craw':df.c})
         fr[s] = out
     return meta, fr, p['fetched']
+
+def dividends(d):
+    """Cash dividends per share on their ex-dates, implied by the adjustment factor C / Craw of one load() frame.
+
+    A cash dividend D on day t raises the factor: f[t-1] / f[t] = 1 - D / Craw[t-1]. Yahoo's adjusted close carries small
+    rounding noise (large for some ADRs such as TSM), which moves the factor both ways; real dividends only move it up.
+    So an event needs a rise larger than 5x the 99th percentile of that stock's downward moves (at least 0.002%)."""
+    f = d.C / d.Craw; ch = f / f.shift(1) - 1
+    noise = float((-ch[ch < 0]).quantile(0.99)) if (ch < 0).any() else 0.0
+    thr = max(2e-5, 5 * noise)
+    dv = d.Craw.shift(1) * (1 - f.shift(1) / f)
+    return dv[ch > thr]

@@ -111,6 +111,16 @@ P = [
     _p('hold', 'exit', 'search', 'Max holding period in trading days; sold at the close on the last day', 'integer; now 63 (~one quarter)',
        '最长持有交易日数，到期按收盘价卖出', '整数；现行 63（约一季）', 'live.track'),
     _p('cost', 'exit', 'meta', 'Record only; the simulation uses portfolio.COST = 0.05% per side', 'number', '记录用；模拟实际用 portfolio.COST = 每边 0.05%', '小数', '—'),
+    # ---------------------------------------------------------------- execution assumptions (research switches; defaults = what v3 / v4 use)
+    _p('exec_prices', 'exit', 'research', 'Prices used for fills, stops and marks: adjusted = dividend-adjusted OHLC (in use); split = split-adjusted prices as traded, with cash dividends credited to open lots on the ex-date',
+       'adjusted (in use) / split', '成交、止盈止损和持仓估值用哪种价格：adjusted = 股息复权价（现行）；split = 只按拆股调整的实际成交价，现金股息在除息日计入', 'adjusted（现行）/ split', 'portfolio.simulate', ['adjusted', 'split']),
+    _p('fill_day_exits', 'exit', 'research', 'Exits checked on the fill day (daily bars cannot tell the order of events): sl = stop only (in use); none = neither; both = both, stop first',
+       'sl (in use) / none / both', '成交当天检查哪些卖出（日线分不清先后）：sl = 只查止损（现行）；none = 都不查；both = 都查、止损优先', 'sl（现行）/ none / both', 'live.track', ['sl', 'none', 'both']),
+    _p('fill_buffer', 'entry', 'research', 'Limit fills only if the low goes this fraction below the limit (queue / partial-fill risk)', 'number, default 0',
+       '只有最低价低于限价这个比例才算成交（排队、部分成交的风险）', '小数，默认 0', 'live.track'),
+    _p('stop_slip', 'exit', 'research', 'Stops fill this fraction worse than the stop price', 'number, default 0', '止损成交价比止损价再差这个比例', '小数，默认 0', 'live.track'),
+    _p('apply_cash_spread', 'sizing', 'research', 'Deduct cash_spread from the T-bill rate for cash interest', 'true / false (default false)',
+       '现金利息按国库券利率减去 cash_spread 计算', 'true / false（默认 false）', 'portfolio.simulate', [True, False]),
     # ---------------------------------------------------------------- sizing and cash
     _p('capital', 'sizing', 'meta', 'Starting capital (trainer uses settings.capital)', 'USD; 90000', '起始本金（trainer 用 settings.capital）', '美元；90000', 'portfolio.simulate'),
     _p('cat_weight.<c>', 'sizing', 'search', 'Share of capital per category; 0 = the category is not traded', 'number; now big tech 0.3, semis 0.2, cyclical 0.2, others 0',
