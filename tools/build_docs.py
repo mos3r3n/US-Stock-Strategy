@@ -19,7 +19,7 @@ SETTINGS = dict(
     exclude_patterns=['_build', '_generated', 'requirements.txt', 'Thumbs.db', '.DS_Store'],
     suppress_warnings=['myst.xref_missing', 'myst.header'],
     autodoc_member_order='bysource',
-    html_theme='furo', html_title='美股周度回调策略', html_static_path=['_static'], html_css_files=['custom.css'], html_js_files=['gen/d3.min.js', 'gen/curves.js', 'charts.js'],
+    html_theme='furo', html_title='美股周度回调策略', html_static_path=['_static'], html_css_files=['custom.css'], html_js_files=['gen/d3.min.js', 'gen/curves.js', 'charts.js', 'strat.js'],
     html_last_updated_fmt='%Y-%m-%d', html_theme_options={'navigation_with_keys': True},
 )
 

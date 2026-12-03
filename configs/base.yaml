@@ -32,4 +32,4 @@ search:
 
 compare:                          # 对照表里一起列出的策略
   - {id: v3, label: v3 现行, policy: policy.json}
-  - {id: v4M, label: v4M 候选, policy: policy_v4m.json}
+  - {id: v4, label: v4 候选, policy: policy_v4.json}

@@ -9,7 +9,7 @@ DOCS = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); ROOT = os.pa
 CFG = os.path.join(ROOT, 'configs', 'experiments', 'compare_current.yaml')
 CACHE = os.path.join(DOCS, '_generated', 'curves_cache.json')
 START = '2015-01-02'
-COLORS = {'v3': '#4e79a7', 'v4M': '#59a14f', 'SPY': '#8c8c8c', 'QQQ': '#76b7b2', 'B70': '#9c755f'}
+COLORS = {'v3': '#4e79a7', 'v4': '#59a14f', 'SPY': '#8c8c8c', 'QQQ': '#76b7b2', 'B70': '#9c755f'}
 
 def _fingerprint(items):
     h = hashlib.sha256(b'curves-v4')   # 改数据格式时换这个标记

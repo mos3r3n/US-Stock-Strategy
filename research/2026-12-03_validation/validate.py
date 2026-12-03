@@ -3,14 +3,14 @@
 各步骤的结果写在本目录的 *.csv，中间数据在 cache/。
 
 候选集：单股上限网格的 24 组（单股上限 × 每类每周只数 × 单笔额度），基础为时点选股的 v3
-（research/2026-12-03_pit/policy_v3_pitM.json），v4M 是其中一组（10% · 2 只 · ×3）。
+（research/2026-12-03_pit/policy_v3_pitM.json），v4 是其中一组（10% · 2 只 · ×3）。
 
 1. curves：24 组 + 固定代表股的 v3 从 2015-01-02 连续模拟到最新一天，存每日净值。
 2. wf（walk-forward）：每年 1 月只用之前的数据（扩展窗口，扣无风险夏普）选一组参数，当年从 9 万美元重新开始真实模拟
    （不是把连续模拟的收益直接拼接），每次换年扣 0.1% 的切换成本（卖出再买入）。同样的做法也用在固定参数上，作公平对照。
-3. pbo：CSCV（Bailey、Borwein、López de Prado、Zhu 2017）求回测过拟合概率；v4M 的 Deflated Sharpe（Bailey、López de Prado 2014），
+3. pbo：CSCV（Bailey、Borwein、López de Prado、Zhu 2017）求回测过拟合概率；v4 的 Deflated Sharpe（Bailey、López de Prado 2014），
    按试验次数 N = 24 / 100 / 300 给出敏感性，分别检验“扣无风险利率”和“相对 70% QQQ + 30% 国库券”。
-4. stress（退市情景，pitbacktest 思路）：数据里没有后来衰落、退市的股票，这里不声称修正，而是把 v4M 训练期一部分个股交易换成
+4. stress（退市情景，pitbacktest 思路）：数据里没有后来衰落、退市的股票，这里不声称修正，而是把 v4 训练期一部分个股交易换成
    “退市收益”，蒙特卡洛 500 次，看结论在多大比例下会被推翻。
 5. carhart：日超额收益对 Fama-French 三因子 + 动量回归（Newey-West t 值），另加一组把 QQQ 也放进去，分离长期仓的 beta。"""
 import os, sys, json, itertools, math
@@ -31,7 +31,7 @@ BASE = json.load(open(os.path.join(ROOT, 'research', '2026-12-03_pit', 'policy_v
 START, CUT = pd.Timestamp('2015-01-02'), pd.Timestamp(V3['cutoff'])
 GRID = dict(cap_single=[None, 0.25, 0.20, 0.15, 0.12, 0.10], per_cat=[1, 2], slot_mult=[2.0, 3.0])
 DERIVE = {'weekly_k': '4 * per_cat', 'monthly_max': '15 * per_cat'}
-V4M = '10%·2·×3'; V3M = '无·1·×2'
+V4 = '10%·2·×3'; V3M = '无·1·×2'
 SWITCH = 0.001          # 每年重新开始时的切换成本（卖出 + 买入，各 0.05%）
 
 def label(c):
@@ -62,7 +62,7 @@ def curves():
     out = pmap([(k, START, ASOF) for k in CFG])
     pd.DataFrame({k: e for k, _, e, _ in out}).to_csv(os.path.join(CACHE, 'curves.csv'))
     for k, _, _, T in out:
-        if k == V4M: T.to_csv(os.path.join(CACHE, 'trades_v4m.csv'), index=False)
+        if k == V4: T.to_csv(os.path.join(CACHE, 'trades_v4.csv'), index=False)
     print('curves', len(out))
 
 def load_curves():
@@ -96,12 +96,12 @@ def wf():
         bl = C['B70']; bret = float(bl[b] / bl[CAL[CAL < a][-1]] - 1)
         part = bool(y == ASOF.year)      # 当年还没过完
         rows.append(dict(year=y, partial=part, frac=(len(CAL[(CAL >= a) & (CAL <= b)]) / 252 if part else 1.0), picked=pick, is_sharpe=round(score[pick], 3),
-                         ret_picked=oos[pick], oos_rank=rank, n=len(cands), ret_v4m=Y[(V4M, y)], ret_v3m=Y[(V3M, y)],
+                         ret_picked=oos[pick], oos_rank=rank, n=len(cands), ret_v4=Y[(V4, y)], ret_v3m=Y[(V3M, y)],
                          ret_v3=Y[('v3 固定', y)], ret_b70=bret, median_cand=float(np.median(list(oos.values())))))
     W = pd.DataFrame(rows); W.to_csv(os.path.join(HERE, 'walkforward_years.csv'), index=False)
     # 汇总：把每年收益复利成净值，算年化、最大回撤（按年）、夏普（按年收益，粗略）
     summ = []
-    for col, name in [('ret_picked', 'walk-forward：每年按过去数据选参数'), ('ret_v4m', 'v4M 参数固定'), ('ret_v3m', 'v3 参数 · 时点选股'),
+    for col, name in [('ret_picked', 'walk-forward：每年按过去数据选参数'), ('ret_v4', 'v4 参数固定'), ('ret_v3m', 'v3 参数 · 时点选股'),
                       ('ret_v3', 'v3 固定代表股（有选股偏差）'), ('ret_b70', '70% QQQ + 30% 国库券'), ('median_cand', '24 组的中位数')]:
         for lab, sub in [('2016–2025', W[W.year <= 2025]), ('2016–至今', W)]:
             g = (1 + sub[col]).cumprod(); n_years = float(sub.frac.sum())     # 当年未满一年按已过的交易日折算
@@ -148,15 +148,15 @@ def pbo():
     for name, M in [('扣无风险利率', X), ('相对 70% QQQ + 30% 国库券', A)]:
         tr = (M.mean() / M.std()).values
         for N in (24, 100, 300):
-            out.append(dict(test=name, trials=N, **dsr(M[V4M], tr, N)))
+            out.append(dict(test=name, trials=N, **dsr(M[V4], tr, N)))
     pd.DataFrame(out).to_csv(os.path.join(HERE, 'dsr.csv'), index=False); print(pd.DataFrame(out).round(3).to_string())
 
 # ---------------------------------------------------------------- 4. 退市情景
 def stress(n_mc=500, seed=7):
     C = load_curves(); C = C[(C.index >= START) & (C.index <= CUT)]
-    T = pd.read_csv(os.path.join(CACHE, 'trades_v4m.csv'), parse_dates=['t', 'fill_date', 'exit_date'])
+    T = pd.read_csv(os.path.join(CACHE, 'trades_v4.csv'), parse_dates=['t', 'fill_date', 'exit_date'])
     T = T[T.exit_date.notna() & (T.exit_date <= CUT)].reset_index(drop=True)
-    eq = C[V4M]; idx = eq.index; rfd = rf(idx); b70 = C['B70']
+    eq = C[V4]; idx = eq.index; rfd = rf(idx); b70 = C['B70']
     vol = np.array([float(fr[s].C.pct_change().loc[:d].iloc[-63:].std()) for s, d in zip(T.s, T.fill_date)])
     pos = np.searchsorted(idx.values, T.exit_date.values)
     def stats(e):
@@ -203,7 +203,7 @@ def carhart():
     rows = []
     for span, a, b in [('训练期 2015-01 至 2025-10', START, CUT), ('冻结后 2025-10-27 至因子最新日', pd.Timestamp(V3['paper_start']), F.index[-1])]:
         D = R[(R.index > a) & (R.index <= b)].join(F, how='inner'); qq = q.reindex(D.index) - D.rf
-        for k, name in [('v3 固定', 'v3 现行（固定代表股）'), (V4M, 'v4M'), (V3M, 'v3 · 时点选股'), ('B70', '70% QQQ + 30% 国库券')]:
+        for k, name in [('v3 固定', 'v3 现行（固定代表股）'), (V4, 'v4'), (V3M, 'v3 · 时点选股'), ('B70', '70% QQQ + 30% 国库券')]:
             y = (D[k] - D.rf).values
             for model, cols in [('Carhart 四因子', ['mkt_rf', 'smb', 'hml', 'mom']), ('四因子 + QQQ', ['mkt_rf', 'smb', 'hml', 'mom', 'qqq'])]:
                 Z = D[['mkt_rf', 'smb', 'hml', 'mom']].assign(qqq=qq)[cols].values

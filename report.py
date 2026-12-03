@@ -1,12 +1,18 @@
-"""Weekly / daily report for the single frozen policy (policy.json). Inputs: data/us_prices.json.gz, data/earnings.json.
+"""Weekly / daily report for one policy. Inputs: data/us_prices.json.gz, data/earnings.json.
+  python3 report.py                          # v3 (policy.json) -> dash/*.json (used by the scheduled tasks and the dashboard)
+  python3 report.py policy_v4.json dash/v4   # v4 -> dash/v4/*.json (same files; shown in the docs site with the v3/v4 switch)
+Both paper portfolios start on v3's paper start (2025-10-27); a policy's own paper_start marks where its forward record begins.
 Outputs dash/*.json: meta, market, picks, portfolio, trades, equity, stats (incl. risk-free-adjusted Sharpe, Sortino, Calmar,\nbeta/alpha vs QQQ and a 70% QQQ + 30% T-bill benchmark), attribution (P&L from stocks / QQQ / cash interest). No parameter is fitted here."""
-import json, os, numpy as np, pandas as pd
+import json, os, sys, numpy as np, pandas as pd
 from config import *; from load import load
 from engine import decision_dates
 import portfolio as PF, live
-BASE = os.path.dirname(os.path.abspath(__file__)); O = os.path.join(BASE, 'dash'); os.makedirs(O, exist_ok=True)
-PR = live.PR; CAP = float(PR['capital'])
+BASE = os.path.dirname(os.path.abspath(__file__))
+PR = json.load(open(os.path.join(BASE, sys.argv[1]))) if len(sys.argv) > 1 else live.PR; CAP = float(PR['capital'])
+O = os.path.join(BASE, sys.argv[2] if len(sys.argv) > 2 else 'dash'); os.makedirs(O, exist_ok=True)
 m, fr, fetched = load(os.path.join(BASE, 'data', 'us_prices.json.gz')); asof = fr['SPY'].index[-1]
+if PR.get('pit_rule'):   # v4: this year's representatives by the frozen point-in-time rule (display and orders only; the simulation reads the schedule)
+    import pit; PR = {**PR, 'picks': pit.extend(PR, fr, asof)[-1]['picks']}
 prev = [w for w in decision_dates(fr['SPY'].index) if w < asof][-1]
 r2 = lambda x: None if x is None or (isinstance(x, float) and not np.isfinite(x)) else round(float(x), 2)
 r4 = lambda x: None if x is None or (isinstance(x, float) and not np.isfinite(x)) else round(float(x), 4)
@@ -74,7 +80,7 @@ for name, a, b in [('训练期 2015-01 至 2025-10', START, CUTOFF), ('封存期
         attribution.append(dict(id=f'{name}|{part}', window=name, part=lab, pnl=r2(at[part]), share=r4(at[part] / at['pnl_total']) if at['pnl_total'] else None))
     attribution.append(dict(id=f'{name}|total', window=name, part='合计', pnl=r2(at['pnl_total']), share=1.0))
 meta = [dict(asof=str(asof.date()), prev=str(prev.date()), fetched=fetched[:10], name=PR['name'], version=PR['version'], cutoff=PR['cutoff'], paper_start=PR['paper_start'],
-             trained_on=PR['trained_on'], note=PR['note'], capital=CAP, weekly_k=PR['weekly_k'], monthly_max=PR['monthly_max'], max_positions=PR['max_positions'],
+             trained_on=PR['trained_on'], note=PR['note'], per_cat=int(PR.get('per_cat', 1)), cap_single=PR.get('cap_single'), pit=bool(PR.get('pit_rule')), capital=CAP, weekly_k=PR['weekly_k'], monthly_max=PR['monthly_max'], max_positions=PR['max_positions'],
              slot_mult=PR['slot_mult'], spy_frac=PR['spy_frac'], spy_sleeve=PR['spy_sleeve'], tp=PR['tp_fixed'], sl=PR['sl_fixed'],
              tech_tp=exits('2')[0], tech_sl=exits('2')[1], semi_tp=exits('3')[0], semi_sl=exits('3')[1], park=PR.get('park', 'SPY'), cash_rate=PR.get('cash_rate'), hold=PR['hold'], entry_a=PR['entry_a'], excluded='、'.join(PR.get('excluded_names', [])))]
 for n, dta in dict(meta=meta, market=market, picks=picks, portfolio=portfolio, trades=trades, equity=equity, stats=stats, attribution=attribution).items():

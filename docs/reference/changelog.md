@@ -2,6 +2,13 @@
 
 ## 2026-12-03
 
+**v4M 改名为 v4；v3 与 v4 同时完整运行，页面可切换**
+- `policy_v4m.json` 改名为 `policy_v4.json`，策略 id 从 v4M 改为 v4，规则和名单不变。下面较早的条目仍写作 v4M。
+- 其它 v4 方案（v4A、v4C、v4R、v4L）、规则 S 和被否决的实验已删除（`archive/2026-12-03_rejected/`），可在 git 历史提交 2ec72e6 找回。时点选股对照里的“v4 规则 · 固定代表股”改用 `set` 从 `policy_v4.json` 生成。
+- `report.py` 可以给任何策略出完整报告：`python3 report.py policy_v4.json dash/v4`。`run.sh` 和 `tools/local_update.sh` 每次都会生成 v4 的报告。
+- 文档站：首页卡片、“下单与持仓”“交易记录”“表现”页顶部加“查看策略：v3 / v4”按钮（`docs/_static/strat.js`），选择记在浏览器里。
+- `research/2026-12-03_audit/audit.py` 改为对比 v3 与 v4。
+
 **验证层（walk-forward、PBO、Deflated Sharpe、退市情景、Carhart 归因）**
 - `research/2026-12-03_validation/validate.py`：24 组时点选股网格的逐年 walk-forward（每年重新开始真实模拟，含切换成本）、CSCV 求 PBO、v4M 的 Deflated Sharpe、退市情景蒙特卡洛、Carhart 四因子 + QQQ 归因（Newey-West t 值）。
 - 新增因子数据 `data/ff_factors_daily.csv`（Kenneth French 数据库，2014 起，日频）。

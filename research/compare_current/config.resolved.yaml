@@ -39,9 +39,9 @@ compare:
 - id: v3
   label: v3 现行（冻结）
   policy: policy.json
-- id: v4M
-  label: v4M 候选（时点选股）
-  policy: policy_v4m.json
+- id: v4
+  label: v4 候选（时点选股）
+  policy: policy_v4.json
 name: compare_current
 title: 现行策略与候选对照
 description: 不搜索，只把 compare 里的策略在全部窗口上跑一遍（python3 -m trainer eval ...）。

@@ -12,7 +12,7 @@ import portfolio as PF, live
 from trainer import params as PM
 _, fr, _ = load(os.path.join(ROOT, 'data', 'us_prices.json.gz'))
 D = {'per_cat': 1, 'cap_single': None}
-POL = {'v3': json.load(open(os.path.join(ROOT, 'policy.json'))), 'v4A': json.load(open(os.path.join(ROOT, 'archive', '2026-12-03_rejected', 'policies', 'policy_v4a.json'))), 'v4C': json.load(open(os.path.join(ROOT, 'archive', '2026-12-03_rejected', 'policies', 'policy_v4c.json')))}
+POL = {'v3': json.load(open(os.path.join(ROOT, 'policy.json'))), 'v4': json.load(open(os.path.join(ROOT, 'policy_v4.json')))}   # 2026-12-03 起只保留 v3 与 v4（原 v4A、v4C 已删除）
 POL = {k: PM.with_defaults(v, D) for k, v in POL.items()}
 END = fr['SPY'].index[-1]
 WIN = {'训练期 2015-01~2025-10': ('2015-01-02', '2025-10-24'), '封存期 2025-10-27~': ('2025-10-27', str(END.date()))}
@@ -69,9 +69,9 @@ R = pd.DataFrame(out); R.to_csv(os.path.join(HERE, 'audit.csv'), index=False)
 pd.set_option('display.width', 250); pd.set_option('display.max_columns', 30)
 print(R[['win', 'who', 'cagr', 'vol', 'maxdd', 'sharpe0', 'sharpe_rf', 'sortino', 'calmar', 'beta_qqq', 'alpha_qqq', 'beta_spy', 'alpha_spy']].round(3).to_string(index=False))
 print(R[R.pnl_total.notna()][['win', 'who', 'pnl_total', 'pnl_stocks', 'pnl_qqq', 'pnl_interest', 'avg_invested', 'trades']].round(2).to_string(index=False))
-# cost sensitivity (training, v3 and v4C)
+# cost sensitivity (training, v3 and v4)
 for c in [0.0005, 0.001, 0.002]:
-    for k in ['v3', 'v4C']:
+    for k in ['v3', 'v4']:
         E, _, _ = sim(POL[k], *WIN['训练期 2015-01~2025-10'], cost=c); m, _, _ = metrics(E.equity, E.index)
         print('cost/side', c, k, f"cagr {m['cagr']:.3f} sharpe_rf {m['sharpe_rf']:.2f} maxdd {m['maxdd']:.3f}")
 # same-day take-profit: trades whose fill-day high reached TP

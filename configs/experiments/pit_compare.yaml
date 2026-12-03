@@ -4,11 +4,18 @@ title: 时点代表股 vs 固定代表股
 description: |
   代表股每年 1 月按当时可见的数据重选（规则 M：类内时点市值最大，见 pit.py），不剔除、不人工增删，
   与 2025 年事后挑定的 21 只对比，量化“事后选股”带来的偏差。股票池仍是 2025-10 的市值前 100，这部分偏差没有修正。
-  v4C 固定代表股已归档（archive/2026-12-03_rejected/policies/），这里只作对照。
+  “v4 规则 · 固定代表股”用 policy_v4.json 加 set 换回 v3 的 21 只固定代表股，只作对照（即原来的 v4C）。
 output_dir: research/runs/pit_compare
 settings: {max_single_step: 5}
 compare:
   - {id: v3, label: v3 · 固定代表股（事后挑选）, policy: policy.json}
   - {id: v3M, label: v3 · 时点选股, policy: research/2026-12-03_pit/policy_v3_pitM.json}
-  - {id: v4C, label: v4C · 固定代表股（事后挑选，已归档）, policy: archive/2026-12-03_rejected/policies/policy_v4c.json}
-  - {id: v4M, label: v4M = v4C · 时点选股, policy: policy_v4m.json}
+  - id: v4F
+    label: v4 规则 · 固定代表股（事后挑选）
+    policy: policy_v4.json
+    set:
+      pit_rule: null
+      picks_schedule: null
+      excluded_names: [SNDK, WDC, AVGO]
+      picks: {'4': [V, HD, KO], '1': [AMGN, TMO, ABT], '2': [AMZN, MSFT, GOOGL, NOW, NFLX, TSLA], '5': [JPM, CAT, CVX], '3': [AMAT, ADI, APH, MU, TSM, AAPL]}
+  - {id: v4, label: v4 · 时点选股, policy: policy_v4.json}

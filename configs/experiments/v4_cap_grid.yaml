@@ -3,7 +3,7 @@ name: v4_cap_grid
 title: 单股上限 × 每类只数 × 单笔额度（全网格）
 description: |
   复现 research/2026-12-03_v4_cap/cap_test.py：在 v3 上只改三项，全部组合都跑训练期三段、训练全段和参考期。
-  v4M 的三项仓位参数（单股 ≤10%、每类 2 只、额度 ×3，即原 v4C）出自这张网格。
+  v4 的三项仓位参数（单股 ≤10%、每类 2 只、额度 ×3，当时叫 v4C）出自这张网格。
 output_dir: research/runs/v4_cap_grid
 settings: {report_all_windows: true, max_single_step: 3}
 objective: {metric: sharpe, aggregate: mean}   # 2026-12-03 原始研究用的口径（不扣无风险利率），保留以便复现

@@ -56,7 +56,7 @@ def simulate(fr, start, end, capital=90000.0, PR=None, rule='none', interest=Tru
     # point-in-time universe (research): PR['picks_schedule'] = [{'from': 'YYYY-MM-DD', 'picks': {cat: [..]}}, ...].
     # At each decision only the representatives valid on that date can get new orders; open lots run to their exit as usual.
     sched=sorted(PR.get('picks_schedule') or [], key=lambda e: e['from'])
-    if PR.get('pit_rule'):   # v4M: add each new year's picks by the frozen rule (pit.py), from data before that year only
+    if PR.get('pit_rule'):   # v4: add each new year's picks by the frozen rule (pit.py), from data before that year only
         import pit; sched=pit.extend(PR,fr,end)
     if sched:
         reps=list(dict.fromkeys(s for e in sched for pk in e['picks'].values() for s in pk))

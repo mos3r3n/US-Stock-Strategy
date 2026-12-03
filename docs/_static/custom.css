@@ -58,3 +58,12 @@ body[data-theme="dark"] .up { color: #6cc28f; } body[data-theme="dark"] .dn { co
 /* 宽表格多：大屏时把正文区加宽（Furo 默认 46em） */
 @media (min-width: 76em) { .content { width: 58em; } }
 @media (min-width: 97em) { .content { width: 64em; } }
+
+/* v3 / v4 切换 */
+.strat[hidden] { display: none !important; }
+.strat-switch { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; margin: .4rem 0 1.2rem; font-size: .9rem; }
+.strat-switch span { color: var(--color-foreground-secondary); }
+.strat-switch button { border: 1px solid var(--color-background-border); background: var(--color-background-secondary); color: var(--color-foreground-primary);
+  border-radius: 999px; padding: .25rem .9rem; cursor: pointer; font: inherit; }
+.strat-switch button[aria-pressed="true"] { background: var(--color-brand-primary); border-color: var(--color-brand-primary); color: #fff; }
+.strat-switch button:focus-visible { outline: 2px solid var(--color-brand-primary); outline-offset: 2px; }

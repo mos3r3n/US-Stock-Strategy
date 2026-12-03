@@ -31,7 +31,7 @@ python3 -m trainer run  configs/experiments/v4_cap_grid.yaml --workers 4  # 网�
 ## 项目结构
 
 ```
-policy.json  policy_v4m.json  pit.py            策略参数（v3 冻结；v4M 并行候选）与时点选股规则
+policy.json  policy_v4.json  pit.py            策略参数（v3 冻结；v4 并行候选）与时点选股规则
 config.py load.py engine.py live.py portfolio.py  核心：数据、波动率、买卖规则、组合模拟
 report.py v4.py daily_check.py context.py merge.py run.sh   每日流程
 trainer/  configs/                                训练框架与实验配置

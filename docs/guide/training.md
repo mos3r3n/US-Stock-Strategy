@@ -117,7 +117,7 @@ compare:                       # 对照表（全部窗口都跑）
 
 不需要改任何代码，四步：
 
-1. 写一个新的 YAML，例如 `configs/experiments/exp_myidea.yaml`，文件名必须以 `exp_` 开头。可以参考 `v4_cap_grid.yaml`，或存档里的旧实验（`archive/2026-12-03_rejected/configs/exp_regime.yaml`，复制回来后把 `extends` 改成 `../base.yaml`）。基础策略写 `base_policy: policy_v4m.json`。
+1. 写一个新的 YAML，例如 `configs/experiments/exp_myidea.yaml`，文件名必须以 `exp_` 开头。可以参考 `v4_cap_grid.yaml`（旧实验的写法可在 git 历史提交 2ec72e6 的 `configs/experiments/exp_regime.yaml` 找到）。基础策略写 `base_policy: policy_v4.json`。
 2. 改里面的 `name`（与文件名相同）、`title`、`description`、`output_dir: research/runs/exp_myidea` 和 `search` 里的选项。保留 `settings: {report_all_windows: true}`，网站表格才会有训练全段和参考期的年化、回撤列。第一个选项写成“现行做法”（`set: {}`），网站上的“较第一行”就以它为基准。
 3. 运行：`python3 -m trainer run configs/experiments/exp_myidea.yaml --workers 4`。想在另一个基础上再测一次，再建一个 `exp_myidea_v3.yaml`，内容只写 `extends: exp_myidea.yaml`、`name`、`base_policy: policy.json`、`output_dir: research/runs/exp_myidea_v3`，同组结果会排在一起（后缀可用 `_v3`、`_v4m`）。
 4. 重建文档：双击 `Docs.command`，或 `python3 tools/build_docs.py --open`。新实验会出现在“结果 → 研究过程 → 新实验”里。决定不采用后，把配置和结果移到 `archive/`，网站上就不再显示，在“已放弃的方案”表里补一行原因。
@@ -128,12 +128,12 @@ compare:                       # 对照表（全部窗口都跑）
 
 | 配置 | 方式 | 说明 | 输出 |
 |---|---|---|---|
-| `compare_current.yaml` | eval | v3 与 v4M 在 5 个窗口上的对照（也是收益曲线的策略列表） | `research/compare_current/` |
-| `v4_cap_grid.yaml` | grid | 单股上限 × 每类只数 × 额度，24 组 × 5 个窗口（v4M 仓位参数的来源） | `research/runs/v4_cap_grid/` |
+| `compare_current.yaml` | eval | v3 与 v4 在 5 个窗口上的对照（也是收益曲线的策略列表） | `research/compare_current/` |
+| `v4_cap_grid.yaml` | grid | 单股上限 × 每类只数 × 额度，24 组 × 5 个窗口（v4 仓位参数的来源） | `research/runs/v4_cap_grid/` |
 | `pit_compare.yaml` | eval | 固定代表股与时点选股对照（选择偏差） | `research/runs/pit_compare/` |
 | `pit_cap_grid.yaml` | grid | 同一网格，基础换成时点选股的 v3（稳健性检查） | `research/runs/pit_cap_grid/` |
 
-`v4_cap_grid` 的结果与 2026-12-03 的原始脚本（`research/2026-12-03_v4_cap/`）逐项一致，以此作为框架的回归测试。已放弃方案的配置（全面重训、大盘过滤、每日策略等）在 `archive/2026-12-03_rejected/configs/`。
+`v4_cap_grid` 的结果与 2026-12-03 的原始脚本（`research/2026-12-03_v4_cap/`）逐项一致，以此作为框架的回归测试。已放弃方案的配置（全面重训、大盘过滤、每日策略等）已删除，可在 git 历史（提交 2ec72e6）找回。
 
 ## 4. 从研究到上线（约定）
 

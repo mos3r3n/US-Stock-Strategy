@@ -14,8 +14,10 @@ DOCS = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); ROOT = os.pa
 GEN = os.path.join(DOCS, '_generated'); STATIC = os.path.join(DOCS, '_static', 'gen')
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-def _j(name):
-    p = os.path.join(ROOT, 'dash', name + '.json')
+STRATS = [('v3', 'v3（在用）', 'dash'), ('v4', 'v4（候选）', os.path.join('dash', 'v4'))]   # 页面上的 v3 / v4 切换
+
+def _j(name, d='dash'):
+    p = os.path.join(ROOT, d, name + '.json')
     return json.load(open(p, encoding='utf-8')) if os.path.exists(p) else None
 
 def pct(x, sign=True):
@@ -32,13 +34,28 @@ def table(head, rows, align=None):
 def write(name, text):
     os.makedirs(GEN, exist_ok=True); open(os.path.join(GEN, name), 'w', encoding='utf-8').write(text)
 
+def both(fn, name):
+    """每个策略各生成一份，包在 <div class="strat" data-strat="..."> 里，页面顶部的切换按钮决定显示哪一份。"""
+    parts = []
+    for sid, lab, d in STRATS:
+        try: body = fn(d) or ''
+        except Exception as e: body = f'_{lab} 的数据生成失败：{e}_\n'
+        if not os.path.exists(os.path.join(ROOT, d, 'meta.json')): body = f'_还没有 {lab} 的数据（{d}/），运行 `bash run.sh` 或 `bash tools/local_update.sh`。_\n'
+        parts.append(f'```{{raw}} html\n<div class="strat" data-strat="{sid}">\n```\n\n{body}\n\n```{{raw}} html\n</div>\n```\n')
+    write(name, '\n'.join(parts))
+
+def per_strategy():
+    for fn, name in [(kpis, 'kpis.md'), (orders, 'orders.md'), (holdings, 'holdings.md'), (picks_all, 'picks_all.md'), (trades, 'trades.md'),
+                     (v3_stats, 'v3_stats.md'), (attribution, 'attribution.md')]:
+        both(fn, name)
+
 # ---------------------------------------------------------------- 首页
-def kpis():
-    M, P = _j('meta'), _j('portfolio')
-    if not (M and P): return write('kpis.md', '_没有找到 dash/meta.json 或 dash/portfolio.json，先运行 `bash run.sh`。_\n')
+def kpis(d='dash'):
+    M, P = _j('meta', d), _j('portfolio', d)
+    if not (M and P): return ('_没有找到 dash/meta.json 或 dash/portfolio.json，先运行 `bash run.sh`。_\n')
     m, p = M[0], P[0]
     cards = [('模拟盘净值', num(p['equity']), f"9 万美元，{p['start']} 起", None),
-             ('累计收益', pct(p['ret']), 'v3 封存期（样本外）', p['ret']),
+             ('累计收益', pct(p['ret']), ('封存期（样本外）' if m['paper_start'] <= p['start'] else f"参考；前向从 {m['paper_start']} 起算"), p['ret']),
              ('最大回撤', pct(p['maxdd'], False), '封存期以来', None),
              ('个股持仓', f"{p['n_open']} 笔", f"成本 {num(p['invested'])}", None),
              ('QQQ', num((p.get('spy_core') or 0) + (p.get('spy_idle') or 0)), '长期仓 + 闲置资金', None),
@@ -47,7 +64,7 @@ def kpis():
              ('大盘', p['regime'].replace('标普', '标普 '), '只提示，不减仓', None)]
     html = '<div class="kpis">' + ''.join(
         f'<div class="kpi"><div class="k">{k}</div><div class="v{cls(c)}">{v}</div><div class="s">{s}</div></div>' for k, v, s, c in cards) + '</div>'
-    write('kpis.md', f"数据截至 **{m['asof']}** 美东收盘，文档生成于 {dt.date.today()}。暂停买入：{p['paused']}。\n\n```{{raw}} html\n{html}\n```\n")
+    return (f"数据截至 **{m['asof']}** 美东收盘，文档生成于 {dt.date.today()}。暂停买入：{p['paused']}。\n\n```{{raw}} html\n{html}\n```\n")
 
 def market():
     K = _j('market')
@@ -78,7 +95,7 @@ def v4_orders():
 
 
 def v4_picks():
-    """v4M 每年 1 月按时点市值重选的代表股（dash/v4_picks.json，由 v4.py 写出）。"""
+    """v4 每年 1 月按时点市值重选的代表股（dash/v4_picks.json，由 v4.py 写出）。"""
     S = _j('v4_picks')
     if not S: return write('v4_picks.md', '_没有 dash/v4_picks.json。_\n')
     import pandas as pd
@@ -87,15 +104,15 @@ def v4_picks():
 
 
 # ---------------------------------------------------------------- 每日页面（原 Claude 仪表板的内容）
-def asof_line():
-    M = _j('meta'); return f"数据截至 **{M[0]['asof']}** 美东收盘。" if M else ''
+def asof_line(d='dash'):
+    M = _j('meta', d); return f"数据截至 **{M[0]['asof']}** 美东收盘。" if M else ''
 
-def orders():
-    K = _j('picks'); P = _j('portfolio'); M = _j('meta')
-    if not K: return write('orders.md', '_没有 dash/picks.json。_\n')
+def orders(d='dash'):
+    K = _j('picks', d); P = _j('portfolio', d); M = _j('meta', d)
+    if not K: return ('_没有 dash/picks.json。_\n')
     rk = sorted([k for k in K if k.get('rank')], key=lambda k: k['rank'])
     hold = M[0]['hold'] if M else 63
-    out = [asof_line() + f" 限价单下周 5 个交易日内有效；成交后同时挂止盈和止损，都没触发就在第 {hold} 个交易日收盘卖出。按本周跌幅（以波动率折算）从大到小排序，每类每周最多 1 只。\n"]
+    out = [asof_line(d) + f" 限价单下周 5 个交易日内有效；成交后同时挂止盈和止损，都没触发就在第 {hold} 个交易日收盘卖出。按本周跌幅（以波动率折算）从大到小排序，每类每周最多 {(M[0].get('per_cat') or 1) if M else 1} 只" + (f"，单只股票不超过净值 {M[0]['cap_single']:.0%}" if M and M[0].get('cap_single') else '') + "。\n"]
     if rk:
         out.append(table(['排序', '股票', '现价', '限价买入', '股数', '金额', '止盈价', '止盈', '止损价', '止损', '下次财报', '提醒'],
             [[k['rank'], f"{k['cn']}（{k['s']}）", k['price'], k['buy'], k['shares'], num(k['amount']), k['tp'], f"+{k['tp_pct']:.0%}", k['sl'], f"{k['sl_pct']:.0%}", k['earn'], k['earn_note'] or ''] for k in rk],
@@ -103,31 +120,31 @@ def orders():
         if P: out.append(f"\n合计 **{num(P[0]['next_total'])}** 美元；本月已用 {P[0]['month_used']}/{P[0]['monthly_max']} 笔。\n")
     else:
         out.append('本周没有推荐：候选都已满仓、被暂停，或本月名额已用完。\n')
-    write('orders.md', '\n'.join(out))
+    return ('\n'.join(out))
 
-def holdings():
-    T = _j('trades')
-    if not T: return write('holdings.md', '_没有 dash/trades.json。_\n')
+def holdings(d='dash'):
+    T = _j('trades', d)
+    if not T: return ('_没有 dash/trades.json。_\n')
     H = [t for t in T if t['status'] == '持仓中']
-    if not H: return write('holdings.md', '模拟盘目前没有个股持仓。\n')
+    if not H: return ('模拟盘目前没有个股持仓。\n')
     rows = [[f"{t['cn']}（{t['s']}）", t['fill_date'], t['buy'], t['shares'], num(t['buy'] * t['shares']), t['exit'], num(t['exit'] * t['shares']),
              num((t['exit'] - t['buy']) * t['shares']), pct(t['ret']), t['tp'], t['sl']] for t in H]
-    write('holdings.md', table(['股票', '买入日', '买入价', '股数', '成本', '现价', '市值', '浮动盈亏', '收益', '止盈价', '止损价'], rows, ['---', '---'] + ['---:'] * 9)
+    return (table(['股票', '买入日', '买入价', '股数', '成本', '现价', '市值', '浮动盈亏', '收益', '止盈价', '止损价'], rows, ['---', '---'] + ['---:'] * 9)
           + '\n成本 = 买入价 × 股数，市值 = 最新收盘价 × 股数；收益扣除往返成本。\n')
 
-def picks_all():
-    K = _j('picks')
-    if not K: return write('picks_all.md', '_没有 dash/picks.json。_\n')
+def picks_all(d='dash'):
+    K = _j('picks', d)
+    if not K: return ('_没有 dash/picks.json。_\n')
     short = {1: '医药', 2: '科技', 3: '半导体', 4: '防御消费', 5: '周期'}
     rows = [[f"{k['cn']}（{k['s']}）", short.get(k['cat'], k['cat']), k['status'], k['price'], pct(k['wk']), pct(k['m1']), pct(k['vol_ann'], False),
              k['w_lo'], k['w_hi'], k['q_lo'], k['q_hi'], k['earn']] for k in sorted(K, key=lambda k: k['cat'])]
-    write('picks_all.md', table(['股票', '类别', '本周状态', '现价', '本周', '近1月', '年化波动', '1周下沿', '1周上沿', '1季下沿', '1季上沿', '下次财报'], rows,
+    return (table(['股票', '类别', '本周状态', '现价', '本周', '近1月', '年化波动', '1周下沿', '1周上沿', '1季下沿', '1季上沿', '下次财报'], rows,
                                 ['---', '---', '---'] + ['---:'] * 9)
           + '\n“下沿 / 上沿”：以最新收盘价为起点，未来一段时间最低价的 10% 分位和最高价的 90% 分位（约 80% 的情况落在其间）。“近一年亏损·暂停”：这只股票过去 52 周已平仓的策略交易平均亏损，暂停下新单。\n')
 
-def trades():
-    T = _j('trades')
-    if not T: return write('trades.md', '_没有 dash/trades.json。_\n')
+def trades(d='dash'):
+    T = _j('trades', d)
+    if not T: return ('_没有 dash/trades.json。_\n')
     C = [t for t in T if t['status'] != '持仓中']
     if C:
         n = len(C); win = sum(1 for t in C if t['ret'] > 0); avg = sum(t['ret'] for t in C) / n
@@ -138,7 +155,7 @@ def trades():
                 + f"。胜率 {win / n:.0%}，每笔平均收益 {pct(avg)}，盈亏比（盈利合计 ÷ 亏损合计，按收益率）{gains / losses:.2f}。持仓中 {len(T) - n} 笔。\n")
     else: head = ''
     rows = [[f"{t['cn']}（{t['s']}）", t['fill_date'], t['buy'], t['shares'], t['status'], t['exit_date'], t['exit'], pct(t['ret'])] for t in T]
-    write('trades.md', head + '\n' + table(['股票', '买入日', '买入价', '股数', '状态', '卖出日', '卖出价 / 现价', '收益'], rows, ['---', '---', '---:', '---:', '---', '---', '---:', '---:']))
+    return (head + '\n' + table(['股票', '买入日', '买入价', '股数', '状态', '卖出日', '卖出价 / 现价', '收益'], rows, ['---', '---', '---:', '---:', '---', '---', '---:', '---:']))
 
 def macro():
     M, E = _j('macro'), _j('macro_events')
@@ -177,29 +194,29 @@ def volume():
           + '\n量比 = 当日成交量 ÷ 之前 20 日平均。下跌且量比 ≥ 2 标为“放量下跌”，会出现在风险提示里。只作参考，不进入买卖规则。\n')
 
 # ---------------------------------------------------------------- 结果页
-def v3_stats():
-    S = _j('stats')
-    if not S: return write('v3_stats.md', '_没有 dash/stats.json。_\n')
+def v3_stats(d='dash'):
+    S = _j('stats', d)
+    if not S: return ('_没有 dash/stats.json。_\n')
     f2 = lambda v: '—' if v is None else f'{v:.2f}'
-    write('v3_stats.md', table(['区间', '对象', '累计', '年化', '年化波动', '最大回撤', '夏普（不扣）', '夏普（扣无风险）', 'Sortino', 'Calmar', 'β（QQQ）', '年化 α（QQQ）'],
+    return (table(['区间', '对象', '累计', '年化', '年化波动', '最大回撤', '夏普（不扣）', '夏普（扣无风险）', 'Sortino', 'Calmar', 'β（QQQ）', '年化 α（QQQ）'],
         [[s['window'], s['who'], pct(s['total']), pct(s['cagr']), pct(s['vol'], False), pct(s['maxdd'], False), f2(s['sharpe']), f2(s.get('sharpe_rf')),
           f2(s.get('sortino')), f2(s.get('calmar')), f2(s.get('beta_qqq')), pct(s.get('alpha_qqq'))] for s in S],
         ['---', '---'] + ['---:'] * 10))
 
-def attribution():
-    A = _j('attribution')
-    if not A: return write('attribution.md', '_没有 dash/attribution.json。_\n')
-    write('attribution.md', table(['区间', '来源', '盈亏（美元）', '占比'], [[a['window'], a['part'], num(a['pnl']), '—' if a['share'] is None else f"{a['share']:.0%}"] for a in A],
+def attribution(d='dash'):
+    A = _j('attribution', d)
+    if not A: return ('_没有 dash/attribution.json。_\n')
+    return (table(['区间', '来源', '盈亏（美元）', '占比'], [[a['window'], a['part'], num(a['pnl']), '—' if a['share'] is None else f"{a['share']:.0%}"] for a in A],
                                   ['---', '---', '---:', '---:']))
 
-BASE_LABEL = {'policy.json': 'v3', 'policy_v4m.json': 'v4M', 'research/2026-12-03_pit/policy_v3_pitM.json': 'v3（时点选股）'}
-SUFFIXES = ('_v3', '_v4m')
+BASE_LABEL = {'policy.json': 'v3', 'policy_v4.json': 'v4', 'research/2026-12-03_pit/policy_v3_pitM.json': 'v3（时点选股）'}
+SUFFIXES = ('_v3', '_v4')
 
 def experiments():
     """自动收集 research/runs/ 下所有实验，生成“研究过程”页的结果表。
 
     规则：目录名以 ``exp_`` 开头的都会出现（YAML 里写 ``docs: false`` 可隐藏，写 ``docs: true`` 可让别的名字也出现）。
-    同名加 ``_v3`` / ``_v4m`` 后缀的实验归为一组（同一个改动换个基础再测），组标题取主实验 YAML 的 ``title``，
+    同名加 ``_v3`` / ``_v4`` 后缀的实验归为一组（同一个改动换个基础再测），组标题取主实验 YAML 的 ``title``，
     说明取 ``description``。排列顺序按主实验的运行时间。新增实验只要写 YAML、运行 trainer、再重建文档，不用改代码。"""
     import glob, pandas as pd, yaml
     runs = {}
@@ -251,8 +268,8 @@ def validation():
         for n in ('val_wf', 'val_wf_sum', 'val_pbo', 'val_dsr', 'val_stress', 'val_carhart'): write(n + '.md', '_没有验证结果，运行 `python3 research/2026-12-03_validation/validate.py all`。_\n')
         return
     W = pd.read_csv(os.path.join(D, 'walkforward_years.csv'))
-    write('val_wf.md', table(['年份', '按过去数据选中的参数', '样本外名次', '选中参数', 'v4M 固定', 'v3 · 时点选股', 'v3 固定代表股', '70/30 组合'],
-        [[f"{r.year}{'（至今）' if r.partial else ''}", r.picked, f'{r.oos_rank} / {r.n}', pct(r.ret_picked), pct(r.ret_v4m), pct(r.ret_v3m), pct(r.ret_v3), pct(r.ret_b70)] for r in W.itertuples()],
+    write('val_wf.md', table(['年份', '按过去数据选中的参数', '样本外名次', '选中参数', 'v4 固定', 'v3 · 时点选股', 'v3 固定代表股', '70/30 组合'],
+        [[f"{r.year}{'（至今）' if r.partial else ''}", r.picked, f'{r.oos_rank} / {r.n}', pct(r.ret_picked), pct(r.ret_v4), pct(r.ret_v3m), pct(r.ret_v3), pct(r.ret_b70)] for r in W.itertuples()],
         ['---', '---'] + ['---:'] * 6) + '\n参数写法：单股上限 · 每类每周只数 · 单笔额度。每年从 9 万美元重新开始模拟，已扣 0.1% 切换成本。\n')
     S = pd.read_csv(os.path.join(D, 'walkforward_summary.csv')); S = S[S.span == '2016–至今']
     write('val_wf_sum.md', table(['做法', '年化（2016 至今）', '最差一年', '跑赢 70/30 的年数'],
@@ -261,7 +278,7 @@ def validation():
     write('val_pbo.md', table(['检验', '过拟合概率 PBO', '样本内最优的夏普', '它在样本外的夏普', '拆分次数'],
         [[r.test, f'{r.pbo:.0%}', f'{r.is_sharpe:.2f}', f'{r.oos_sharpe:.2f}', f'{r.n_splits:,}'] for r in P.itertuples()], ['---'] + ['---:'] * 4))
     Q = pd.read_csv(os.path.join(D, 'dsr.csv'))
-    write('val_dsr.md', table(['检验', '假设试过的组合数', 'v4M 夏普', '运气能达到的夏普', '不扣试验次数的显著性', 'Deflated Sharpe'],
+    write('val_dsr.md', table(['检验', '假设试过的组合数', 'v4 夏普', '运气能达到的夏普', '不扣试验次数的显著性', 'Deflated Sharpe'],
         [[r.test, r.trials, f'{r.sr_ann:.2f}', f'{r.sr0_ann:.2f}', f'{r.psr0:.0%}', f'{r.dsr:.0%}'] for r in Q.itertuples()], ['---'] + ['---:'] * 5))
     T = pd.read_csv(os.path.join(D, 'stress.csv'))
     rows = []
@@ -270,7 +287,7 @@ def validation():
         rows.append(head + [pct(r.cagr_med, False), f'{r.sharpe_rf_med:.2f}', f'{r.sharpe_rf_p05:.2f}', pct(r.maxdd_med, False),
                             '—' if pd.isna(r.p_beat_b70) else f'{r.p_beat_b70:.0%}'])
     write('val_stress.md', table(['选哪些交易', '换掉的比例', '退市收益', '年化（中位数）', '夏普（中位数）', '夏普（最差 5%）', '最大回撤（中位数）', '夏普仍高于 70/30 的概率'],
-        rows, ['---', '---:', '---:'] + ['---:'] * 5) + '\n每种设置蒙特卡洛 500 次，v4M 训练期（2015-01 至 2025-10）。\n')
+        rows, ['---', '---:', '---:'] + ['---:'] * 5) + '\n每种设置蒙特卡洛 500 次，v4 训练期（2015-01 至 2025-10）。\n')
     C = pd.read_csv(os.path.join(D, 'carhart.csv'))
     def f(v, t): return '—' if pd.isna(v) else f'{v:.2f}（{t:.1f}）'
     rows = [[r.span.split(' ')[0], r.strategy, r.model, f'{r.alpha_ann:+.1%}（{r.t_alpha:.1f}）', f(r.mkt_rf, r.t_mkt_rf), f(r.smb, r.t_smb), f(r.hml, r.t_hml),
@@ -302,7 +319,7 @@ def compare():
     out += ['\n**训练全段与参考期**\n', table(['方案', '训练年化', '训练波动', '训练回撤', '训练单股最高', '参考期年化', '参考期回撤', '参考期单股最高'],
         [[i, pct(T.cagr[i], False), pct(T.vol[i], False), pct(T.maxdd[i], False), f'{T.max_single[i]:.0%}', pct(R.cagr[i], False), pct(R.maxdd[i], False), f'{R.max_single[i]:.0%}'] for i in order])]
     ref = C[C.window == 'reference'].iloc[0]
-    out.append(f"\n\\*参考期 = {ref.start} 至 {ref.end}。对 v3 是样本外；挑选 v4M 时已看过，对 v4M 不算样本外。表格来自 `research/compare_current/compare.csv`。\n")
+    out.append(f"\n\\*参考期 = {ref.start} 至 {ref.end}。对 v3 是样本外；挑选 v4 时已看过，对 v4 不算样本外。表格来自 `research/compare_current/compare.csv`。\n")
     write('compare.md', '\n'.join(out))
 
 def capgrid(run='v4_cap_grid', out='capgrid.md', top=10):
@@ -320,7 +337,7 @@ def capgrid(run='v4_cap_grid', out='capgrid.md', top=10):
         return ('无' if c is None else f'{c:.0%}'), str(int(d.get('per_cat', 1))), f"×{d.get('slot_mult', 2):g}"
     rows = []
     for _, r in S.iterrows():
-        c, k, m = lab(r.option); tag = {('10%', '2', '×3'): '（v4M 采用）', ('无', '1', '×2'): '（v3）'}.get((c, k, m), '')
+        c, k, m = lab(r.option); tag = {('10%', '2', '×3'): '（v4 采用）', ('无', '1', '×2'): '（v3）'}.get((c, k, m), '')
         if r['rank'] <= top or tag:
             rows.append([r['rank'], c + tag, k, m, f'{r.score:.2f}', pct(r['cagr|train_full'], False), pct(r['maxdd|train_full'], False),
                          pct(r['vol|train_full'], False), f"{r['max_single|train_full']:.0%}"])
@@ -359,8 +376,8 @@ def assets():
     open(os.path.join(STATIC, 'curves.js'), 'w', encoding='utf-8').write('window.__CURVES__ = ' + json.dumps(data, ensure_ascii=False, separators=(',', ':')) + ';\n')
 
 def generate(app=None):
-    for f in (kpis, market, alerts, v4, v4_orders, orders, holdings, picks_all, trades, macro, macro_chart, volume,
-              v3_stats, attribution, v4_picks, experiments, validation, pit, compare, capgrid, pit_capgrid, policy_diff, assets):
+    for f in (per_strategy, market, alerts, v4, v4_orders, macro, macro_chart, volume,
+              v4_picks, experiments, validation, pit, compare, capgrid, pit_capgrid, policy_diff, assets):
         try: f()
         except Exception as e: print(f'[gen_results] {f.__name__} 失败：{e}')
 
