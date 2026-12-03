@@ -55,7 +55,9 @@ def simulate(fr, start, end, capital=90000.0, PR=None, rule='none', interest=Tru
     reps=sum(PR['picks'].values(),[]); catn={s:c for c,pk in PR['picks'].items() for s in pk}; cat_of={s:pk for pk in PR['picks'].values() for s in pk}
     sig={s:live.sigma_at(fr[s],PR.get('sigma_key')) for s in reps}
     cal=fr['SPY'].index; cal=cal[(cal>=start)&(cal<=end)]
-    dec=set(t for t in decision_dates(fr['SPY'].index) if start<=t<=end)
+    daily=PR.get('decision','weekly')=='daily'     # research switch: decide every trading day instead of each week's last day
+    dec=set(cal) if daily else set(t for t in decision_dates(fr['SPY'].index) if start<=t<=end)
+    min_z=PR.get('min_z'); day_k=int(PR.get('day_k',1)); week_count={}
     C=pd.DataFrame({s:fr[s].C for s in reps})
     irx=fr['^IRX'].C.reindex(fr['SPY'].index).ffill().fillna(0) if '^IRX' in fr else pd.Series(0.0,index=fr['SPY'].index)
     Cc=C.reindex(cal).ffill()
@@ -99,13 +101,15 @@ def simulate(fr, start, end, capital=90000.0, PR=None, rule='none', interest=Tru
                 n_open=sum(1 for p in openp if p['s']==s)+sum(1 for p in pending if p['s']==s)+sum(1 for k in reserved if k[0]==s)
                 if n_open>=cap: orders.append(dict(s=s,t=day,status='满仓跳过')); continue
                 wk=float(np.log(C[s].asof(day)/C[s].asof(day-pd.Timedelta(days=7))))/(sn[s]*np.sqrt(5))
+                if min_z is not None and wk>min_z: orders.append(dict(s=s,t=day,status='跌幅未达门槛')); continue
                 score={'rev':wk,'mom':-ctx['mom'][s],'fewest':n_open+wk*0.01,'all':0}[select]
                 elig.append((score,s,n_open))
             elig.sort()
             mk=day.strftime('%Y-%m'); left=monthly_max-month_count.get(mk,0)
+            wkk=day.strftime('%G-%V'); kcap=min(day_k,weekly_k-week_count.get(wkk,0)) if daily else weekly_k
             chosen=[]; usedc=set()
             for sc,s,n_open in elig:
-                if len(chosen)>=min(weekly_k,left): break
+                if len(chosen)>=min(kcap,left): break
                 if select!='all' and sum(1 for x in chosen if catn[x]==catn[s])>=per_cat: continue
                 chosen.append(s); usedc.add(catn[s])
             for sc,s,n_open in elig:
@@ -124,6 +128,7 @@ def simulate(fr, start, end, capital=90000.0, PR=None, rule='none', interest=Tru
                 orders.append(dict(s=s,t=day,status=r['status'],buy=r['buy'],shares=sh,slot=slot,rank=chosen.index(s)+1))
                 if sh==0: continue
                 month_count[mk]=month_count.get(mk,0)+1
+                week_count[wkk]=week_count.get(wkk,0)+1
                 if r['status'] in ('未成交','待挂单'): continue
                 cost=sh*r['buy']*(1+COST)
                 if r['status']=='挂单中':

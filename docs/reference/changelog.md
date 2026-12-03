@@ -8,6 +8,10 @@
 - `tools/docs_autobuild.sh`：可选的 macOS 后台任务，监视 `dash/meta.json`，每日数据写回后自动重建文档。
 - `run.sh` 末尾：本机装了 Sphinx 时顺带重建文档（定时任务的云端环境没有 Sphinx，会自动跳过）。
 
+**研究：每日检查、按门槛下单**
+- `portfolio.py`、`live.py` 增加研究开关 `decision`（weekly / daily）、`entry_window`、`min_z`、`day_k`；默认值与现行完全一致，v3 输出不变。
+- 实验 `configs/experiments/exp_daily*.yaml`：所有每日做法都比每周决策差，不采用。见“研究过程”。
+
 **风险调整指标与三项重测（回应外部评估）**
 - 新增 `metrics.py`：扣 13 周国库券的夏普（`sharpe_rf`）、Sortino、Calmar、对 QQQ / SPY 的 β 与年化 α、“70% QQQ + 30% 国库券”混合基准、收益来源拆分（个股 / QQQ / 现金利息）。
 - `report.py`：`dash/stats.json` 增加上述指标和混合基准行；新增 `dash/attribution.json`。Claude 仪表板“回测”页的表格增加这些列，并新增“收益从哪里来”表。v3 的其他输出不变。

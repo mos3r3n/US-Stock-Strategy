@@ -1,0 +1,5 @@
+extends: exp_daily.yaml
+name: exp_daily_v3
+title: 同一研究，以 v3 为基础
+base_policy: policy.json
+output_dir: research/runs/exp_daily_v3

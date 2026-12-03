@@ -35,11 +35,12 @@ def track(d, t, sg, PRx=None):
     PRx=PRx or PR
     a,b,c,Hh=PRx['entry_a'],PRx['tp_b'],PRx['sl_c'],PRx['hold']
     idx=d.index; i=idx.get_loc(t); P0=d.C.iloc[i]
-    B=P0*np.exp(-a*sg*np.sqrt(5))
-    win=idx[i+1:i+6]
+    days=int(PRx.get('entry_window',5))          # limit order valid for this many trading days (weekly policy: 5)
+    B=P0*np.exp(-a*sg*np.sqrt(days))
+    win=idx[i+1:i+1+days]
     if len(win)==0: return dict(status='待挂单',buy=B)
     hit=[k for k in win if d.L[k]<=B]
-    if not hit: return dict(status='未成交' if len(win)==5 else '挂单中',buy=B)
+    if not hit: return dict(status='未成交' if len(win)==days else '挂单中',buy=B)
     fd=hit[0]; fill=min(d.O[fd],B); sm=sg*np.sqrt(Hh)
     tp=fill*np.exp(b*sm); sl=fill*np.exp(-c*sm)
     if PRx.get('tp_fixed'): tp=fill*(1+PRx['tp_fixed'])
