@@ -40,13 +40,9 @@ python3 research/2026-12-03_pit/pit_universe.py      # 时点代表股，重新�
 ```
 policy.json            v3 冻结参数（唯一在用）
 policy_v4.json        v4 候选（并行对照）
-pit.py                 时点选股规则 M（v4 每年 1 月重选代表股）
-config.py load.py engine.py live.py portfolio.py   核心：读数据、波动率、买卖规则、组合模拟
-report.py              策略报告：v3 → dash/*.json；`report.py policy_v4.json dash/v4` → dash/v4/*.json
-v4.py                  v3/v4 并行对照 → dash/v4_*.json
-daily_check.py         风险提示 → dash/alerts.json
-context.py             成交量与宏观（只作参考）→ dash/volume*|macro*.json，并追加提示
-merge.py               把行情增量并入 data/us_prices.json.gz
+usstrat/               核心代码包（数据、信号、成交、规则、时点选股、组合模拟、指标、每日任务）；python3 -m usstrat --help
+report.py v4.py daily_check.py context.py merge.py   入口脚本，调用 usstrat 里对应的 main()（run.sh 和定时任务用）
+tests/                 单元测试：python3 -m unittest discover tests
 fetch_recent.js        浏览器里拉雅虎日线（由定时任务或 tools/fill_fetch.py 填参数）
 fetch_macro.js         浏览器里取 FRED 宏观数据与 FOMC 日程（周一周报用）
 run.sh                 一次跑完全部步骤
@@ -55,9 +51,10 @@ tools/audit_prices.py  行情与股息审计 → reports/
 tools/build_metadata.py 证券主表与每年股票池名单 → metadata/（股票池是 2025-10 固定快照）
 data/                  行情（2014-01 起）、财报日期、宏观数据缓存
 dash/                  每日数据（JSON），文档站和 Claude 仪表板都从这里读；index.html 是 Claude 仪表板页面的备份
-docs/                  Sphinx 文档站：strategy/ results/ guide/ reference/；_ext/ 生成表格与曲线数据；用 tools/build_docs.py 构建
+docs/  docs/en/        Sphinx 文档站（中文 / 英文）：_ext/ 生成表格与曲线数据；用 tools/build_docs.py 构建
+metadata/  reports/      证券主表、每年股票池名单；行情审计报告
 research/              研究记录（按日期）：v3 重训、单股上限、审计、时点代表股
-archive/               旧版本（v1、v2、v2b）、2015–2025 重训流程、2026-12-03 放弃的方案
+archive/               旧版本（v1、v2、v2b）与 2015–2025 重训流程（按旧目录结构编写）
 ```
 
 ## 文档

@@ -18,8 +18,8 @@ HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = HERE
 while not os.path.exists(os.path.join(ROOT, 'policy.json')): ROOT = os.path.dirname(ROOT)
 sys.path.insert(0, ROOT)
 import pandas as pd
-from load import load
-import pit
+from usstrat.data import load
+from usstrat import pit
 meta, fr, _ = load(os.path.join(ROOT, 'data', 'us_prices.json.gz'))
 V3 = json.load(open(os.path.join(ROOT, 'policy.json')))
 V4 = json.load(open(os.path.join(ROOT, 'policy_v4.json')))      # v4 的仓位规则（单股 ≤10%、每类 2 只、额度 ×3，原 v4C）；名单在下面重新生成

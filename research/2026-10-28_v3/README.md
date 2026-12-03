@@ -10,3 +10,6 @@
 - 运行：在本文件夹放入项目根目录的 .py 后 `python3 v3_study.py`、`python3 dca_v3.py`
 
 仅供研究参考，不构成投资建议。
+
+
+> 注意：这些脚本按 2026-12-03 改为 `usstrat/` 包之前的目录写成（`import load, live, portfolio`），只作记录。要重跑，请检出改包之前的提交（如 a1d2da9）。

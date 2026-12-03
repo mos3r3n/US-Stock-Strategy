@@ -17,8 +17,8 @@ def _fingerprint(items):
     h = hashlib.sha256(b'curves-v4')   # bump this tag when the cached data format changes
     for p in [os.path.join(ROOT, 'data', 'us_prices.json.gz')]:
         st = os.stat(p); h.update(f'{p}{st.st_size}{st.st_mtime_ns}'.encode())
-    for f in ['portfolio.py', 'live.py', 'engine.py', 'load.py', 'pit.py']:
-        h.update(open(os.path.join(ROOT, f), 'rb').read())
+    for f in ['portfolio.py', 'execution.py', 'signals.py', 'data.py', 'pit.py', 'rules.py']:
+        h.update(open(os.path.join(ROOT, 'usstrat', f), 'rb').read())
     h.update(json.dumps(items, sort_keys=True, ensure_ascii=False, default=str).encode())
     return h.hexdigest()
 
@@ -40,15 +40,15 @@ def build():
         c = json.load(open(CACHE))
         if c.get('fingerprint') == fp: return c
     import pandas as pd
-    from load import load
-    import portfolio as PF
+    from usstrat.data import load
+    from usstrat import portfolio as PF
     _, fr, _ = load(os.path.join(ROOT, 'data', 'us_prices.json.gz'))
     end = fr['SPY'].index[-1]
     v3 = json.load(open(os.path.join(ROOT, S[0]['policy'])))
     v4s = [json.load(open(os.path.join(ROOT, s['policy']))).get('paper_start') for s in S[1:]]
     from labels import zh
     labels = {s['id']: zh(s['label']) for s in S}; labels.update(SPY='标普500（SPY）', QQQ='纳指100（QQQ）', B70='70% QQQ + 30% 国库券')
-    import metrics as MX
+    from usstrat import metrics as MX
 
     def run(a):
         """Simulate every policy from date a with USD 90k to the latest day, plus SPY and QQQ buy-and-hold."""

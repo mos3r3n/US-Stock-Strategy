@@ -1,8 +1,9 @@
+"""Price data: read the Yahoo price file, derive cash dividends and as-traded (split-adjusted) prices."""
 import gzip, json, numpy as np, pandas as pd
+from .paths import PRICES
 def load(path=None):
     """Read data/us_prices.json.gz -> (meta, {symbol: DataFrame O H L C V Craw}, fetched). O/H/L/C are split- and dividend-adjusted; Craw is the raw close."""
-    import os
-    path = path or os.path.join(os.path.dirname(os.path.abspath(__file__)),'data','us_prices.json.gz')
+    path = path or PRICES
     p = json.load(gzip.open(path))
     meta = pd.DataFrame(p['meta']).set_index('s')
     fr = {}
@@ -26,3 +27,9 @@ def dividends(d):
     thr = max(2e-5, 5 * noise)
     dv = d.Craw.shift(1) * (1 - f.shift(1) / f)
     return dv[ch > thr]
+
+
+def as_traded(d):
+    """Split-adjusted OHLC as traded (no dividend adjustment) for one load() frame: O H L C."""
+    f = d.C / d.Craw
+    return pd.DataFrame({'O': d.O / f, 'H': d.H / f, 'L': d.L / f, 'C': d.Craw}, index=d.index)

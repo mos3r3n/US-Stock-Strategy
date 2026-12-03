@@ -15,8 +15,8 @@ universe_history.csv: for each January since 2015, every universe stock with its
 import json, os, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0, ROOT)
 import pandas as pd
-from load import load
-import pit
+from usstrat.data import load
+from usstrat import pit
 
 def main():
     meta, fr, fetched = load(os.path.join(ROOT, 'data', 'us_prices.json.gz'))

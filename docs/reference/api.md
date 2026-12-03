@@ -1,31 +1,70 @@
 # 代码参考
 
-从源码文档字符串自动生成。只列出可安全导入的模块：`report.py`、`v4.py`、`daily_check.py`、`context.py`、`merge.py` 是脚本，导入即运行，作用见 [数据与运行流程](../guide/pipeline.md)。
+从源码文档字符串自动生成。核心代码在 `usstrat/` 包里，按层次分模块；根目录的 `report.py`、`v4.py`、`daily_check.py`、`context.py`、`merge.py` 只是给 `run.sh` 和定时任务用的入口，结构见 [代码导览](../guide/code.md)。
 
-## 核心模块
+## 核心库 `usstrat`
 
 ```{eval-rst}
-.. automodule:: load
+.. automodule:: usstrat
+
+.. automodule:: usstrat.paths
+   :members:
+
+.. automodule:: usstrat.policy
+   :members:
+
+.. automodule:: usstrat.config
+
+.. automodule:: usstrat.data
+   :members:
+
+.. automodule:: usstrat.signals
    :members:
    :undoc-members:
 
-.. automodule:: engine
+.. automodule:: usstrat.rangemodel
    :members:
    :undoc-members:
 
-.. automodule:: live
+.. automodule:: usstrat.execution
    :members:
    :undoc-members:
 
-.. automodule:: portfolio
+.. automodule:: usstrat.rules
    :members:
    :undoc-members:
 
-.. automodule:: pit
+.. automodule:: usstrat.pit
    :members:
 
-.. automodule:: metrics
+.. automodule:: usstrat.portfolio
    :members:
+   :undoc-members:
+
+.. automodule:: usstrat.metrics
+   :members:
+```
+
+## 每日任务（`python3 -m usstrat ...`）
+
+```{eval-rst}
+.. automodule:: usstrat.__main__
+   :members:
+
+.. automodule:: usstrat.report
+   :members: main
+
+.. automodule:: usstrat.compare
+   :members: main
+
+.. automodule:: usstrat.alerts
+   :members: main
+
+.. automodule:: usstrat.context
+   :members: main
+
+.. automodule:: usstrat.merge
+   :members: main
 ```
 
 ## 训练框架 `trainer`

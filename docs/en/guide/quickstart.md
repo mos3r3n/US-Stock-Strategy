@@ -35,8 +35,9 @@ New experiment: write a YAML in `configs/experiments/` with a search space or co
 
 ```
 policy.json  policy_v4.json  pit.py            parameters (v3 frozen; v4 parallel candidate) and the point-in-time rule
-config.py load.py engine.py live.py portfolio.py  core: data, volatility, trading rules, portfolio simulation
-report.py v4.py daily_check.py context.py merge.py run.sh   daily flow
+usstrat/                                          core package: data, signals, execution, rules, portfolio simulation, metrics, daily jobs
+report.py v4.py daily_check.py context.py merge.py run.sh   daily entry points (call usstrat; or python3 -m usstrat ...)
+tests/                                            unit tests
 trainer/  configs/                                training framework and experiment configs
 tools/                                            price fetch helper, docs build
 data/  dash/                                      prices and dashboard data

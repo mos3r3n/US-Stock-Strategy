@@ -11,8 +11,8 @@ HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = HERE
 while not os.path.exists(os.path.join(ROOT, 'policy.json')): ROOT = os.path.dirname(ROOT)
 sys.path.insert(0, ROOT)
 import numpy as np, pandas as pd, warnings; warnings.filterwarnings('ignore')
-from load import load
-import portfolio as PF
+from usstrat.data import load
+from usstrat import portfolio as PF
 m, fr, fetched = load(os.path.join(ROOT, 'data', 'us_prices.json.gz'))
 PR = json.load(open(os.path.join(ROOT, 'policy.json')))
 reps = [s for c in sorted(PR['picks']) for s in PR['picks'][c]]

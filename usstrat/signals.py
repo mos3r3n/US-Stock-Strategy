@@ -1,5 +1,6 @@
+"""Volatility features and estimators (SIGMAS), weekly decision dates, and helpers used to fit the range model."""
 import numpy as np, pandas as pd
-from config import *
+from .config import *
 
 QS = [0.05,0.10,0.25,0.50,0.75,0.90,0.95]
 
@@ -61,3 +62,9 @@ def norm_excursions(P, sig, H):
 
 def pinball(y, q, tau):
     e=y-q; return np.mean(np.maximum(tau*e,(tau-1)*e))
+
+
+def sigma_at(d, key=None):
+    """Daily volatility series of one stock with estimator `key` (default: the frozen policy's sigma_key)."""
+    from .policy import DEFAULT
+    return SIGMAS[key or DEFAULT.get('sigma_key', 'mix3')](features(d))

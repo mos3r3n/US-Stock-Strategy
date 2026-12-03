@@ -35,8 +35,9 @@ python3 -m trainer run  configs/experiments/v4_cap_grid.yaml --workers 4  # 网�
 
 ```
 policy.json  policy_v4.json  pit.py            策略参数（v3 冻结；v4 并行候选）与时点选股规则
-config.py load.py engine.py live.py portfolio.py  核心：数据、波动率、买卖规则、组合模拟
-report.py v4.py daily_check.py context.py merge.py run.sh   每日流程
+usstrat/                                          核心代码包：数据、信号、成交、规则、组合模拟、指标、每日任务
+report.py v4.py daily_check.py context.py merge.py run.sh   每日流程入口（调用 usstrat；也可用 python3 -m usstrat ...）
+tests/                                            单元测试
 trainer/  configs/                                训练框架与实验配置
 tools/                                            取行情脚本、文档构建
 data/  dash/                                      行情与仪表板数据

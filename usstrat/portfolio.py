@@ -1,45 +1,14 @@
 """Day-by-day portfolio simulation (long-term sleeve and idle cash go to PR['park'], default SPY; cash earns PR['cash_rate'] if set, else the 13-week T-bill rate) with cash interest and optional stock exclusion.
 Capital split equally across the 5 categories, inverse-vol inside a category
 (renormalised over stocks not excluded), each stock budget split into max_positions slots."""
-import numpy as np,pandas as pd
-import live
-from load import dividends
-from engine import decision_dates
+import numpy as np, pandas as pd
+from .policy import DEFAULT
+from .data import dividends, as_traded
+from .signals import decision_dates, sigma_at
+from .execution import track
+from .pit import extend as pit_extend
+from .rules import cat_share, weights, RULES, regime_mult
 COST=0.0005  # per side
-def cat_share(PR, c):
-    cw=PR.get('cat_weight')
-    if not cw: return 1/len(PR['picks'])
-    return cw.get(str(c),0.0)
-def weights(sig_now, PR, excluded=()):
-    w={}
-    for c,pk in PR['picks'].items():
-        act=[s for s in pk if s not in excluded and cat_share(PR,c)>0]
-        inv={s:1/sig_now[s] for s in act}; tot=sum(inv.values()) or 1
-        for s in pk: w[s]=(inv[s]/tot*cat_share(PR,c)) if s in act else 0.0
-    return w
-RULES={
- 'none':  lambda ctx,s,t: False,
- # pause a stock whose own closed strategy trades over the past 52 weeks lost money on average (>=3 trades)
- 'track52': lambda ctx,s,t: (lambda x: len(x)>=3 and np.mean(x)<0)([p['ret'] for p in ctx['closed'] if p['s']==s and t-pd.Timedelta(weeks=52)<p['exit_date']<=t]),
- 'track26': lambda ctx,s,t: (lambda x: len(x)>=3 and np.mean(x)<0)([p['ret'] for p in ctx['closed'] if p['s']==s and t-pd.Timedelta(weeks=26)<p['exit_date']<=t]),
- # pause a stock that is the weakest in its category over 6 months AND down over 6 months
- 'mom6':  lambda ctx,s,t: ctx['mom'][s] < 0 and ctx['mom'][s]==min(ctx['mom'][x] for x in ctx['cat_of'][s]),
- # pause a stock whose 12-month return trails its category average by more than 20 points
- 'rel12': lambda ctx,s,t: ctx['mom12'][s] - np.mean([ctx['mom12'][x] for x in ctx['cat_of'][s]]) < -0.20,
-}
-def regime_mult(regime, fr, day, spyMA):
-    """Market-regime multiplier for new orders (1 = normal, 0.5 = half size, 0 = no new orders). 'none' and 'half' are handled inline.
-    pause     : SPY below its 200-day average -> 0
-    ma50      : SPY 50-day average below its 200-day average -> 0.5
-    vix       : VIX >= 25 -> 0.5, VIX >= 35 -> 0
-    three     : normal 1; SPY below 200-day OR VIX >= 25 -> 0.5; SPY below 200-day AND VIX >= 30 -> 0"""
-    spy=float(fr['SPY'].C.asof(day)); below=spy<float(spyMA.asof(day))
-    vix=float(fr['^VIX'].Craw.asof(day)) if '^VIX' in fr else 0.0
-    if regime=='pause': return 0.0 if below else 1.0
-    if regime=='ma50': return 0.5 if float(fr['SPY'].C.rolling(50).mean().asof(day))<float(spyMA.asof(day)) else 1.0
-    if regime=='vix': return 0.0 if vix>=35 else 0.5 if vix>=25 else 1.0
-    if regime=='three': return 0.0 if (below and vix>=30) else 0.5 if (below or vix>=25) else 1.0
-    raise ValueError(f'unknown regime {regime}')
 
 def simulate(fr, start, end, capital=90000.0, PR=None, rule='none', interest=True, select=None, weekly_k=None, monthly_max=None, slot_mult=None, spy_frac=None, regime=None, contribs=None):
     """Simulate the policy PR day by day from start to end with `capital` dollars.
@@ -47,7 +16,7 @@ def simulate(fr, start, end, capital=90000.0, PR=None, rule='none', interest=Tru
     Returns (E, P, O): E = daily equity / invested / cash / park-ETF values (DataFrame indexed by date),
     P = every filled lot (buy, shares, tp, sl, status, exit), O = every weekly decision per stock (status, rank, shares).
     Optional policy switches: cap_single (max share of equity per stock at order time), per_cat (picks per category per week)."""
-    PR=PR or live.PR; cap=PR.get('max_positions',3); rule=PR.get('exclude_rule',rule) if rule=='auto' else rule
+    PR=PR or DEFAULT; cap=PR.get('max_positions',3); rule=PR.get('exclude_rule',rule) if rule=='auto' else rule
     select=select or PR.get('select','all'); weekly_k=weekly_k or PR.get('weekly_k',99); monthly_max=monthly_max or PR.get('monthly_max',999)
     month_count={}
     per_cat=int(PR.get('per_cat',1)); cap_single=PR.get('cap_single')   # v4 switches; absent in v3 = unchanged
@@ -58,17 +27,17 @@ def simulate(fr, start, end, capital=90000.0, PR=None, rule='none', interest=Tru
     # At each decision only the representatives valid on that date can get new orders; open lots run to their exit as usual.
     sched=sorted(PR.get('picks_schedule') or [], key=lambda e: e['from'])
     if PR.get('pit_rule'):   # v4: add each new year's picks by the frozen rule (pit.py), from data before that year only
-        import pit; sched=pit.extend(PR,fr,end)
+        sched=pit_extend(PR,fr,end)
     if sched:
         reps=list(dict.fromkeys(s for e in sched for pk in e['picks'].values() for s in pk))
         catn={s:c for e in sched for c,pk in e['picks'].items() for s in pk}
-    sig={s:live.sigma_at(fr[s],PR.get('sigma_key')) for s in reps}
+    sig={s:sigma_at(fr[s],PR.get('sigma_key')) for s in reps}
     # Execution prices. 'adjusted' (in use): fills, stops and marks on dividend-adjusted OHLC. 'split' (research): fills, stops and marks on
     # split-adjusted (as traded) OHLC, with cash dividends credited to open lots on the ex-date. Signals (sigma, ranking) always use adjusted prices.
     exec_split=PR.get('exec_prices','adjusted')=='split'; FX={}; DIV={}
     if exec_split:
         for s in reps:
-            d=fr[s]; f=(d.C/d.Craw); FX[s]=pd.DataFrame({'O':d.O/f,'H':d.H/f,'L':d.L/f,'C':d.Craw},index=d.index)
+            d=fr[s]; FX[s]=as_traded(d)
             DIV[s]=dividends(d).to_dict()   # ex-date cash dividend per share (load.dividends)
     PX=(lambda s: FX[s]) if exec_split else (lambda s: fr[s]); div_total=0.0
     cal=fr['SPY'].index; cal=cal[(cal>=start)&(cal<=end)]
@@ -149,7 +118,7 @@ def simulate(fr, start, end, capital=90000.0, PR=None, rule='none', interest=Tru
                 if regime=='half' and float(fr['SPY'].C.asof(day))<float(spyMA.asof(day)): slot*=0.5
                 elif regime not in ('none','half'): slot*=regime_mult(regime,fr,day,spyMA)
                 PRs={**PR,**PR['exit_by_cat'][catn[s]]} if catn[s] in PR.get('exit_by_cat',{}) else PR
-                r=live.track(PX(s),day,sn[s],PRs); amt=min(slot,max(avail+spy_sh*float(spyC.asof(day))*(1-COST),0))
+                r=track(PX(s),day,sn[s],PRs); amt=min(slot,max(avail+spy_sh*float(spyC.asof(day))*(1-COST),0))
                 if cap_single:   # v4: one stock (open + pending + reserved + this order) <= cap_single x current equity
                     pxs=float(spyC.asof(day)); eqnow=cash+(spy_sh+core_sh)*pxs+sum(p['shares']*float(Cx[p['s']].asof(day)) for p in openp)
                     expo=sum(p['shares']*float(Cx[s].asof(day)) for p in openp if p['s']==s)+sum(o['cost'] for o in pending if o['s']==s)+sum(v['amt'] for k,v in reserved.items() if k[0]==s)
@@ -193,10 +162,10 @@ def stats(E, capital=90000.0):
                 util=(E.invested/E.equity).mean(),sharpe=r.mean()/r.std()*np.sqrt(252),interest=E.attrs.get('interest',0.0))
 def bench(fr, start, end, capital=90000.0, PR=None, kind='SPY'):
     """Buy-and-hold benchmark equity: SPY, QQQ, or the representative stocks at inverse-vol weights."""
-    PR=PR or live.PR; cal=fr['SPY'].index; cal=cal[(cal>=start)&(cal<=end)]
+    PR=PR or DEFAULT; cal=fr['SPY'].index; cal=cal[(cal>=start)&(cal<=end)]
     if kind in ('SPY','QQQ'):
         p=fr[kind].C.reindex(cal); eq=capital*p/p.iloc[0]
     else:
-        reps=sum(PR['picks'].values(),[]); sn={s:float(live.sigma_at(fr[s]).asof(cal[0])) for s in reps}; w=weights(sn,PR)
+        reps=sum(PR['picks'].values(),[]); sn={s:float(sigma_at(fr[s]).asof(cal[0])) for s in reps}; w=weights(sn,PR)
         eq=sum(capital*w[s]*fr[s].C.reindex(cal).ffill()/fr[s].C.reindex(cal).ffill().iloc[0] for s in reps)
     return pd.DataFrame({'equity':eq,'invested':eq})

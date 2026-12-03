@@ -1,6 +1,6 @@
 # Rules (v3-QQQ, frozen)
 
-This page describes, in words, what `policy.json` and the code (`live.py`, `portfolio.py`) actually do. `policy.json` is the authority for every number. How v4 differs is at the end; every parameter is explained in [Training and research → Parameter reference](../guide/training.md).
+This page describes, in words, what `policy.json` and the code (`usstrat/execution.py`, `usstrat/rules.py`, `usstrat/portfolio.py`) actually do. `policy.json` is the authority for every number. How v4 differs is at the end; every parameter is explained in [Training and research → Parameter reference](../guide/training.md).
 
 ## 1. Universe and categories
 

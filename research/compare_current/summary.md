@@ -1,6 +1,6 @@
 # Policies in use
 
-Generated 2026-12-03 08:28 from `configs/experiments/compare_current.yaml`
+Generated 2026-12-03 09:28 from `configs/experiments/compare_current.yaml`
 
 No search; run the `compare` policies on all windows.
 

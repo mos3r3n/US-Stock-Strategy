@@ -7,7 +7,7 @@ def root_dir():
     return os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 def prices(path=None):
-    from load import load
+    from usstrat.data import load
     path = path or os.path.join(root_dir(), 'data', 'us_prices.json.gz')
     if path not in _FR: _FR[path] = load(path)[1]
     return _FR[path]

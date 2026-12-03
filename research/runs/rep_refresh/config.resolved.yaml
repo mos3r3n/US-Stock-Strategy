@@ -1,0 +1,105 @@
+base_policy: policy.json
+defaults:
+  per_cat: 1
+  cap_single: null
+settings:
+  capital: 90000
+  workers: 0
+  max_single_step: 5
+  report_all_windows: false
+windows:
+  train_2015_18:
+    start: '2015-01-02'
+    end: '2018-12-31'
+    role: score
+  train_2019_22:
+    start: '2019-01-02'
+    end: '2022-12-30'
+    role: score
+  train_2023_25:
+    start: '2023-01-03'
+    end: '2025-10-24'
+    role: score
+  train_full:
+    start: '2015-01-02'
+    end: '2025-10-24'
+    role: report
+  reference:
+    start: '2025-10-27'
+    end: '2026-12-02'
+    role: reference
+objective:
+  metric: sharpe_rf
+  aggregate: mean
+search:
+  derive:
+    weekly_k: 4 * per_cat
+    monthly_max: 15 * per_cat
+compare:
+- id: v3
+  label: v3 (in use)
+  policy: policy.json
+- id: v4
+  label: 'v4: yearly, market cap'
+  policy: policy_v4.json
+- id: Q_mcap
+  label: quarterly, market cap
+  policy: policy_v4.json
+  set:
+    picks_schedule: null
+    pit_rule.freq: Q
+- id: Y_r252
+  label: yearly, 12-month return
+  policy: policy_v4.json
+  set:
+    picks_schedule: null
+    pit_rule.rank: ret252
+- id: H_r126
+  label: half-yearly, 6-month return
+  policy: policy_v4.json
+  set:
+    picks_schedule: null
+    pit_rule.freq: H
+    pit_rule.rank: ret126
+- id: Q_r126
+  label: quarterly, 6-month return
+  policy: policy_v4.json
+  set:
+    picks_schedule: null
+    pit_rule.freq: Q
+    pit_rule.rank: ret126
+- id: Q_r252
+  label: quarterly, 12-month return
+  policy: policy_v4.json
+  set:
+    picks_schedule: null
+    pit_rule.freq: Q
+    pit_rule.rank: ret252
+- id: Q_r252_21
+  label: quarterly, 12-1 month return
+  policy: policy_v4.json
+  set:
+    picks_schedule: null
+    pit_rule.freq: Q
+    pit_rule.rank: ret252_21
+- id: Q_r126_p2
+  label: quarterly, 6-month return among 2N largest
+  policy: policy_v4.json
+  set:
+    picks_schedule: null
+    pit_rule.freq: Q
+    pit_rule.rank: ret126
+    pit_rule.pool: 2
+- id: Q_r252_p2
+  label: quarterly, 12-month return among 2N largest
+  policy: policy_v4.json
+  set:
+    picks_schedule: null
+    pit_rule.freq: Q
+    pit_rule.rank: ret252
+    pit_rule.pool: 2
+name: rep_refresh
+title: Representative refresh - frequency and ranking
+description: v4 rules; representatives renewed yearly / half-yearly / quarterly, ranked
+  by market cap or past return.
+output_dir: research/runs/rep_refresh

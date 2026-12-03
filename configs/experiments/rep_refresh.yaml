@@ -1,0 +1,47 @@
+# Representative refresh study (user question 2026-12-03): renew the list every quarter and rank by recent
+# performance (6 or 12 months), so fast-growing names enter sooner, instead of once a year by market cap (v4).
+# Everything else is v4's rules. Lists are point-in-time: each uses only prices before its start date.
+# Rankings by return use the same 2025-10 universe and categories (universe-level survivorship bias remains, and
+# it flatters momentum: the universe is made of names that did grow).
+#   python3 -m trainer eval configs/experiments/rep_refresh.yaml
+extends: ../base.yaml
+name: rep_refresh
+title: Representative refresh - frequency and ranking
+description: v4 rules; representatives renewed yearly / half-yearly / quarterly, ranked by market cap or past return.
+output_dir: research/runs/rep_refresh
+settings: {max_single_step: 5}
+compare:
+  - {id: v3, label: "v3 (in use)", policy: policy.json}
+  - {id: v4, label: "v4: yearly, market cap", policy: policy_v4.json}
+  - id: Q_mcap
+    label: "quarterly, market cap"
+    policy: policy_v4.json
+    set: {picks_schedule: null, pit_rule.freq: Q}
+  - id: Y_r252
+    label: "yearly, 12-month return"
+    policy: policy_v4.json
+    set: {picks_schedule: null, pit_rule.rank: ret252}
+  - id: H_r126
+    label: "half-yearly, 6-month return"
+    policy: policy_v4.json
+    set: {picks_schedule: null, pit_rule.freq: H, pit_rule.rank: ret126}
+  - id: Q_r126
+    label: "quarterly, 6-month return"
+    policy: policy_v4.json
+    set: {picks_schedule: null, pit_rule.freq: Q, pit_rule.rank: ret126}
+  - id: Q_r252
+    label: "quarterly, 12-month return"
+    policy: policy_v4.json
+    set: {picks_schedule: null, pit_rule.freq: Q, pit_rule.rank: ret252}
+  - id: Q_r252_21
+    label: "quarterly, 12-1 month return"
+    policy: policy_v4.json
+    set: {picks_schedule: null, pit_rule.freq: Q, pit_rule.rank: ret252_21}
+  - id: Q_r126_p2
+    label: "quarterly, 6-month return among 2N largest"
+    policy: policy_v4.json
+    set: {picks_schedule: null, pit_rule.freq: Q, pit_rule.rank: ret126, pit_rule.pool: 2}
+  - id: Q_r252_p2
+    label: "quarterly, 12-month return among 2N largest"
+    policy: policy_v4.json
+    set: {picks_schedule: null, pit_rule.freq: Q, pit_rule.rank: ret252, pit_rule.pool: 2}

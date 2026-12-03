@@ -23,8 +23,8 @@ while not os.path.exists(os.path.join(ROOT, 'policy.json')): ROOT = os.path.dirn
 sys.path.insert(0, ROOT)
 import numpy as np, pandas as pd
 from statistics import NormalDist
-from load import load
-import portfolio as PF, metrics as MX
+from usstrat.data import load
+from usstrat import portfolio as PF, metrics as MX
 from trainer import params as PM
 
 CACHE = os.path.join(HERE, 'cache'); os.makedirs(CACHE, exist_ok=True)

@@ -7,8 +7,8 @@ and the defaults are tested to reproduce the policy in use. A switch that silent
 import json, os, sys, unittest
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0, ROOT)
 import numpy as np, pandas as pd
-from load import load, dividends
-import live, portfolio as PF, pit
+from usstrat.data import load, dividends
+from usstrat import execution, portfolio as PF, pit
 from trainer import schema
 
 _FR = None
@@ -53,26 +53,26 @@ class ExecutionSwitches(unittest.TestCase):
 
     def test_fill_buffer(self):
         d = path([(100, 100, 100, 100), (100, 100, self.B, 100)] + [(100, 100, 99.5, 100)] * 70)
-        self.assertNotIn(live.track(d, d.index[0], 0.01, BASE)['status'], ('未成交', '挂单中'))
-        self.assertIn(live.track(d, d.index[0], 0.01, dict(BASE, fill_buffer=0.001))['status'], ('未成交', '挂单中'))
+        self.assertNotIn(execution.track(d, d.index[0], 0.01, BASE)['status'], ('未成交', '挂单中'))
+        self.assertIn(execution.track(d, d.index[0], 0.01, dict(BASE, fill_buffer=0.001))['status'], ('未成交', '挂单中'))
 
     def test_stop_slip(self):
         B = self.B; sl = B * (1 - 0.04)
         d = path([(100, 100, 100, 100), (B, B, B, B), (B, B, sl * 0.99, sl * 0.995)] + [(B, B, B, B)] * 70)
-        r0 = live.track(d, d.index[0], 0.01, BASE); r1 = live.track(d, d.index[0], 0.01, dict(BASE, stop_slip=0.005))
+        r0 = execution.track(d, d.index[0], 0.01, BASE); r1 = execution.track(d, d.index[0], 0.01, dict(BASE, stop_slip=0.005))
         self.assertEqual(r0['status'], '止损'); self.assertAlmostEqual(r1['exit'] / r0['exit'], 0.995)
 
     def test_fill_day_exits(self):
         B = self.B
         # fill day touches the take profit (+5%) but not the stop
         d = path([(100, 100, 100, 100), (100, B * 1.06, B, B * 1.05)] + [(B, B * 1.01, B * 0.99, B)] * 70)
-        self.assertNotEqual(live.track(d, d.index[0], 0.01, BASE)['exit_date'], d.index[1])                 # in use: no TP on the fill day
-        r = live.track(d, d.index[0], 0.01, dict(BASE, fill_day_exits='both'))
+        self.assertNotEqual(execution.track(d, d.index[0], 0.01, BASE)['exit_date'], d.index[1])                 # in use: no TP on the fill day
+        r = execution.track(d, d.index[0], 0.01, dict(BASE, fill_day_exits='both'))
         self.assertEqual((r['status'], r['exit_date']), ('止盈', d.index[1]))
         # fill day touches the stop
         d2 = path([(100, 100, 100, 100), (B, B, B * 0.95, B * 0.96)] + [(B, B * 1.01, B * 0.99, B)] * 70)
-        self.assertEqual(live.track(d2, d2.index[0], 0.01, BASE)['exit_date'], d2.index[1])                # in use: stop on the fill day
-        self.assertNotEqual(live.track(d2, d2.index[0], 0.01, dict(BASE, fill_day_exits='none'))['exit_date'], d2.index[1])
+        self.assertEqual(execution.track(d2, d2.index[0], 0.01, BASE)['exit_date'], d2.index[1])                # in use: stop on the fill day
+        self.assertNotEqual(execution.track(d2, d2.index[0], 0.01, dict(BASE, fill_day_exits='none'))['exit_date'], d2.index[1])
 
     def test_defaults_reproduce_policy_in_use(self):
         E0, P0, _ = sim(V3)

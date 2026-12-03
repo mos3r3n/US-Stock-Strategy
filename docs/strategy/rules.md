@@ -1,6 +1,6 @@
 # 规则（v3-QQQ，冻结）
 
-本文把 `policy.json` 和代码（`live.py`、`portfolio.py`）实际执行的规则写成文字。数字以 `policy.json` 为准。v4 与 v3 的不同见文末；全部参数的说明见 [训练与研究 → 策略参数说明](../guide/training.md)。
+本文把 `policy.json` 和代码（`usstrat/execution.py`、`usstrat/rules.py`、`usstrat/portfolio.py`）实际执行的规则写成文字。数字以 `policy.json` 为准。v4 与 v3 的不同见文末；全部参数的说明见 [训练与研究 → 策略参数说明](../guide/training.md)。
 
 ## 1. 股票池与分类
 

@@ -1,31 +1,70 @@
 # Code reference
 
-Generated from the source docstrings. Only modules that are safe to import are listed: `report.py`, `v4.py`, `daily_check.py`, `context.py` and `merge.py` are scripts that run when imported; their role is described in [Data and pipeline](../guide/pipeline.md) and the [Code guide](../guide/code.md).
+Generated from the source docstrings. The core code is the `usstrat/` package, split into layered modules; the root scripts `report.py`, `v4.py`, `daily_check.py`, `context.py` and `merge.py` are only entry points for `run.sh` and the scheduled tasks; see the [Code guide](../guide/code.md).
 
-## Core modules
+## Core library `usstrat`
 
 ```{eval-rst}
-.. automodule:: load
+.. automodule:: usstrat
+
+.. automodule:: usstrat.paths
+   :members:
+
+.. automodule:: usstrat.policy
+   :members:
+
+.. automodule:: usstrat.config
+
+.. automodule:: usstrat.data
+   :members:
+
+.. automodule:: usstrat.signals
    :members:
    :undoc-members:
 
-.. automodule:: engine
+.. automodule:: usstrat.rangemodel
    :members:
    :undoc-members:
 
-.. automodule:: live
+.. automodule:: usstrat.execution
    :members:
    :undoc-members:
 
-.. automodule:: portfolio
+.. automodule:: usstrat.rules
    :members:
    :undoc-members:
 
-.. automodule:: pit
+.. automodule:: usstrat.pit
    :members:
 
-.. automodule:: metrics
+.. automodule:: usstrat.portfolio
    :members:
+   :undoc-members:
+
+.. automodule:: usstrat.metrics
+   :members:
+```
+
+## Daily jobs (`python3 -m usstrat ...`)
+
+```{eval-rst}
+.. automodule:: usstrat.__main__
+   :members:
+
+.. automodule:: usstrat.report
+   :members: main
+
+.. automodule:: usstrat.compare
+   :members: main
+
+.. automodule:: usstrat.alerts
+   :members: main
+
+.. automodule:: usstrat.context
+   :members: main
+
+.. automodule:: usstrat.merge
+   :members: main
 ```
 
 ## Training framework `trainer`

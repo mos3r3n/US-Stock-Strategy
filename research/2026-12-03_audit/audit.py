@@ -7,8 +7,8 @@ HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = HERE
 while not os.path.exists(os.path.join(ROOT, 'policy.json')): ROOT = os.path.dirname(ROOT)
 sys.path.insert(0, ROOT)
 import numpy as np, pandas as pd
-from load import load
-import portfolio as PF, live
+from usstrat.data import load
+from usstrat import portfolio as PF, policy as _policy
 from trainer import params as PM
 _, fr, _ = load(os.path.join(ROOT, 'data', 'us_prices.json.gz'))
 D = {'per_cat': 1, 'cap_single': None}

@@ -1,6 +1,6 @@
 """Run one policy on one time window with portfolio.simulate and compute its metrics."""
 import numpy as np, pandas as pd
-import portfolio as PF, metrics as MX
+from usstrat import portfolio as PF, metrics as MX
 from . import data
 
 # Metrics usable in objective.metric, objective.constraints and objective.penalty.

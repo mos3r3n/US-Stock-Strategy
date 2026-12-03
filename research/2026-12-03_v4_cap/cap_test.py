@@ -8,13 +8,13 @@ while not os.path.exists(os.path.join(ROOT, 'policy.json')): ROOT = os.path.dirn
 sys.path.insert(0, ROOT)
 import numpy as np, pandas as pd
 import warnings; warnings.filterwarnings('ignore')
-from load import load
-import live, portfolio as PF
+from usstrat.data import load
+from usstrat import portfolio as PF, policy as _policy
 
 # 单股上限 cap_single 与每类每周只数 per_cat 已是 portfolio.py 的正式开关（policy.json 里没有，v3 不受影响）
-import portfolio as M
+from usstrat import portfolio as M
 
-m, fr, _ = load(os.path.join(ROOT, 'data', 'us_prices.json.gz')); PR0 = live.PR
+m, fr, _ = load(os.path.join(ROOT, 'data', 'us_prices.json.gz')); PR0 = _policy.DEFAULT
 SEGS = {'训练1 2015-18': ('2015-01-02', '2018-12-31'), '训练2 2019-22': ('2019-01-01', '2022-12-31'),
         '训练3 2023-25.10': ('2023-01-01', PR0['cutoff']), '训练全段': ('2015-01-02', PR0['cutoff']),
         '封存期(仅参考)': (PR0['paper_start'], str(fr['SPY'].index[-1].date()))}

@@ -13,7 +13,7 @@ Reads only; changes nothing."""
 import json, os, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0, ROOT)
 import numpy as np, pandas as pd
-from load import load, dividends
+from usstrat.data import load, dividends
 
 def main():
     meta, fr, fetched = load(os.path.join(ROOT, 'data', 'us_prices.json.gz'))
@@ -38,7 +38,7 @@ def main():
     R = pd.DataFrame(rows); R.to_csv(os.path.join(out, 'price_audit.csv'), index=False)
     pd.DataFrame(events).to_csv(os.path.join(out, 'dividend_events.csv'), index=False)
     # execution impact on trade outcomes (training period, both policies)
-    import portfolio as PF
+    from usstrat import portfolio as PF
     imp = []
     for name, f_ in [('v3', 'policy.json'), ('v4', 'policy_v4.json')]:
         P0 = json.load(open(os.path.join(ROOT, f_))); a, b = pd.Timestamp('2015-01-02'), pd.Timestamp(P0['cutoff'])
