@@ -58,7 +58,9 @@ trades = []
 for _, p in (P.sort_values('fill_date', ascending=False).iterrows() if len(P) else []):
     px = float(p.exit) if p.status != '持仓中' else float(fr[p.s].C.iloc[-1])
     trades.append(dict(id=f'{p.s}-{p.t.date()}', s=p.s, cn=PR['cn'].get(p.s, p.s), fill_date=str(p.fill_date.date()), buy=r2(p.buy), shares=int(p.shares), tp=r2(p.tp), sl=r2(p.sl),
-                       status=p.status, exit_date=str(p.exit_date.date()) if p.status != '持仓中' else '—', exit=r2(px), ret=r4(px / p.buy - 1 - 0.001)))
+                       status=p.status, exit_date=str(p.exit_date.date()) if p.status != '持仓中' else '—', exit=r2(px), ret=r4(px / p.buy - 1 - 0.001),
+                       # P&L in USD after costs on both sides (0.05% each): realised for closed lots, at the latest close for open ones
+                       pnl=r2(float(p.pnl) if p.status != '持仓中' and pd.notna(p.get('pnl')) else p.shares * px * (1 - PF.COST) - float(p.cost))))
 # long-run backtest curve and window statistics
 START = pd.Timestamp('2015-01-02')
 EL, _, _ = sim(START, asof); spy = spyC.reindex(EL.index).ffill()

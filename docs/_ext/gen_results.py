@@ -172,9 +172,9 @@ def v4_orders():
     O, P = _j('v4_orders'), _j('v4_positions')
     out = []
     if P: out += [t('**当前个股持仓**\n', '**Open stock positions**\n'),
-                  table(t(['方案', '股票', '买入日', '买入价', '股数', '市值', '占净值', '收益', '止盈价', '止损价'], ['Strategy', 'Stock', 'Bought', 'Price', 'Shares', 'Value', 'Weight', 'Return', 'Take profit', 'Stop']),
-        [[r['ver'], name(r['cn'], r['s']), r['fill_date'], r['buy'], r['shares'], num(r['value']), f"{r['weight']:.1%}", pct(r['ret']), r['tp'], r['sl']] for r in P],
-        ['---', '---', '---'] + ['---:'] * 7)]
+                  table(t(['方案', '股票', '买入日', '买入价', '股数', '市值', '占净值', '收益', '浮动盈亏', '止盈价', '止损价'], ['Strategy', 'Stock', 'Bought', 'Price', 'Shares', 'Value', 'Weight', 'Return', 'Unrealised P&L', 'Take profit', 'Stop']),
+        [[r['ver'], name(r['cn'], r['s']), r['fill_date'], r['buy'], r['shares'], num(r['value']), f"{r['weight']:.1%}", pct(r['ret']), f"{r.get('pnl', 0):+,.0f}", r['tp'], r['sl']] for r in P],
+        ['---', '---', '---'] + ['---:'] * 8)]
     if O: out += [t('\n**下周新单**\n', '\n**Orders for next week**\n'),
                   table(t(['方案', '排序', '股票', '限价', '股数', '金额', '止盈价', '止损价'], ['Strategy', 'Rank', 'Stock', 'Limit', 'Shares', 'Amount', 'Take profit', 'Stop']),
         [[r['ver'], r['rank'], name(r['cn'], r['s']), r['buy'], r['shares'], num(r['amount']), r['tp'], r['sl']] for r in O], ['---', '---:', '---'] + ['---:'] * 5)]
@@ -219,7 +219,7 @@ def holdings(d='dash'):
     H = [x for x in T if x['status'] == '持仓中']
     if not H: return t('模拟盘目前没有个股持仓。\n', 'The paper portfolio holds no stocks right now.\n')
     rows = [[name(x['cn'], x['s']), x['fill_date'], x['buy'], x['shares'], num(x['buy'] * x['shares']), x['exit'], num(x['exit'] * x['shares']),
-             num((x['exit'] - x['buy']) * x['shares']), pct(x['ret']), x['tp'], x['sl']] for x in H]
+             f"{(x['pnl'] if x.get('pnl') is not None else (x['exit'] - x['buy']) * x['shares']):+,.0f}", pct(x['ret']), x['tp'], x['sl']] for x in H]
     return (table(t(['股票', '买入日', '买入价', '股数', '成本', '现价', '市值', '浮动盈亏', '收益', '止盈价', '止损价'],
                     ['Stock', 'Bought', 'Price', 'Shares', 'Cost', 'Last', 'Value', 'Unrealised P&L', 'Return', 'Take profit', 'Stop']), rows, ['---', '---'] + ['---:'] * 9)
             + t('\n成本 = 买入价 × 股数，市值 = 最新收盘价 × 股数；收益扣除往返成本。\n', '\nCost = price x shares, value = last close x shares; returns are after round-trip costs.\n'))
@@ -245,15 +245,21 @@ def trades(d='dash'):
         by = {}
         for x in C: by[x['status']] = by.get(x['status'], 0) + 1
         gains = sum(x['ret'] for x in C if x['ret'] > 0); losses = -sum(x['ret'] for x in C if x['ret'] < 0)
+        Opn = [x for x in T if x['status'] == '持仓中']
+        real = sum(x.get('pnl') or 0 for x in C); unreal = sum(x.get('pnl') or 0 for x in Opn)
+        bw = max(C, key=lambda x: x.get('pnl') or 0); bl = min(C, key=lambda x: x.get('pnl') or 0)
         parts = sorted(by.items(), key=lambda x: -x[1])
         head = t(f"已平仓 **{n}** 笔：" + '、'.join(f'{k} {v} 笔' for k, v in parts)
-                 + f"。胜率 {win / n:.0%}，每笔平均收益 {pct(avg)}，盈亏比（盈利合计 ÷ 亏损合计，按收益率）{gains / losses:.2f}。持仓中 {len(T) - n} 笔。\n",
+                 + f"。胜率 {win / n:.0%}，每笔平均收益 {pct(avg)}，盈亏比（盈利合计 ÷ 亏损合计，按收益率）{gains / losses:.2f}。持仓中 {len(T) - n} 笔。\n\n"
+                 + f"已平仓盈亏合计 **{real:+,.0f}** 美元，持仓浮动盈亏 **{unreal:+,.0f}** 美元。单笔最多赚 {bw.get('pnl') or 0:+,.0f}（{name(bw['cn'], bw['s'])}，{bw['exit_date']}），最多亏 {bl.get('pnl') or 0:+,.0f}（{name(bl['cn'], bl['s'])}，{bl['exit_date']}）。盈亏已扣两边各 0.05% 的成本。\n",
                  f"**{n}** closed trades: " + ', '.join(f'{tr(k)} {v}' for k, v in parts)
-                 + f". Win rate {win / n:.0%}, average return per trade {pct(avg)}, profit factor (sum of gains / sum of losses, in returns) {gains / losses:.2f}. {len(T) - n} still open.\n")
+                 + f". Win rate {win / n:.0%}, average return per trade {pct(avg)}, profit factor (sum of gains / sum of losses, in returns) {gains / losses:.2f}. {len(T) - n} still open.\n\n"
+                 + f"Realised P&L **USD {real:+,.0f}**, unrealised on open lots **USD {unreal:+,.0f}**. Best trade {bw.get('pnl') or 0:+,.0f} ({name(bw['cn'], bw['s'])}, {bw['exit_date']}), worst {bl.get('pnl') or 0:+,.0f} ({name(bl['cn'], bl['s'])}, {bl['exit_date']}). P&L is after 0.05% costs on each side.\n")
     else: head = ''
-    rows = [[name(x['cn'], x['s']), x['fill_date'], x['buy'], x['shares'], tr(x['status']), x['exit_date'], x['exit'], pct(x['ret'])] for x in T]
-    return head + '\n' + table(t(['股票', '买入日', '买入价', '股数', '状态', '卖出日', '卖出价 / 现价', '收益'], ['Stock', 'Bought', 'Price', 'Shares', 'Status', 'Sold', 'Exit / last', 'Return']),
-                               rows, ['---', '---', '---:', '---:', '---', '---', '---:', '---:'])
+    pnl = lambda x: x['pnl'] if x.get('pnl') is not None else (x['exit'] - x['buy']) * x['shares']
+    rows = [[name(x['cn'], x['s']), x['fill_date'], x['buy'], x['shares'], tr(x['status']), x['exit_date'], x['exit'], pct(x['ret']), f"{pnl(x):+,.0f}"] for x in T]
+    return head + '\n' + table(t(['股票', '买入日', '买入价', '股数', '状态', '卖出日', '卖出价 / 现价', '收益', '盈亏（美元）'], ['Stock', 'Bought', 'Price', 'Shares', 'Status', 'Sold', 'Exit / last', 'Return', 'P&L (USD)']),
+                               rows, ['---', '---', '---:', '---:', '---', '---', '---:', '---:', '---:'])
 
 def macro():
     M, E = _j('macro'), _j('macro_events')

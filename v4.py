@@ -55,7 +55,7 @@ for k, _, label in VERS:
         px = float(fr[p.s].C.iloc[-1])
         positions.append(dict(id=f'{k}|{p.s}-{p.t.date()}', ver=k, s=p.s, cn=cn.get(p.s, p.s), fill_date=str(pd.Timestamp(p.fill_date).date()), buy=r2(p.buy),
                               shares=int(p.shares), cost=r2(p.cost), price=r2(px), value=r2(p.shares * px), weight=r4(p.shares * px / eq),
-                              ret=r4(px / p.buy - 1 - 0.001), tp=r2(p.tp), sl=r2(p.sl)))
+                              ret=r4(px / p.buy - 1 - 0.001), pnl=r2(p.shares * px * (1 - PF.COST) - float(p.cost)), tp=r2(p.tp), sl=r2(p.sl)))
     if len(Od) and 'rank' in Od:
         last = Od[(Od.t == Od.t.max()) & Od['rank'].notna() & (Od.get('shares', 0) > 0)]
         cur = pit.extend(PR, fr, asof)[-1]['picks'] if PR.get('pit_rule') else PR['picks']

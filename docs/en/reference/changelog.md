@@ -4,6 +4,9 @@ The Chinese changelog has the full detail; this is the English summary.
 
 ## 2026-12-03
 
+**P&L amount for every trade**
+- `trades.json` (report.py) and `v4_positions.json` (v4.py) gain `pnl` (USD after 0.05% costs on each side; realised for closed lots, at the latest close for open ones). The Trades page shows a P&L column, totals and the best / worst trade; the dashboard's trade and v4 position tables show it too.
+
 **Execution and price assumptions, data audit, security metadata (third external review)**
 - New simulation switches (defaults unchanged; v3 / v4 output byte-for-byte the same): `exec_prices: split` (fills, exits and marks on as-traded prices, cash dividends credited on ex-dates, dividends derived from the adjustment factor by `load.dividends`), `fill_day_exits`, `fill_buffer`, `stop_slip`, `apply_cash_spread`.
 - `configs/experiments/execution_check.yaml`: v3 / v4 under each assumption and all together. Training conclusions hold; v3's post-freeze result depends on one heavy MSFT position and is fragile, v4 is far more stable.

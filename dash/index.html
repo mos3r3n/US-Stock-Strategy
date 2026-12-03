@@ -126,7 +126,7 @@
       <h3>模拟盘交易记录</h3>
       <div class="wk-tablebox">
         <table class="wk-table" id="tradetab" data-source="trades" data-row-key="id">
-          <thead><tr><th data-field="s">代码</th><th data-field="cn" class="wk-l">名称</th><th data-field="fill_date">买入日</th><th data-field="buy">买入价</th><th data-field="shares">股数</th><th data-field="status" class="wk-l">状态</th><th data-field="exit_date">卖出日</th><th data-field="exit">卖出价/现价</th><th data-field="ret">收益</th></tr></thead><tbody></tbody>
+          <thead><tr><th data-field="s">代码</th><th data-field="cn" class="wk-l">名称</th><th data-field="fill_date">买入日</th><th data-field="buy">买入价</th><th data-field="shares">股数</th><th data-field="status" class="wk-l">状态</th><th data-field="exit_date">卖出日</th><th data-field="exit">卖出价/现价</th><th data-field="ret">收益</th><th data-field="pnl">盈亏（美元）</th></tr></thead><tbody></tbody>
         </table>
       </div>
     </div>
@@ -243,7 +243,7 @@
       <h3>各方案当前个股持仓</h3>
       <div class="wk-tablebox">
         <table class="wk-table" id="v4pos" data-source="v4_positions" data-row-key="id">
-          <thead><tr><th data-field="ver">方案</th><th data-field="s">代码</th><th data-field="cn" class="wk-l">名称</th><th data-field="fill_date">买入日</th><th data-field="buy">买入价</th><th data-field="shares">股数</th><th data-field="value">市值</th><th data-field="weight">占净值</th><th data-field="ret">收益</th><th data-field="tp">止盈价</th><th data-field="sl">止损价</th></tr></thead><tbody></tbody>
+          <thead><tr><th data-field="ver">方案</th><th data-field="s">代码</th><th data-field="cn" class="wk-l">名称</th><th data-field="fill_date">买入日</th><th data-field="buy">买入价</th><th data-field="shares">股数</th><th data-field="value">市值</th><th data-field="weight">占净值</th><th data-field="ret">收益</th><th data-field="pnl">浮动盈亏</th><th data-field="tp">止盈价</th><th data-field="sl">止损价</th></tr></thead><tbody></tbody>
         </table>
       </div>
     </div>
@@ -437,7 +437,7 @@ window.WK = (() => {
       for (const r of [...D.data].sort((a, b) => a.cat - b.cat)) row(pb, r.s, [[r.s], [r.cn, 'wk-l'], [r.catname, 'wk-l'], [r.status, 'wk-l'], [px(r.price)], [pct(r.wk), null, r.wk], [pct(r.m1), null, r.m1], [pct0(r.vol_ann)], [px(r.w_lo)], [px(r.w_hi)], [px(r.q_lo)], [px(r.q_hi)], [String(r.lots)], [usd(r.pos_value)]]);
     }
     const T = dash.data('trades'), tb = document.querySelector('#tradetab tbody'); tb.replaceChildren();
-    if (T.status === 'ok') for (const r of T.data) row(tb, r.id, [[r.s], [r.cn, 'wk-l'], [r.fill_date], [px(r.buy)], [String(r.shares)], [r.status, 'wk-l'], [r.exit_date], [px(r.exit)], [pct(r.ret), null, r.ret]]);
+    if (T.status === 'ok') for (const r of T.data) row(tb, r.id, [[r.s], [r.cn, 'wk-l'], [r.fill_date], [px(r.buy)], [String(r.shares)], [r.status, 'wk-l'], [r.exit_date], [px(r.exit)], [pct(r.ret), null, r.ret], [r.pnl == null ? '—' : (r.pnl > 0 ? '+' : '') + usd(r.pnl), null, r.pnl]]);
   });
 })();
 </script>
@@ -487,7 +487,7 @@ dash.calc('holdings', {
         [pct(r.train_cagr), null, r.train_cagr], [pct(r.train_maxdd)], [d3.format('.2f')(r.train_sharpe)]]);
     }
     const P = dash.data('v4_positions'), pb = document.querySelector('#v4pos tbody');
-    if (P.status === 'ok') { pb.replaceChildren(); for (const r of P.data) row(pb, r.id, [[NM[r.ver] || r.ver], [r.s], [r.cn, 'wk-l'], [r.fill_date], [px(r.buy)], [String(r.shares)], [usd(r.value)], [p1(r.weight)], [pct(r.ret), null, r.ret], [px(r.tp)], [px(r.sl)]]); }
+    if (P.status === 'ok') { pb.replaceChildren(); for (const r of P.data) row(pb, r.id, [[NM[r.ver] || r.ver], [r.s], [r.cn, 'wk-l'], [r.fill_date], [px(r.buy)], [String(r.shares)], [usd(r.value)], [p1(r.weight)], [pct(r.ret), null, r.ret], [r.pnl == null ? '—' : (r.pnl > 0 ? '+' : '') + usd(r.pnl), null, r.pnl], [px(r.tp)], [px(r.sl)]]); }
     const O = dash.data('v4_orders'), ob = document.querySelector('#v4ord tbody');
     if (O.status === 'ok') {
       ob.replaceChildren(); for (const r of O.data) row(ob, r.id, [[NM[r.ver] || r.ver], [String(r.rank)], [r.s], [r.cn, 'wk-l'], [px(r.buy)], [String(r.shares)], [usd(r.amount)], [px(r.tp)], [px(r.sl)]]);
