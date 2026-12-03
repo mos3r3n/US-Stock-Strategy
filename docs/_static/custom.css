@@ -1,0 +1,5 @@
+/* 表格数字等宽、窄屏可横向滚动 */
+article table.docutils { font-variant-numeric: tabular-nums; font-size: 0.86rem; }
+article .table-wrapper { overflow-x: auto; }
+article img[src$=".svg"] { background: #fff; border-radius: 6px; padding: 4px; width: 100%; }
+.callout-disclaimer { border-left: 3px solid #a86b12; padding-left: .8rem; color: var(--color-foreground-secondary); }

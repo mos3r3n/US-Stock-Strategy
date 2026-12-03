@@ -27,6 +27,11 @@ RULES={
  'rel12': lambda ctx,s,t: ctx['mom12'][s] - np.mean([ctx['mom12'][x] for x in ctx['cat_of'][s]]) < -0.20,
 }
 def simulate(fr, start, end, capital=90000.0, PR=None, rule='none', interest=True, select=None, weekly_k=None, monthly_max=None, slot_mult=None, spy_frac=None, regime=None, contribs=None):
+    """Simulate the policy PR day by day from start to end with `capital` dollars.
+
+    Returns (E, P, O): E = daily equity / invested / cash / park-ETF values (DataFrame indexed by date),
+    P = every filled lot (buy, shares, tp, sl, status, exit), O = every weekly decision per stock (status, rank, shares).
+    Optional policy switches: cap_single (max share of equity per stock at order time), per_cat (picks per category per week)."""
     PR=PR or live.PR; cap=PR.get('max_positions',3); rule=PR.get('exclude_rule',rule) if rule=='auto' else rule
     select=select or PR.get('select','all'); weekly_k=weekly_k or PR.get('weekly_k',99); monthly_max=monthly_max or PR.get('monthly_max',999)
     month_count={}
@@ -132,10 +137,12 @@ def simulate(fr, start, end, capital=90000.0, PR=None, rule='none', interest=Tru
     E.attrs['interest']=interest_total; E.attrs['contribs']=contrib_log; E.attrs['excluded']=excl_log
     return E,P,pd.DataFrame(orders)
 def stats(E, capital=90000.0):
+    """Total return, CAGR, annualised vol, max drawdown, average invested share, Sharpe (rf = 0) and interest earned."""
     r=E.equity.pct_change().dropna(); yrs=len(E)/252; tot=E.equity.iloc[-1]/capital-1
     return dict(total=tot,cagr=(1+tot)**(1/yrs)-1,vol=r.std()*np.sqrt(252),maxdd=(E.equity/E.equity.cummax()-1).min(),
                 util=(E.invested/E.equity).mean(),sharpe=r.mean()/r.std()*np.sqrt(252),interest=E.attrs.get('interest',0.0))
 def bench(fr, start, end, capital=90000.0, PR=None, kind='SPY'):
+    """Buy-and-hold benchmark equity: SPY, QQQ, or the representative stocks at inverse-vol weights."""
     PR=PR or live.PR; cal=fr['SPY'].index; cal=cal[(cal>=start)&(cal<=end)]
     if kind in ('SPY','QQQ'):
         p=fr[kind].C.reindex(cal); eq=capital*p/p.iloc[0]

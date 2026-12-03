@@ -67,18 +67,28 @@ tools/fill_fetch.py    生成可直接粘贴到浏览器控制台的 fetch 脚�
 tools/build_dashboard.py  生成本地离线仪表板 dashboard.html（Dashboard.command 双击即用）
 data/                  行情（2014-01 起）、财报日期、宏观数据缓存
 dash/                  仪表板数据（JSON）和页面模板 index.html
-docs/                  文档（下表）
+docs/                  Sphinx 文档站（index.md 首页结果、_ext/gen_results.py 生成表和图；用 tools/build_docs.py 构建）
 research/              研究记录（按日期）：v3 重训、v4 单股上限、v4 重新训练
 archive/               旧版本（v1、v2、v2b）与 2015–2025 重训流程
 ```
 
 ## 文档
 
+文档是一个 Sphinx 站点，首页直接显示最新结果和图表（每次构建都从项目数据重新生成）：
+
+```bash
+python3 -m pip install --user -r docs/requirements.txt   # 第一次
+python3 tools/build_docs.py --open                         # 生成 docs/_build/html 并打开
+```
+
+也可以在访达里双击 `Docs.command`（缺依赖会自动安装，然后构建并打开）。各页面的 Markdown 源文件在 GitHub 上也能直接读：
+
 | 文档 | 内容 |
 |---|---|
 | [docs/STRATEGY.md](docs/STRATEGY.md) | 规则全文、参数与 `policy.json` 字段对照、v4 各方案的差异 |
 | [docs/RESULTS.md](docs/RESULTS.md) | 训练期、封存期、v4 研究和重新训练的全部结果表 |
 | [docs/PIPELINE.md](docs/PIPELINE.md) | 数据来源、每日/每周流程、每个脚本的输入输出、仪表板数据集、风险提示种类 |
+| [docs/TRAINING.md](docs/TRAINING.md) | 训练框架 `python3 -m trainer` 与 YAML 配置 |
 | [docs/RESEARCH_LOG.md](docs/RESEARCH_LOG.md) | 版本演变（v1 → v4）、方法与防过拟合约定、已知弱点 |
 | [docs/CHANGELOG.md](docs/CHANGELOG.md) | 变更记录 |
 

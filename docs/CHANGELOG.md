@@ -2,6 +2,11 @@
 
 ## 2026-12-03
 
+**文档站（Sphinx）**
+- `docs/` 改为 Sphinx 项目（MyST 解析 Markdown，Furo 主题）：首页显示最新状态、v3 回测图表、v4 对照和研究方案对照，每次构建时由 `docs/_ext/gen_results.py` 从 `dash/*.json` 和 `research/compare_current/compare.csv` 重新生成；离线仪表板一并放进站点。
+- 新增“代码参考”页（autodoc：核心模块、`trainer`、工具），补了 `portfolio.simulate`、`stats`、`bench`、`load` 的文档字符串（不影响计算）。
+- 构建：`python3 tools/build_docs.py --open`，或双击 `Docs.command`。Sphinx 设置写在 `tools/build_docs.py` 里，不需要 `docs/conf.py`。
+
 **本地仪表板**
 - `tools/build_dashboard.py` 与 `Dashboard.command`：在 Mac 上离线查看同一份仪表板（单个 HTML 文件，或 `--serve` 本地服务）。
 - `dash/index.html` 同步为当前仪表板页面（含“v4 对照”页和“模拟盘当前持仓”表）。

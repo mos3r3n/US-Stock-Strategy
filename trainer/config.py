@@ -1,4 +1,4 @@
-"""读取实验 YAML：支持 `extends`（相对路径，可多层）做深合并，并检查必填项。"""
+"""读取实验 YAML：支持 ``extends`` 字段（相对路径，可多层）做深合并，并检查必填项。"""
 import copy, os
 try:
     import yaml

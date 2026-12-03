@@ -1,5 +1,6 @@
 import gzip, json, numpy as np, pandas as pd
 def load(path=None):
+    """Read data/us_prices.json.gz -> (meta, {symbol: DataFrame O H L C V Craw}, fetched). O/H/L/C are split- and dividend-adjusted; Craw is the raw close."""
     import os
     path = path or os.path.join(os.path.dirname(os.path.abspath(__file__)),'data','us_prices.json.gz')
     p = json.load(gzip.open(path))

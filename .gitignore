@@ -18,3 +18,9 @@ archive_*/dash/v2_orders.json
 
 # generated local dashboard (tools/build_dashboard.py)
 dashboard.html
+
+# generated docs site (tools/build_docs.py)
+docs/_build/
+docs/_generated/
+docs/_static/gen/
+docs/_static/dashboard.html

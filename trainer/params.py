@@ -1,7 +1,7 @@
 """按点分路径读写策略参数，并展开搜索选项。
 
-路径例子：`slot_mult`、`cap_single`、`exit_by_cat.2.tp_fixed`（类别键是字符串）。
-派生参数：`derive: {weekly_k: "4 * per_cat"}`，表达式只能引用参数名和 + - * / // ( ) 数字、min、max、round。"""
+路径例子：``slot_mult``、``cap_single``、``exit_by_cat.2.tp_fixed``（类别键是字符串）。
+派生参数：``derive: {weekly_k: "4 * per_cat"}``，表达式只能引用参数名和 + - * / // ( ) 数字、min、max、round。"""
 import ast, copy, itertools, json, math
 
 def get(P, path, default=None):
@@ -47,11 +47,16 @@ def fmt(v):
     return str(v)
 
 def options(step):
-    """把一个搜索步骤展开成 [(标签, {路径: 值})]。
+    """把一个搜索步骤展开成 ``[(标签, {路径: 值})]`` 列表。
+
     支持三种写法：
-      param: cap_single         + values: [null, 0.15]
-      grid: {slot_mult: [2, 3], spy_frac: [0, 0.5]}     （笛卡尔积）
-      options: [{label: 'A', set: {...}}, ...]             （逐个列出）"""
+
+    .. code-block:: yaml
+
+        - {name: 单个参数, param: cap_single, values: [null, 0.15]}
+        - {name: 笛卡尔积, grid: {slot_mult: [2, 3], spy_frac: [0, 0.5]}}
+        - {name: 逐个列出, options: [{label: A, set: {slot_mult: 2}}]}
+    """
     out = []
     if 'param' in step:
         for v in step['values']: out.append((fmt(v), {step['param']: v}))

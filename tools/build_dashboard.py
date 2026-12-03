@@ -1,11 +1,11 @@
-"""在 Mac 上离线查看仪表板：把 dash/index.html（与 Claude 仪表板同一份页面代码）、dash/*.json 数据、d3
-和一个小的运行时（模拟 Claude 仪表板的 dash.data / dash.onData 等接口）打包成一个独立的 HTML 文件。
+"""在 Mac 上离线查看仪表板：把 ``dash/index.html``（与 Claude 仪表板同一份页面代码）、``dash/*.json`` 数据、d3
+和一个小的运行时（模拟 Claude 仪表板的 ``dash.data`` / ``dash.onData`` 等接口）打包成一个独立的 HTML 文件::
 
     python3 tools/build_dashboard.py              # 生成 dashboard.html，双击或 open dashboard.html 打开
     python3 tools/build_dashboard.py --open       # 生成后用默认浏览器打开
     python3 tools/build_dashboard.py --serve 8765 # 本地服务：每次刷新页面都读取最新的 dash/*.json
 
-不联网、不上传任何东西；数据就是项目文件夹里的 dash/*.json（每日检查会写回最新版本）。"""
+不联网、不上传任何东西；数据就是项目文件夹里的 ``dash/*.json`` 文件（每日检查会写回最新版本）。"""
 import argparse, glob, http.server, json, os, subprocess, sys, webbrowser
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 D3 = os.path.join(ROOT, 'tools', 'vendor', 'd3.v7.9.0.min.js')

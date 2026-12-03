@@ -1,13 +1,14 @@
 """评分：对 role: score 的窗口取某个指标再汇总（mean / min / median），并检查约束。
-约束不满足时 score = -inf（候选被淘汰），结果表里记下原因。
+约束不满足时 score = -inf（候选被淘汰），结果表里记下原因。配置示例::
 
-objective:
-  metric: sharpe          # 任一指标：sharpe cagr maxdd vol total max_single …
-  aggregate: mean         # mean | min | median
-  constraints:            # 可选；每项对所有评分窗口检查
-    maxdd: {min: -0.22}   # 每个评分窗口最大回撤不深于 −22%
-    max_single: {max: 0.20}
-  penalty: {vol: 0.0}     # 可选：score -= 系数 × 评分窗口该指标的平均值"""
+  objective:
+    metric: sharpe          # 任一指标：sharpe cagr maxdd vol total max_single …
+    aggregate: mean         # mean | min | median
+    constraints:            # 可选；每项对所有评分窗口检查
+      maxdd: {min: -0.22}   # 每个评分窗口最大回撤不深于 −22%
+      max_single: {max: 0.20}
+    penalty: {vol: 0.0}     # 可选：score -= 系数 × 评分窗口该指标的平均值
+"""
 import numpy as np
 
 AGG = {'mean': np.mean, 'min': np.min, 'median': np.median}
