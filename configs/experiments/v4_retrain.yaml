@@ -1,0 +1,30 @@
+extends: ../base.yaml
+name: v4_retrain
+title: v4 重新训练（逐项搜索）
+description: |
+  复现 research/2026-12-03_v4_retrain/retrain.py：在 v3 上加入单股上限、每类只数后，逐项重选额度、闲置资金、
+  三类止盈止损、暂停规则与排序。评分 = 训练期三段平均夏普，没有风险约束。
+output_dir: research/runs/v4_retrain
+search:
+  mode: coordinate
+  steps:
+    - {name: 1 单股上限, param: cap_single, values: [null, 0.25, 0.20, 0.15, 0.12, 0.10]}
+    - {name: 2 每类每周只数, param: per_cat, values: [1, 2, 3]}
+    - name: 3 单笔额度与闲置资金
+      grid: {slot_mult: [1.5, 2.0, 3.0, 4.0], spy_frac: [0.0, 0.5, 1.0]}
+    - name: 4 科技类止盈止损
+      grid: {exit_by_cat.2.tp_fixed: [0.06, 0.08, 0.10, 0.12], exit_by_cat.2.sl_fixed: [0.04, 0.06, 0.08]}
+    - name: 5 半导体类止盈止损
+      grid: {exit_by_cat.3.tp_fixed: [0.08, 0.10, 0.12, 0.15], exit_by_cat.3.sl_fixed: [0.04, 0.06, 0.08]}
+    - name: 6 其余类止盈止损
+      grid: {tp_fixed: [0.08, 0.10, 0.12], sl_fixed: [0.06, 0.08, 0.10]}
+    - {name: 7 暂停规则, param: exclude_rule, values: [none, track52, track26, mom6, rel12]}
+    - {name: 8 排序, param: select, values: [rev, mom, fewest]}
+    - {name: 9 再查单股上限, param: cap_single, values: [null, 0.25, 0.20, 0.15, 0.12, 0.10]}
+    - name: 10 再查额度与闲置资金
+      grid: {slot_mult: [1.5, 2.0, 3.0, 4.0], spy_frac: [0.0, 0.5, 1.0]}
+result_label: v4R 重新训练
+result_policy:
+  name: policy-v4r
+  version: v4R-retrain
+  note: 训练期三段平均夏普逐项搜索（configs/experiments/v4_retrain.yaml）。研究版本，未启用。

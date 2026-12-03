@@ -1,0 +1,11 @@
+extends: ../base.yaml
+name: compare_current
+title: 现行策略与候选对照
+description: 不搜索，只把 compare 里的策略在全部窗口上跑一遍（python3 -m trainer eval ...）。
+output_dir: research/compare_current
+compare:
+  - {label: v3 现行, policy: policy.json}
+  - {label: v4A 单股≤15%, policy: policy_v4a.json}
+  - {label: v4C 单股≤10%·每类2只·×3, policy: policy_v4c.json}
+  - {label: v4R 重新训练（研究）, policy: research/2026-12-03_v4_retrain/policy_v4r.json}
+  - {label: v4L 风险约束重训（研究）, policy: research/runs/v4_retrain_lowrisk/policy_v4_retrain_lowrisk.json}

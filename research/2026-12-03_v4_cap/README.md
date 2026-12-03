@@ -4,8 +4,8 @@
 
 ## 在 Mac 上运行
 1. 打开“终端”，进入项目：`cd ~/AI-Learning/us_strategy`
-2. 检查依赖：`python3 -c "import pandas, numpy, scipy"`；报错就装：`python3 -m pip install --user pandas numpy scipy`（用 Anaconda 的话先 `conda activate`）
-3. 运行：`python3 research_v4_cap_2026-12-03/cap_test.py`
+2. 检查依赖：`python3 -m pip install --user -r requirements.txt`（用 Anaconda 的话先 `conda activate`）
+3. 运行：`python3 research/2026-12-03_v4_cap/cap_test.py`（也可用 `python3 -m trainer run configs/experiments/v4_cap_grid.yaml`，结果一致、更快）
    - 共 120 次模拟，云端约 6 分钟，M 芯片的 MacBook Air 大致相同（插电运行）。
    - 结果写到本目录 `results.csv`，终端最后打印按训练期三段平均夏普排序的表。
 4. 想改测试范围：编辑 `cap_test.py` 末尾的 `grid`（上限 capw、每类每周只数 percat、单笔倍数 slot_mult）。

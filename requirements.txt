@@ -1,0 +1,6 @@
+# Python 3.10+；Mac 上：python3 -m pip install --user -r requirements.txt
+pandas>=2.0
+numpy>=1.24
+pyyaml>=6.0        # trainer 的 YAML 配置
+# archive/ 里的旧研究脚本另外需要 scipy
+scipy>=1.10

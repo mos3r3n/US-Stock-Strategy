@@ -1,0 +1,144 @@
+base_policy: policy.json
+defaults:
+  per_cat: 1
+  cap_single: null
+settings:
+  capital: 90000
+  workers: 2
+  max_single_step: 5
+  report_all_windows: false
+windows:
+  train_2015_18:
+    start: '2015-01-02'
+    end: '2018-12-31'
+    role: score
+  train_2019_22:
+    start: '2019-01-02'
+    end: '2022-12-30'
+    role: score
+  train_2023_25:
+    start: '2023-01-03'
+    end: '2025-10-24'
+    role: score
+  train_full:
+    start: '2015-01-02'
+    end: '2025-10-24'
+    role: report
+  reference:
+    start: '2025-10-27'
+    end: '2026-12-02'
+    role: reference
+objective:
+  metric: sharpe
+  aggregate: mean
+  constraints:
+    maxdd:
+      min: -0.22
+    max_single:
+      max: 0.17
+search:
+  derive:
+    weekly_k: 4 * per_cat
+    monthly_max: 15 * per_cat
+  mode: coordinate
+  steps:
+  - name: 1 单股上限
+    param: cap_single
+    values:
+    - 0.15
+    - 0.12
+    - 0.1
+  - name: 2 每类每周只数
+    param: per_cat
+    values:
+    - 1
+    - 2
+    - 3
+  - name: 3 单笔额度与闲置资金
+    grid:
+      slot_mult:
+      - 1.5
+      - 2.0
+      - 3.0
+      - 4.0
+      spy_frac:
+      - 0.0
+      - 0.5
+  - name: 4 科技类止盈止损
+    grid:
+      exit_by_cat.2.tp_fixed:
+      - 0.06
+      - 0.08
+      - 0.1
+      - 0.12
+      exit_by_cat.2.sl_fixed:
+      - 0.04
+      - 0.06
+      - 0.08
+  - name: 5 半导体类止盈止损
+    grid:
+      exit_by_cat.3.tp_fixed:
+      - 0.08
+      - 0.1
+      - 0.12
+      - 0.15
+      exit_by_cat.3.sl_fixed:
+      - 0.04
+      - 0.06
+      - 0.08
+  - name: 6 其余类止盈止损
+    grid:
+      tp_fixed:
+      - 0.08
+      - 0.1
+      - 0.12
+      sl_fixed:
+      - 0.06
+      - 0.08
+      - 0.1
+  - name: 7 暂停规则
+    param: exclude_rule
+    values:
+    - none
+    - track52
+    - track26
+    - mom6
+    - rel12
+  - name: 8 排序
+    param: select
+    values:
+    - rev
+    - mom
+    - fewest
+  - name: 9 再查额度与闲置资金
+    grid:
+      slot_mult:
+      - 1.5
+      - 2.0
+      - 3.0
+      - 4.0
+      spy_frac:
+      - 0.0
+      - 0.5
+compare:
+- label: v3 现行
+  policy: policy.json
+- label: v4A 单股≤15%
+  policy: policy_v4a.json
+- label: v4C 单股≤10%·每类2只·×3
+  policy: policy_v4c.json
+name: v4_retrain_lowrisk
+title: v4 重新训练（风险约束版）
+description: '与 v4_retrain 相同的搜索步骤，但加了风险约束：每个训练子区间最大回撤不深于 −22%（v3 训练全段 −21.6%），
+
+  单股最高占比不超过 17%（上限 15% 在下单时检查，之后股价上涨可能略超）；闲置资金买 QQQ 的比例不超过 50%。
+
+  不满足约束的候选直接淘汰。
+
+  '
+output_dir: research/runs/v4_retrain_lowrisk
+result_label: v4L 风险约束重训
+result_policy:
+  name: policy-v4l
+  version: v4L-retrain-lowrisk
+  note: 带回撤与单股约束的逐项搜索（configs/experiments/v4_retrain_lowrisk.yaml）。研究版本，未启用。

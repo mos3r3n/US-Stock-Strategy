@@ -1,42 +1,81 @@
-# 美股策略（单一冻结版本）
+# 美股周度回调策略（US-Stock-Strategy）
 
-只保留一套策略：`policy.json`（2026-10 版，即之前的 v2b）。仪表板：https://claude.ai/artifact/81zFaje8gUwnx6W4TB5mq1
+用美股百强里 21 只代表股做“每周回调限价买入、固定止盈止损、最长持有一季”的规则化策略，配合 30% QQQ 长期仓。所有参数只用 2015-01 至 2025-10-24 的数据选出并冻结，之后只喂新行情，用 9 万美元模拟盘检验。
 
-## 策略一句话（2026-10-28 起：v3-QQQ）
-在大型科技（6 只）、半导体与AI硬件（6 只：应用材料、亚德诺、安费诺、美光、台积电、苹果）、经济周期三类的代表股里，每周挑本周跌得最多的（每类最多 1 只、每周最多 4 只），挂“收盘价减半个周波动率”的限价单；科技类止盈 +8% / 止损 −4%，半导体类 +12% / −4%，其余 +10% / −8%，最长持有 63 个交易日；同一只股票的多次推荐分开算（每批独立止盈止损，最多 3 批）。30% 资金长期持有 QQQ；闲置资金一半买 QQQ、一半留现金（moomoo 活期按 0.3% 计）。
-v3 的选股与止盈止损在 2015-01 至 2025-10-24 上训练；QQQ 和“一半现金”是用户偏好，未重新训练。上一版（v2b，SPY）参数见 policy_v2b_2026-10-27.json，研究过程见 research_v3_2026-10-28/。
+> 仅供研究参考，不构成投资建议。回测用今天的百强名单回溯，有幸存者偏差。
 
-## 数据与切分
-- 雅虎财经日线，2014-01 起（`data/us_prices.json.gz`）
-- 训练期 2015-01-01 至 2025-10-24：所有参数只在这段数据上选出并冻结
-- 封存期 2025-10-27 起：9 万美元模拟盘，只用新行情做输入
-- 名单是今天的百强，回溯有幸存者偏差
+仪表板（Claude 私有页面）：https://claude.ai/artifact/81zFaje8gUwnx6W4TB5mq1
 
-## 文件
-| 文件 | 作用 |
+## 当前状态（2026-12-03）
+
+| 版本 | 文件 | 角色 | 说明 |
+|---|---|---|---|
+| **v3-QQQ** | `policy.json` | **唯一在用的冻结策略** | 2025-10-27 起模拟盘 +14.2%，最大回撤 −8.7%（截至 2026-12-02） |
+| v4A | `policy_v4a.json` | 并行对照 | v3 + 单只股票 ≤ 净值 15% |
+| v4C | `policy_v4c.json` | 并行对照 | 单只股票 ≤ 10%、每类每周最多 2 只、单笔额度 ×3 |
+| v4R | `research/2026-12-03_v4_retrain/policy_v4r.json` | 研究，不运行 | 全面重新训练；训练期夏普更高但回撤更深，不建议使用 |
+
+v4A、v4C 的前向成绩从 **2026-12-04 收盘** 起算，之前的部分挑选时已看过，只作参考。详见 [docs/RESULTS.md](docs/RESULTS.md)。
+
+## 快速开始
+
+```bash
+cd ~/AI-Learning/us_strategy
+python3 -m pip install --user -r requirements.txt      # pandas、numpy（scipy 只有存档脚本用）
+
+# 1. 取最近几天行情：生成浏览器脚本，在雅虎财经页面的开发者控制台运行，会下载 us_prices_update.json.gz
+python3 tools/fill_fetch.py 7 > /tmp/fetch.js
+#    浏览器打开 https://query1.finance.yahoo.com/v8/finance/chart/SPY ，控制台粘贴 /tmp/fetch.js 运行
+
+# 2. 一次跑完：并入行情 → v3 报告 → v4 对照 → 风险检查 → 成交量与宏观
+bash run.sh ~/Downloads/us_prices_update.json.gz
+
+# 3. 复现研究（各约 6–10 分钟，MacBook Air 可以跑）
+python3 research/2026-12-03_v4_cap/cap_test.py
+python3 research/2026-12-03_v4_retrain/retrain.py
+```
+
+平时由两个 Claude 定时任务自动完成上面 1–2 步并更新仪表板：每日风险检查（周二至周五）和周一周报。见 [docs/PIPELINE.md](docs/PIPELINE.md)。
+
+## 目录
+
+```
+policy.json            v3 冻结参数（唯一在用）
+policy_v4a.json        v4A 候选（并行对照）
+policy_v4c.json        v4C 候选（并行对照）
+config.py load.py engine.py live.py portfolio.py   核心：读数据、波动率、买卖规则、组合模拟
+report.py              v3 报告 → dash/meta|market|picks|portfolio|trades|equity|stats.json
+v4.py                  v3/A/C 并行对照 → dash/v4_*.json
+daily_check.py         风险提示 → dash/alerts.json
+context.py             成交量与宏观（只作参考）→ dash/volume*|macro*.json，并追加提示
+merge.py               把行情增量并入 data/us_prices.json.gz
+fetch_recent.js        浏览器里拉雅虎日线（由定时任务或 tools/fill_fetch.py 填参数）
+fetch_macro.js         浏览器里取 FRED 宏观数据与 FOMC 日程（周一周报用）
+run.sh                 一次跑完全部步骤
+tools/fill_fetch.py    生成可直接粘贴到浏览器控制台的 fetch 脚本
+data/                  行情（2014-01 起）、财报日期、宏观数据缓存
+dash/                  仪表板数据（JSON）和页面模板 index.html
+docs/                  文档（下表）
+research/              研究记录（按日期）：v3 重训、v4 单股上限、v4 重新训练
+archive/               旧版本（v1、v2、v2b）与 2015–2025 重训流程
+```
+
+## 文档
+
+| 文档 | 内容 |
 |---|---|
-| policy.json | 冻结的全部参数（股票池、分类、代表股、波动率模型、分位数表、买卖与仓位规则） |
-| config.py | 从 policy.json 读训练期、冻结日、模拟盘起点 |
-| load.py / engine.py / live.py / portfolio.py | 读数据、波动率与区间、买卖规则、组合模拟 |
-| fetch_recent.js / merge.py | 在内置浏览器里拉最近几天行情，并入数据文件 |
-| report.py | 生成仪表板数据 dash/*.json（行情、代表股状态与下单、模拟盘、交易记录、回测曲线、训练期/封存期对比） |
-| real_account.py | 按持仓表 data/holdings.csv 和 data/account.json 的现金生成“真实账户”部分 |
-| daily_check.py | 收盘后风险检查，生成 dash/alerts.json |
-| fetch_macro.js | 在内置浏览器里取宏观数据：在 fred.stlouisfed.org 上运行生成 macro_fred.json（利率、通胀、就业序列和 CPI/非农/PCE 发布日），在美联储 FOMC 日程页上运行生成 macro_cal.json（议息日期），放到 data/ |
-| context.py | 成交量（量比、近5日量比）与宏观数据：生成 dash/volume*.json、dash/macro*.json，并在 alerts.json 追加“宏观发布临近”“放量下跌”提示；只作参考，策略不读这些数据 |
-| run.sh | 一次跑完：`bash run.sh <us_prices_update.json.gz>`（最后一步是 context.py） |
+| [docs/STRATEGY.md](docs/STRATEGY.md) | 规则全文、参数与 `policy.json` 字段对照、v4 各方案的差异 |
+| [docs/RESULTS.md](docs/RESULTS.md) | 训练期、封存期、v4 研究和重新训练的全部结果表 |
+| [docs/PIPELINE.md](docs/PIPELINE.md) | 数据来源、每日/每周流程、每个脚本的输入输出、仪表板数据集、风险提示种类 |
+| [docs/RESEARCH_LOG.md](docs/RESEARCH_LOG.md) | 版本演变（v1 → v4）、方法与防过拟合约定、已知弱点 |
+| [docs/CHANGELOG.md](docs/CHANGELOG.md) | 变更记录 |
 
-旧版本（v1、v2、v1b）、研究脚本和 2015–2025 重训流程都移到了 `archive_2026-10-27/`，以后细化策略时从 `archive_2026-10-27/retrain_2015/` 开始。
+## 隐私
 
-## 成交量与宏观数据（2026-11-05 加入，只作参考）
-- 成交量来自同一份雅虎日线；持仓里不在百强名单的股票（ARM、SKHY、GLD、TLT 等）的行情缓存在 data/extra_prices.json。
-- 宏观数据来自 FRED（圣路易斯联储）和美联储官网，每周一更新一次 data/macro_fred.json、data/macro_cal.json；每日检查用缓存的日程算“3 个交易日内发布”的提示。
-- 这些数据不进入任何买卖规则，policy.json 不变。
+真实账户资料（持仓、现金、挂单、券商导出）和读取它们的脚本已于 2026-12-03 删除。`.gitignore` 仍会挡住这些文件名，避免误传到 GitHub。
 
-## 已知弱点（以后可细化）
-- 长期仓全是 QQQ，科技集中度高；训练期最大回撤约 −22%（一半闲置现金降低了回撤，也降低了收益）
-- 美光、台积电这类单边上涨股票常被 −4% 止损洗出，策略吃不到主升段
-- 科技类止损很紧，近一年亏损暂停的股票多时，额度会集中到少数几只
-- 止损遇到跳空会以更差价格成交
+## 约定
 
-仅供研究参考，不构成投资建议。
+1. `policy.json` 冻结，任何参数改动都作为新版本（新文件）并行检验，不覆盖旧版本。
+2. 只用训练期（2015-01-02 至 2025-10-24）挑选参数，按三段训练子区间平均夏普评分；之后的数据只作检验。
+3. 成交量和宏观数据只作展示与提醒，不进入任何买卖规则。

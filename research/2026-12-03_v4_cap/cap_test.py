@@ -1,28 +1,18 @@
 """单股上限（v4 候选）研究脚本 —— 只读 policy.json，不改它。
-用法（在 us_strategy 目录里）：  python3 research_v4_cap_2026-12-03/cap_test.py
+用法（在 us_strategy 目录里）：  python3 research/2026-12-03_v4_cap/cap_test.py
 挑选只看训练期三段（2015–18、2019–22、2023–2025.10.24）平均夏普，和 v3 的挑选方法一致；
 封存期（2025-10-27 起）结果只作参考，不参与挑选。结果写到本目录 results.csv。"""
-import os, sys, copy, time, types, itertools
-HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
+import os, sys, copy, time
+HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = HERE
+while not os.path.exists(os.path.join(ROOT, 'policy.json')): ROOT = os.path.dirname(ROOT)   # project root, wherever this folder sits
 sys.path.insert(0, ROOT)
 import numpy as np, pandas as pd
 import warnings; warnings.filterwarnings('ignore')
 from load import load
 import live, portfolio as PF
 
-# 在内存里给 portfolio.simulate 加两个开关：PERCAT（每类每周最多几只）和 CAPW（单股占净值上限，按下单时计算）
-src = open(os.path.join(ROOT, 'portfolio.py')).read()
-a = "if select!='all' and catn[s] in usedc: continue"
-b = "r=live.track(d,day,sn[s],PRs); amt=min(slot,max(avail+spy_sh*float(spyC.asof(day))*(1-COST),0)); sh=int(amt//r['buy'])"
-assert a in src and b in src, 'portfolio.py 已变化，脚本需要更新'
-src = src.replace(a, "if select!='all' and sum(1 for x in chosen if catn[x]==catn[s])>=PERCAT: continue")
-src = src.replace(b, """r=live.track(d,day,sn[s],PRs); amt=min(slot,max(avail+spy_sh*float(spyC.asof(day))*(1-COST),0))
-                if CAPW<1:
-                    pxs=float(spyC.asof(day)); eqnow=cash+(spy_sh+core_sh)*pxs+sum(p['shares']*float(C[p['s']].asof(day)) for p in openp)
-                    expo=sum(p['shares']*float(C[s].asof(day)) for p in openp if p['s']==s)+sum(o['cost'] for o in pending if o['s']==s)+sum(v['amt'] for k,v in reserved.items() if k[0]==s)
-                    amt=min(amt,max(CAPW*eqnow-expo,0))
-                sh=int(amt//r['buy'])""")
-M = types.ModuleType('pf_v4'); M.__dict__.update(PERCAT=1, CAPW=1.0); exec(compile(src, 'pf_v4', 'exec'), M.__dict__)
+# 单股上限 cap_single 与每类每周只数 per_cat 已是 portfolio.py 的正式开关（policy.json 里没有，v3 不受影响）
+import portfolio as M
 
 m, fr, _ = load(os.path.join(ROOT, 'data', 'us_prices.json.gz')); PR0 = live.PR
 SEGS = {'训练1 2015-18': ('2015-01-02', '2018-12-31'), '训练2 2019-22': ('2019-01-01', '2022-12-31'),
@@ -38,7 +28,7 @@ def maxw(P, E):
     return out
 
 def run(seg, capw, percat, slot_mult):
-    M.CAPW, M.PERCAT = capw, percat; PR = copy.deepcopy(PR0); PR['slot_mult'] = slot_mult
+    PR = copy.deepcopy(PR0); PR['slot_mult'] = slot_mult; PR['cap_single'] = capw if capw < 1 else None; PR['per_cat'] = percat
     a, b = SEGS[seg]
     E, P, O = M.simulate(fr, pd.Timestamp(a), pd.Timestamp(b), capital=90000.0, PR=PR, rule=PR['exclude_rule'],
                          select=PR['select'], weekly_k=PR['weekly_k'] * percat, monthly_max=PR['monthly_max'] * percat)

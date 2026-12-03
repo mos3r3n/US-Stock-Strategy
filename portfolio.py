@@ -30,6 +30,7 @@ def simulate(fr, start, end, capital=90000.0, PR=None, rule='none', interest=Tru
     PR=PR or live.PR; cap=PR.get('max_positions',3); rule=PR.get('exclude_rule',rule) if rule=='auto' else rule
     select=select or PR.get('select','all'); weekly_k=weekly_k or PR.get('weekly_k',99); monthly_max=monthly_max or PR.get('monthly_max',999)
     month_count={}
+    per_cat=int(PR.get('per_cat',1)); cap_single=PR.get('cap_single')   # v4 switches; absent in v3 = unchanged
     slot_mult=slot_mult if slot_mult is not None else PR.get('slot_mult',1.0); spy_frac=spy_frac if spy_frac is not None else PR.get('spy_frac',0.0); regime=regime or PR.get('regime','none')
     park=PR.get('park','SPY'); spyC=fr[park].C.reindex(fr['SPY'].index).ffill(); spyMA=fr['SPY'].C.rolling(200).mean(); spy_sh=0.0; core_sh=0.0; sleeve=PR.get('spy_sleeve',0.0) if PR.get('cat_weight') else 0.0
     reps=sum(PR['picks'].values(),[]); catn={s:c for c,pk in PR['picks'].items() for s in pk}; cat_of={s:pk for pk in PR['picks'].values() for s in pk}
@@ -86,7 +87,7 @@ def simulate(fr, start, end, capital=90000.0, PR=None, rule='none', interest=Tru
             chosen=[]; usedc=set()
             for sc,s,n_open in elig:
                 if len(chosen)>=min(weekly_k,left): break
-                if select!='all' and catn[s] in usedc: continue
+                if select!='all' and sum(1 for x in chosen if catn[x]==catn[s])>=per_cat: continue
                 chosen.append(s); usedc.add(catn[s])
             for sc,s,n_open in elig:
                 if s not in chosen: orders.append(dict(s=s,t=day,status='本周未入选')); continue
@@ -94,7 +95,12 @@ def simulate(fr, start, end, capital=90000.0, PR=None, rule='none', interest=Tru
                 slot=capital*w[s]/cap*slot_mult
                 if regime=='half' and float(fr['SPY'].C.asof(day))<float(spyMA.asof(day)): slot*=0.5
                 PRs={**PR,**PR['exit_by_cat'][catn[s]]} if catn[s] in PR.get('exit_by_cat',{}) else PR
-                r=live.track(d,day,sn[s],PRs); amt=min(slot,max(avail+spy_sh*float(spyC.asof(day))*(1-COST),0)); sh=int(amt//r['buy'])
+                r=live.track(d,day,sn[s],PRs); amt=min(slot,max(avail+spy_sh*float(spyC.asof(day))*(1-COST),0))
+                if cap_single:   # v4: one stock (open + pending + reserved + this order) <= cap_single x current equity
+                    pxs=float(spyC.asof(day)); eqnow=cash+(spy_sh+core_sh)*pxs+sum(p['shares']*float(C[p['s']].asof(day)) for p in openp)
+                    expo=sum(p['shares']*float(C[s].asof(day)) for p in openp if p['s']==s)+sum(o['cost'] for o in pending if o['s']==s)+sum(v['amt'] for k,v in reserved.items() if k[0]==s)
+                    amt=min(amt,max(cap_single*eqnow-expo,0))
+                sh=int(amt//r['buy'])
                 orders.append(dict(s=s,t=day,status=r['status'],buy=r['buy'],shares=sh,slot=slot,rank=chosen.index(s)+1))
                 if sh==0: continue
                 month_count[mk]=month_count.get(mk,0)+1

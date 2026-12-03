@@ -1,0 +1,35 @@
+# 变更记录
+
+## 2026-12-03
+
+**整理与文档**
+- 目录重排：研究归入 `research/`（按日期），旧版本归入 `archive/`。日常运行的脚本留在根目录不动（定时任务按这些路径取文件）。
+- 新文档：`README.md`、`docs/STRATEGY.md`、`docs/RESULTS.md`、`docs/PIPELINE.md`、`docs/TRAINING.md`、`docs/RESEARCH_LOG.md`、本文件。
+- 新增 `requirements.txt`，以及 `tools/fill_fetch.py`（生成可在浏览器控制台运行的取行情脚本）。
+
+**训练框架 `trainer/`（YAML 配置）**
+- `python3 -m trainer run|eval|show <config.yaml>`：窗口、评分、约束、搜索空间都写在 `configs/` 里，支持继承、网格 / 逐项搜索、派生参数、并行和缓存。
+- 用它重跑了单股上限网格和 v4 重新训练，结果与原始脚本逐项一致；重训用时约 4 分钟，原脚本约 9 分钟（2 核并行加缓存）。
+- 新实验 `v4_retrain_lowrisk.yaml`：带回撤与单股约束的重新训练（研究）。
+
+**策略与运行**
+- `portfolio.py` 增加两个开关 `cap_single`（单股上限）、`per_cat`（每类每周只数）。`policy.json` 没有这两项，v3 输出与之前逐字节相同。
+- 新增 v4 候选 `policy_v4a.json`、`policy_v4c.json` 与 `v4.py`（并行对照，前向从 2026-12-04 收盘起算）；仪表板新增“v4 对照”页。
+- `daily_check.py`：删去真实账户相关检查；“买单遇财报”改为读 v3 本周推荐（`dash/picks.json`）。此前它读的是已经删除的真实账户买单，因此一直不会触发。
+- `run.sh`：删去真实账户步骤，加入 `v4.py`。
+- 仪表板“下单与持仓”页新增“模拟盘当前持仓”表。
+
+**隐私**
+- 删除持仓、现金、挂单、券商导出数据，以及 `real_account.py`、`real_policy.py`、`my_trades.py`、`update_lots.py`、`tools/` 下的 moomoo 工具；`.gitignore` 继续挡住这些文件名。
+
+## 2026-11-10
+- 真实账户暂停显示（用户要求）。
+
+## 2026-11-05
+- 加入成交量与宏观数据（`context.py`、`fetch_macro.js`），只作展示与提醒。
+
+## 2026-10-28
+- v3-QQQ 成为唯一在用的冻结策略（`policy.json`）。
+
+## 2026-10-27
+- 2015–2025 重新训练（v1b / v2b），训练期截至 2025-10-24，之后封存；模拟盘从 2025-10-27 开始。

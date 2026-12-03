@@ -1,0 +1,35 @@
+# 所有实验共用的设置。实验文件用 `extends: ../base.yaml` 继承，再覆盖需要改的部分。
+# 日期可写 YYYY-MM-DD，或 cutoff / paper_start（取策略里的值）/ latest（数据最后一天）。
+
+base_policy: policy.json          # 起点策略（相对项目根目录）；只读，从不改写
+
+defaults:                         # 策略文件里缺失时补上的默认值（v3 没有这两项）
+  per_cat: 1                      # 每类每周最多选几只
+  cap_single: null                # 单股上限（占净值比例），null = 不限
+
+settings:
+  capital: 90000
+  workers: 0                      # 并行进程数；0 = CPU 核数 − 1，1 = 不并行
+  max_single_step: 5              # 统计“单股最高占比”时每隔几个交易日检查一次
+  report_all_windows: false       # true = 每个候选都跑全部窗口（慢），false = 只跑评分窗口
+
+windows:                          # role: score 参与评分；report / reference 只出现在对照表
+  train_2015_18: {start: 2015-01-02, end: 2018-12-31, role: score}
+  train_2019_22: {start: 2019-01-02, end: 2022-12-30, role: score}
+  train_2023_25: {start: 2023-01-03, end: cutoff,     role: score}
+  train_full:    {start: 2015-01-02, end: cutoff,     role: report}
+  reference:     {start: paper_start, end: latest,    role: reference}   # 冻结后的数据，已被看过
+
+objective:
+  metric: sharpe                  # 指标：sharpe cagr vol maxdd total max_single util trades
+  aggregate: mean                 # 评分窗口之间怎么汇总：mean | min | median
+
+search:
+  derive:                         # 每个候选都会重算的派生参数
+    weekly_k: 4 * per_cat
+    monthly_max: 15 * per_cat
+
+compare:                          # 对照表里一起列出的策略
+  - {label: v3 现行, policy: policy.json}
+  - {label: v4A 单股≤15%, policy: policy_v4a.json}
+  - {label: v4C 单股≤10%·每类2只·×3, policy: policy_v4c.json}

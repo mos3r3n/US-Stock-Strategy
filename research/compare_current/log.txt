@@ -1,0 +1,2 @@
+窗口：train_2015_18 2015-01-02～2018-12-31（score）；train_2019_22 2019-01-02～2022-12-30（score）；train_2023_25 2023-01-03～2025-10-24（score）；train_full 2015-01-02～2025-10-24（report）；reference 2025-10-27～2026-12-02（reference）
+完成，用时 36 秒，结果在 research/compare_current/

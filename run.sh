@@ -1,18 +1,13 @@
 #!/bin/bash
-# Refresh everything for the single policy: merge new prices -> report -> real account -> risk check.
-# usage: bash run.sh <us_prices_update.json.gz>
+# One-shot refresh after new prices arrive (used by the daily check and the weekly report).
+#   usage: bash run.sh <us_prices_update.json.gz>
+# merge new prices -> v3 report -> v4 comparison -> risk check -> market context. No parameter is fitted.
 set -e
 cd "$(dirname "$0")"
-python3 merge.py "$1"
-# keep each real lot's low/high since purchase current (needs data/lots_market.json)
-if [ -f data/lots_market.json ]; then python3 update_lots.py "$1"; fi
-python3 report.py
-if [ -f data/holdings.csv ] && [ -f data/account.json ]; then python3 real_account.py; fi
-# my trading evaluation (needs data/moomoo_exports/fills_*.csv)
-if ls data/moomoo_exports/fills_*.csv >/dev/null 2>&1; then python3 my_trades.py; fi
-# real account under the policy (needs data/lots_market.json, refreshed from Yahoo)
-if [ -f data/lots_market.json ] && [ -f data/holdings.csv ]; then python3 real_policy.py > /dev/null; fi
-# risk check last, so it can read the lot-by-lot plan
-python3 daily_check.py "$1"
-# market context for the dashboard (volume, macro; display and reminders only, never read by the strategy)
+python3 merge.py "$1"            # append the Yahoo update to data/us_prices.json.gz
+python3 report.py                # v3 (policy.json): picks, paper portfolio, trades, backtest -> dash/*.json
+# v4 candidates A and C run in parallel with v3 for comparison only; v3 stays the frozen policy
+python3 v4.py || echo "WARNING: v4.py failed (v4 comparison not updated)"
+python3 daily_check.py "$1"      # risk alerts -> dash/alerts.json
+# volume and macro context: display and reminders only, never read by the strategy
 python3 context.py "$1" || echo "WARNING: context.py failed (volume/macro not updated)"

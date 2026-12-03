@@ -1,0 +1,52 @@
+base_policy: policy.json
+defaults:
+  per_cat: 1
+  cap_single: null
+settings:
+  capital: 90000
+  workers: 2
+  max_single_step: 5
+  report_all_windows: false
+windows:
+  train_2015_18:
+    start: '2015-01-02'
+    end: '2018-12-31'
+    role: score
+  train_2019_22:
+    start: '2019-01-02'
+    end: '2022-12-30'
+    role: score
+  train_2023_25:
+    start: '2023-01-03'
+    end: '2025-10-24'
+    role: score
+  train_full:
+    start: '2015-01-02'
+    end: '2025-10-24'
+    role: report
+  reference:
+    start: '2025-10-27'
+    end: '2026-12-02'
+    role: reference
+objective:
+  metric: sharpe
+  aggregate: mean
+search:
+  derive:
+    weekly_k: 4 * per_cat
+    monthly_max: 15 * per_cat
+compare:
+- label: v3 现行
+  policy: policy.json
+- label: v4A 单股≤15%
+  policy: policy_v4a.json
+- label: v4C 单股≤10%·每类2只·×3
+  policy: policy_v4c.json
+- label: v4R 重新训练（研究）
+  policy: research/2026-12-03_v4_retrain/policy_v4r.json
+- label: v4L 风险约束重训（研究）
+  policy: research/runs/v4_retrain_lowrisk/policy_v4_retrain_lowrisk.json
+name: compare_current
+title: 现行策略与候选对照
+description: 不搜索，只把 compare 里的策略在全部窗口上跑一遍（python3 -m trainer eval ...）。
+output_dir: research/compare_current
