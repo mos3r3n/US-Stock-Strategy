@@ -8,6 +8,16 @@
 - `tools/docs_autobuild.sh`：可选的 macOS 后台任务，监视 `dash/meta.json`，每日数据写回后自动重建文档。
 - `run.sh` 末尾：本机装了 Sphinx 时顺带重建文档（定时任务的云端环境没有 Sphinx，会自动跳过）。
 
+**时点代表股（point-in-time）**
+- `portfolio.py` 支持 `picks_schedule`（按日期切换的代表股名单）：每次决策只给当时名单里的股票下新单，已有持仓照常走完。默认不启用，v3 输出不变。
+- `research/2026-12-03_pit/pit_universe.py` 生成每年名单与 4 个研究策略文件；`configs/experiments/pit_compare.yaml` 对照；时点版 v3 / v4C 加入交互曲线和对照表。
+
+**数据与股票池审计**
+- `research/2026-12-03_data_audit/`：行情完整性、异常跳动、复权因子检查；用原始价格重放全部交易；查明股票池与代表股的选择时间和规则。结论写进“研究记录”的已知弱点。
+
+**文档：实验结果自动收集**
+- “研究过程”页的实验表格自动收集 `research/runs/` 下所有 `exp_*` 实验（同名加 `_v3` / `_v4a` / `_v4c` 的归为一组），新增实验只要写 YAML、运行、重建文档。步骤见“训练框架”页。
+
 **研究：每日下单 + 短持有期 + 个股趋势过滤**
 - `portfolio.py` 增加研究开关 `trend_ma`、`trend_band`（默认关闭，v3 输出不变）；实验 `configs/experiments/exp_daily2.yaml`：全部不如每周决策，不采用。
 

@@ -53,6 +53,12 @@ def simulate(fr, start, end, capital=90000.0, PR=None, rule='none', interest=Tru
     slot_mult=slot_mult if slot_mult is not None else PR.get('slot_mult',1.0); spy_frac=spy_frac if spy_frac is not None else PR.get('spy_frac',0.0); regime=regime or PR.get('regime','none')
     park=PR.get('park','SPY'); spyC=fr[park].C.reindex(fr['SPY'].index).ffill(); spyMA=fr['SPY'].C.rolling(200).mean(); spy_sh=0.0; core_sh=0.0; sleeve=PR.get('spy_sleeve',0.0) if PR.get('cat_weight') else 0.0
     reps=sum(PR['picks'].values(),[]); catn={s:c for c,pk in PR['picks'].items() for s in pk}; cat_of={s:pk for pk in PR['picks'].values() for s in pk}
+    # point-in-time universe (research): PR['picks_schedule'] = [{'from': 'YYYY-MM-DD', 'picks': {cat: [..]}}, ...].
+    # At each decision only the representatives valid on that date can get new orders; open lots run to their exit as usual.
+    sched=sorted(PR.get('picks_schedule') or [], key=lambda e: e['from'])
+    if sched:
+        reps=list(dict.fromkeys(s for e in sched for pk in e['picks'].values() for s in pk))
+        catn={s:c for e in sched for c,pk in e['picks'].items() for s in pk}
     sig={s:live.sigma_at(fr[s],PR.get('sigma_key')) for s in reps}
     cal=fr['SPY'].index; cal=cal[(cal>=start)&(cal<=end)]
     daily=PR.get('decision','weekly')=='daily'     # research switch: decide every trading day instead of each week's last day
@@ -87,15 +93,19 @@ def simulate(fr, start, end, capital=90000.0, PR=None, rule='none', interest=Tru
         # expire unfilled reservations
         for k in [k for k,v in reserved.items() if v['until']<=day]: reserved.pop(k)
         if day in dec:
+            if sched:
+                cur=[e for e in sched if pd.Timestamp(e['from'])<=day]; cur=(cur[-1] if cur else sched[0])['picks']
+                PRd={**PR,'picks':cur}; reps_now=sum(cur.values(),[]); cat_of={s:pk for pk in cur.values() for s in pk}
+            else: PRd=PR; reps_now=reps
             ctx=dict(closed=closed,cat_of=cat_of,
-                     mom={s:float(C[s].asof(day)/C[s].asof(day-pd.Timedelta(days=182))-1) for s in reps},
-                     mom12={s:float(C[s].asof(day)/C[s].asof(day-pd.Timedelta(days=365))-1) for s in reps})
-            ex={s for s in reps if RULES[rule](ctx,s,day)}
+                     mom={s:float(C[s].asof(day)/C[s].asof(day-pd.Timedelta(days=182))-1) for s in reps_now},
+                     mom12={s:float(C[s].asof(day)/C[s].asof(day-pd.Timedelta(days=365))-1) for s in reps_now})
+            ex={s for s in reps_now if RULES[rule](ctx,s,day)}
             excl_log.append((day,sorted(ex)))
-            sn={s:float(sig[s].asof(day)) for s in reps}; w=weights(sn,PR,ex)
+            sn={s:float(sig[s].asof(day)) for s in reps_now}; w=weights(sn,PRd,ex)
             avail=cash-sum(v['amt'] for v in reserved.values())
             elig=[]
-            for s in reps:
+            for s in reps_now:
                 d=fr[s]
                 if day not in d.index or not np.isfinite(sn[s]): continue
                 if cat_share(PR,catn[s])<=0: orders.append(dict(s=s,t=day,status='不交易·改用SPY')); continue
@@ -144,7 +154,7 @@ def simulate(fr, start, end, capital=90000.0, PR=None, rule='none', interest=Tru
                 if o['fill_date']<=day: pending.remove(o); cash-=cost; openp.append(o)
             # park idle cash in SPY: keep reserved orders + one week of new orders in cash
             if spy_frac>0:
-                px_=float(spyC.asof(day)); avg_slot=capital/len(reps)/cap*slot_mult
+                px_=float(spyC.asof(day)); avg_slot=capital/len(reps_now)/cap*slot_mult
                 keep=sum(v['amt'] for v in reserved.values())+sum(o['cost'] for o in pending)+weekly_k*avg_slot
                 tot=cash+spy_sh*px_; target=spy_frac*max(tot-keep,0); diff=target-spy_sh*px_
                 if abs(diff)>500:

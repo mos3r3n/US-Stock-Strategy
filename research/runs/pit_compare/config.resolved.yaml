@@ -1,0 +1,64 @@
+base_policy: policy.json
+defaults:
+  per_cat: 1
+  cap_single: null
+settings:
+  capital: 90000
+  workers: 2
+  max_single_step: 5
+  report_all_windows: false
+windows:
+  train_2015_18:
+    start: '2015-01-02'
+    end: '2018-12-31'
+    role: score
+  train_2019_22:
+    start: '2019-01-02'
+    end: '2022-12-30'
+    role: score
+  train_2023_25:
+    start: '2023-01-03'
+    end: '2025-10-24'
+    role: score
+  train_full:
+    start: '2015-01-02'
+    end: '2025-10-24'
+    role: report
+  reference:
+    start: '2025-10-27'
+    end: '2026-12-02'
+    role: reference
+objective:
+  metric: sharpe_rf
+  aggregate: mean
+search:
+  derive:
+    weekly_k: 4 * per_cat
+    monthly_max: 15 * per_cat
+compare:
+- id: v3
+  label: v3 固定代表股
+  policy: policy.json
+- id: v3M
+  label: v3 · 时点规则 M（市值）
+  policy: research/2026-12-03_pit/policy_v3_pitM.json
+- id: v3S
+  label: v3 · 时点规则 S（打分）
+  policy: research/2026-12-03_pit/policy_v3_pitS.json
+- id: v4C
+  label: v4C 固定代表股
+  policy: policy_v4c.json
+- id: v4CM
+  label: v4C · 时点规则 M（市值）
+  policy: research/2026-12-03_pit/policy_v4c_pitM.json
+- id: v4CS
+  label: v4C · 时点规则 S（打分）
+  policy: research/2026-12-03_pit/policy_v4c_pitS.json
+name: pit_compare
+title: 时点代表股 vs 固定代表股
+description: '代表股每年按当时可见的数据重选（规则 M：类内时点市值最大；规则 S：原打分法的时点版），不剔除、不人工增删，
+
+  与固定的 21 只对比，量化“2025 年事后选股”带来的偏差。股票池仍是今天的市值前 100，这部分偏差没有修正。
+
+  '
+output_dir: research/runs/pit_compare

@@ -1,0 +1,15 @@
+extends: ../base.yaml
+name: pit_compare
+title: 时点代表股 vs 固定代表股
+description: |
+  代表股每年按当时可见的数据重选（规则 M：类内时点市值最大；规则 S：原打分法的时点版），不剔除、不人工增删，
+  与固定的 21 只对比，量化“2025 年事后选股”带来的偏差。股票池仍是今天的市值前 100，这部分偏差没有修正。
+output_dir: research/runs/pit_compare
+settings: {max_single_step: 5}
+compare:
+  - {id: v3, label: v3 固定代表股, policy: policy.json}
+  - {id: v3M, label: v3 · 时点规则 M（市值）, policy: research/2026-12-03_pit/policy_v3_pitM.json}
+  - {id: v3S, label: v3 · 时点规则 S（打分）, policy: research/2026-12-03_pit/policy_v3_pitS.json}
+  - {id: v4C, label: v4C 固定代表股, policy: policy_v4c.json}
+  - {id: v4CM, label: v4C · 时点规则 M（市值）, policy: research/2026-12-03_pit/policy_v4c_pitM.json}
+  - {id: v4CS, label: v4C · 时点规则 S（打分）, policy: research/2026-12-03_pit/policy_v4c_pitS.json}

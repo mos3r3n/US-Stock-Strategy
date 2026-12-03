@@ -1,6 +1,6 @@
 # v4 重新训练（风险约束版）
 
-生成：2026-12-03 13:29　配置：`configs/experiments/v4_retrain_lowrisk.yaml`
+生成：2026-12-03 15:17　配置：`configs/experiments/v4_retrain_lowrisk.yaml`
 
 与 v4_retrain 相同的搜索步骤，但加了风险约束：每个训练子区间最大回撤不深于 −22%（v3 训练全段 −21.6%），
 单股最高占比不超过 17%（上限 15% 在下单时检查，之后股价上涨可能略超）；闲置资金买 QQQ 的比例不超过 50%。

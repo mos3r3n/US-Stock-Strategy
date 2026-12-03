@@ -4,7 +4,7 @@ defaults:
   cap_single: null
 settings:
   capital: 90000
-  workers: 2
+  workers: 4
   max_single_step: 5
   report_all_windows: false
 windows:
@@ -121,11 +121,14 @@ search:
       - 0.0
       - 0.5
 compare:
-- label: v3 现行
+- id: v3
+  label: v3 现行
   policy: policy.json
-- label: v4A 单股≤15%
+- id: v4A
+  label: v4A 单股≤15%
   policy: policy_v4a.json
-- label: v4C 单股≤10%·每类2只·×3
+- id: v4C
+  label: v4C 单股≤10%·每类2只·×3
   policy: policy_v4c.json
 name: v4_retrain_lowrisk
 title: v4 重新训练（风险约束版）

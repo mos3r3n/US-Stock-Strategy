@@ -1,6 +1,6 @@
 # 同一研究，以 v3 为基础
 
-生成：2026-12-03 14:37　配置：`configs/experiments/exp_daily_v3.yaml`
+生成：2026-12-03 15:01　配置：`configs/experiments/exp_daily_v3.yaml`
 
 每天收盘后都检查一次，但只在某只代表股“近 5 个交易日按波动率折算的跌幅”超过门槛时才挂限价单（min_z，例如 −1 表示跌了 1 倍周波动率）；
 每天最多选 day_k 只，每周、每月的总量上限不变（weekly_k、monthly_max）。entry_window 是限价单有效的交易日数，限价 = 收盘价 × exp(−0.5·σ·√天数)。

@@ -113,6 +113,17 @@ compare:                       # 对照表（全部窗口都跑）
 
 `picks`（代表股）和 `cats`（分类）也能改，但改了就要重新做分类与代表股选择（见 `archive/`），不建议在这里直接改。
 
+## 把新实验加到网站上
+
+不需要改任何代码，四步：
+
+1. 复制一个现有实验，例如 `cp configs/experiments/exp_regime.yaml configs/experiments/exp_myidea.yaml`。文件名必须以 `exp_` 开头。
+2. 改里面的 `name`（与文件名相同）、`title`、`description`、`output_dir: research/runs/exp_myidea` 和 `search` 里的选项。保留 `settings: {report_all_windows: true}`，网站表格才会有训练全段和参考期的年化、回撤列。第一个选项写成“现行做法”（`set: {}`），网站上的“较第一行”就以它为基准。
+3. 运行：`python3 -m trainer run configs/experiments/exp_myidea.yaml --workers 4`。想在另一个基础上再测一次，再建一个 `exp_myidea_v3.yaml`，内容只写 `extends: exp_myidea.yaml`、`name`、`base_policy: policy.json`、`output_dir: research/runs/exp_myidea_v3`，同组结果会排在一起。
+4. 重建文档：双击 `Docs.command`，或 `python3 tools/build_docs.py --open`。新实验会出现在“结果 → 研究过程 → 实验结果”里。
+
+不想显示某个实验，在它的 YAML 里加一行 `docs: false`。想让不以 `exp_` 开头的实验也显示，加 `docs: true`。结论文字（采用或不采用、原因）是手写的，写在 `docs/results/research.md`。
+
 ## 3. 现有实验
 
 | 配置 | 方式 | 说明 | 输出 |

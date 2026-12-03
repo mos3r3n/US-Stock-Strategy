@@ -183,34 +183,68 @@ def attribution():
     write('attribution.md', table(['区间', '来源', '盈亏（美元）', '占比'], [[a['window'], a['part'], num(a['pnl']), '—' if a['share'] is None else f"{a['share']:.0%}"] for a in A],
                                   ['---', '---', '---:', '---:']))
 
-EXPS = [('exp_regime', '大盘环境过滤', [('v4C', ''), ('v3', '_v3')]),
-        ('exp_trailing', '移动止盈 / 涨后止损上移', [('v4C', ''), ('v3', '_v3')]),
-        ('exp_trailing_robust', '涨后止损移到成本：触发点稳健性', [('v4C', ''), ('v4A', '_v4a')]),
-        ('exp_volstop', '按波动率止损', [('v4C', ''), ('v3', '_v3')]),
-        ('exp_daily', '每周决策改为每日检查、按门槛下单', [('v4C', ''), ('v3', '_v3')]),
-        ('exp_daily2', '每日下单 + 短持有期 + 个股趋势过滤', [('v4C', '')])]
+BASE_LABEL = {'policy.json': 'v3', 'policy_v4a.json': 'v4A', 'policy_v4c.json': 'v4C'}
+SUFFIXES = ('_v3', '_v4a', '_v4c')
 
 def experiments():
-    """三项重测：每个实验在 v4C 和 v3 两个基础上的结果（训练期三段扣无风险夏普平均 = 评分；参考期只看）。"""
-    import pandas as pd
+    """自动收集 research/runs/ 下所有实验，生成“研究过程”页的结果表。
+
+    规则：目录名以 ``exp_`` 开头的都会出现（YAML 里写 ``docs: false`` 可隐藏，写 ``docs: true`` 可让别的名字也出现）。
+    同名加 ``_v3`` / ``_v4a`` / ``_v4c`` 后缀的实验归为一组（同一个改动换个基础再测），组标题取主实验 YAML 的 ``title``，
+    说明取 ``description``。排列顺序按主实验的运行时间。新增实验只要写 YAML、运行 trainer、再重建文档，不用改代码。"""
+    import glob, pandas as pd, yaml
+    runs = {}
+    for d in sorted(glob.glob(os.path.join(ROOT, 'research', 'runs', '*'))):
+        name = os.path.basename(d); sel = os.path.join(d, 'selection.csv'); cfgp = os.path.join(d, 'config.resolved.yaml')
+        if not (os.path.exists(sel) and os.path.exists(cfgp)): continue
+        cfg = yaml.safe_load(open(cfgp, encoding='utf-8')) or {}
+        show = cfg.get('docs', name.startswith('exp_'))
+        if not show: continue
+        key = name
+        for suf in SUFFIXES:
+            if name.endswith(suf): key = name[: -len(suf)]
+        runs.setdefault(key, []).append((name, cfg, sel, os.path.getmtime(sel)))
+    if not runs: return write('experiments.md', '_还没有实验结果。_\n')
+    order = sorted(runs, key=lambda k: min(r[3] for r in runs[k]))
     out = []
-    for e, title, bases in EXPS:
-        out.append(f'### {title}\n')
-        for base, suffix in bases:
-            p = os.path.join(ROOT, 'research', 'runs', e + suffix, 'selection.csv')
-            if not os.path.exists(p): out.append(f'_{base} 基础：还没有结果（`python3 -m trainer run configs/experiments/{e}{suffix}.yaml`）。_\n'); continue
-            S = pd.read_csv(p); best = S.score.idxmax(); base_row = S.iloc[0]
+    for key in order:
+        group = sorted(runs[key], key=lambda r: (r[0] != key, r[0]))   # 主实验在前
+        main = group[0][1]
+        out.append(f"### {main.get('title', key).split('（')[0]}\n")
+        if main.get('description'): out.append(' '.join(str(main['description']).split()) + '\n')
+        out.append(f"配置：`configs/experiments/{key}.yaml`；结果：" + '、'.join(f'`research/runs/{n}/`' for n, *_ in group) + '。\n')
+        for name, cfg, sel, _ in group:
+            S = pd.read_csv(sel); best = S.score.idxmax(); base_row = S.iloc[0]
+            has_ref = 'cagr|reference' in S.columns
             rows = []
             for i, r in S.iterrows():
-                rows.append([('**' + r.option + '**') if i == best else r.option, f'{r.score:.2f}', f"{r.score - base_row.score:+.2f}",
-                             pct(r['cagr|train_full'], False), pct(r['maxdd|train_full'], False), f"{r['sharpe_rf|train_full']:.2f}",
-                             pct(r['cagr|reference'], False), pct(r['maxdd|reference'], False)])
-            out.append(f'以 **{base}** 为基础（第一行是现行做法）：\n')
-            out.append(table(['方案', '评分', '较现行', '训练年化', '训练回撤', '训练夏普（扣无风险）', '参考期年化', '参考期回撤'], rows,
-                             ['---'] + ['---:'] * 7))
+                row = [('**' + r.option + '**') if i == best else r.option, f'{r.score:.2f}', f"{r.score - base_row.score:+.2f}"]
+                if 'cagr|train_full' in S.columns:
+                    row += [pct(r['cagr|train_full'], False), pct(r['maxdd|train_full'], False)]
+                    row += [f"{r['sharpe_rf|train_full']:.2f}" if 'sharpe_rf|train_full' in S.columns else '—']
+                if has_ref: row += [pct(r['cagr|reference'], False), pct(r['maxdd|reference'], False)]
+                rows.append(row)
+            head = ['方案', '评分', '较第一行']
+            if 'cagr|train_full' in S.columns: head += ['训练年化', '训练回撤', '训练夏普（扣无风险）']
+            if has_ref: head += ['参考期年化', '参考期回撤']
+            base = BASE_LABEL.get(cfg.get('base_policy'), cfg.get('base_policy'))
+            metric = (cfg.get('objective') or {}).get('metric', 'sharpe')
+            out.append(f'以 **{base}** 为基础（第一行是现行做法；评分 = 评分窗口 {metric} 的平均，加粗为最高）：\n')
+            out.append(table(head, rows, ['---'] + ['---:'] * (len(head) - 1)))
     write('experiments.md', '\n'.join(out))
 
 WLAB = {'train_2015_18': '2015–18', 'train_2019_22': '2019–22', 'train_2023_25': '2023–25.10', 'train_full': '训练全段', 'reference': '参考期*'}
+
+def pit():
+    p = os.path.join(ROOT, 'research', 'runs', 'pit_compare', 'compare.csv')
+    if not os.path.exists(p): return write('pit.md', '_没有 research/runs/pit_compare/compare.csv。_\n')
+    import pandas as pd
+    C = pd.read_csv(p); order = list(dict.fromkeys(C.variant))
+    T = C[C.window == 'train_full'].set_index('variant').reindex(order); R = C[C.window == 'reference'].set_index('variant').reindex(order)
+    S = C.pivot(index='variant', columns='window', values='sharpe_rf').reindex(index=order)
+    rows = [[i, pct(T.cagr[i], False), pct(T.maxdd[i], False), f'{T.sharpe_rf[i]:.2f}', pct(T.alpha_qqq[i]),
+             ' / '.join(f'{S.loc[i, w]:.2f}' for w in ['train_2015_18', 'train_2019_22', 'train_2023_25']), pct(R.cagr[i], False)] for i in order]
+    write('pit.md', table(['方案', '训练年化', '训练回撤', '训练夏普（扣无风险）', '年化 α（对 QQQ）', '三段夏普', '参考期年化'], rows))
 
 def compare():
     p = os.path.join(ROOT, 'research', 'compare_current', 'compare.csv')
@@ -277,7 +311,7 @@ def assets():
 
 def generate(app=None):
     for f in (kpis, market, alerts, v4, v4_orders, orders, holdings, picks_all, trades, macro, macro_chart, volume,
-              v3_stats, attribution, experiments, compare, capgrid, policy_diff, assets):
+              v3_stats, attribution, experiments, pit, compare, capgrid, policy_diff, assets):
         try: f()
         except Exception as e: print(f'[gen_results] {f.__name__} 失败：{e}')
 
