@@ -4,6 +4,11 @@ The Chinese changelog has the full detail; this is the English summary.
 
 ## 2026-12-03
 
+**Representative refresh study (user question: renew quarterly, by 6- or 12-month performance)**
+- `usstrat/pit.py` gains research options (absent in `pit_rule` = the old rule M; v4's lists are identical): `freq` (Y yearly / H half-yearly / Q quarterly), `rank` (`mcap`, or `ret126` / `ret252` / `ret252_21` = past 6 months / 12 months / 12 months skipping the last one) and `pool` (first the pool x N largest caps of the category, then the best performers). Each list uses only prices before its date. `trainer/schema.py` documents the new parameters.
+- `configs/experiments/rep_refresh.yaml`: v3, v4 and eight refresh variants; results in `research/runs/rep_refresh/`.
+- Result: **not adopted, v4 unchanged**. Re-picking by return swings from window to window (quarterly + 12-month return: excess Sharpe 1.14 in 2015-18 but 0.58 in 2019-22). The best three-window averages are yearly + 12-month return (1.19) and quarterly + 12-1 month return (1.17), only slightly above v4 (1.11), and both are clearly worse in the sealed reference period (Sharpe 0.25 / 0.32 against 1.27 for v4). Quarterly refresh by market cap does not lift the worst window either. The universe is the 2025-10 top 100, which already leans toward names that kept growing and helps return-ranking in particular, so small training-period leads are not reliable.
+
 **P&L amount for every trade**
 - `trades.json` (report.py) and `v4_positions.json` (v4.py) gain `pnl` (USD after 0.05% costs on each side; realised for closed lots, at the latest close for open ones). The Trades page shows a P&L column, totals and the best / worst trade; the dashboard's trade and v4 position tables show it too.
 

@@ -15,6 +15,7 @@
 | 2026-12-03 | Point-in-time representatives | Representatives re-picked every year by market cap at the time to measure selection bias: most of v3's alpha came from hindsight | `pit.py`, `research/2026-12-03_pit/`, `research/runs/pit_compare/` |
 | 2026-12-03 | **v4** | v4C's sizing + point-in-time picks, not retrained; with point-in-time picks the grid still ranks it near the top. Runs in full alongside v3; forward record from 2026-12-04. Formerly v4M; other v4 variants deleted | `policy_v4.json`, `research/runs/pit_cap_grid/` |
 | 2026-12-03 | Validation layer | Walk-forward: picking parameters adds nothing out of sample; PBO (vs 70/30) about 44%; Deflated Sharpe vs 70/30 not significant; four-factor + QQQ alpha of v4 about 2.8% (t ≈ 2.7), point-in-time v3 not significant | `research/2026-12-03_validation/` |
+| 2026-12-03 | Representative refresh study | Quarterly / half-yearly / yearly re-picks by market cap or past 6 / 12-month return: unstable across windows, worse in the sealed reference period; not adopted, v4 unchanged | `configs/experiments/rep_refresh.yaml`, `research/runs/rep_refresh/` |
 
 ## 2. Methods
 
@@ -52,6 +53,6 @@ Data after 2025-10-27 appeared after v3 was chosen, so v3's results there are tr
 | `research/2026-12-03_data_audit/` | price quality, raw-price replay, how the universe and representatives were chosen |
 | `research/2026-12-03_validation/` | walk-forward, PBO, Deflated Sharpe, delisting scenarios, Carhart attribution (`validate.py`) |
 | `research/2026-12-03_pit/` | point-in-time representatives: writes `policy_v4.json` and v3's point-in-time version (`pit_universe.py`), yearly lists |
-| `research/runs/` | `trainer` results from the YAML configs: `v4_cap_grid`, `pit_compare`, `pit_cap_grid` |
+| `research/runs/` | `trainer` results from the YAML configs: `v4_cap_grid`, `pit_compare`, `pit_cap_grid`, `rep_refresh` |
 | `research/compare_current/` | v3 / v4 on five windows |
 | `archive/` | all scripts and parameters of v1, v2, v2b and the 2015–2025 retraining pipeline (`retrain_2015/`) |

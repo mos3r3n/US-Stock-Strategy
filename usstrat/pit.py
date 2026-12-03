@@ -73,6 +73,9 @@ def picks_at(fr, rule, cats, D):
 
 
 def schedule(fr, rule, cats, dates):
+    """Lists for ``dates`` (timestamps), or for the first trading day of each year when given plain years."""
+    dates = [first_day(fr['SPY'].index, d) if isinstance(d, int) else d for d in dates]
+    dates = [D for D in dates if D is not None]
     return [{'from': str(D.date()), 'picks': picks_at(fr, rule, cats, D)} for D in dates]
 
 

@@ -15,6 +15,7 @@
 | 2026-12-03 | 时点代表股 | 每年按当时市值重选代表股，量化选择偏差：v3 的 α 大部分来自事后选股 | `pit.py`、`research/2026-12-03_pit/`、`research/runs/pit_compare/` |
 | 2026-12-03 | **v4** | v4C 的仓位规则 + 时点选股，未重新训练；时点选股下重跑网格，参数仍在前列。与 v3 同时完整运行，前向从 2026-12-04 起算。曾名 v4M；其它 v4 方案已删除 | `policy_v4.json`、`research/runs/pit_cap_grid/` |
 | 2026-12-03 | 验证层 | walk-forward：挑参数没有样本外好处；PBO（相对 70/30）约 44%；Deflated Sharpe 相对 70/30 不显著；加 QQQ 的四因子归因中 v4 α ≈ 2.8%（t ≈ 2.7），时点选股的 v3 不显著 | `research/2026-12-03_validation/` |
+| 2026-12-03 | 代表股更新频率研究 | 每季度 / 每半年 / 每年，按市值或过去 6 / 12 个月涨幅换名单：窗口间忽好忽坏，冻结后参考期更差；不采用，v4 不变 | `configs/experiments/rep_refresh.yaml`，`research/runs/rep_refresh/` |
 
 ## 2. 方法约定
 
