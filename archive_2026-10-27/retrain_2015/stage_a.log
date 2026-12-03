@@ -1,0 +1,83 @@
+H                   5      21       63    rank
+sig    by                                     
+gk+252 trend   43.546  85.773  145.417   1.000
+ew+252 trend   43.547  85.897  145.916   2.333
+gk+252 global  43.670  85.909  145.565   4.000
+       cat     43.667  85.984  146.116   5.000
+mix3   trend   43.625  86.190  147.054   5.667
+ew+252 global  43.687  86.026  146.082   6.000
+       cat     43.683  86.112  146.660   6.667
+gk+252 s       43.654  86.351  148.827   7.667
+ew+252 s       43.665  86.490  149.419   9.000
+mix3   global  43.775  86.323  147.222   9.333
+       cat     43.770  86.409  147.793  10.000
+       s       43.746  86.826  150.608  11.333
+ew94   trend   44.233  88.555  152.522  13.000
+       global  44.251  88.590  152.916  14.667
+v63    trend   44.542  88.564  153.011  15.333
+ew94   cat     44.244  88.661  153.503  15.667
+v63    global  44.688  88.719  153.140  17.333
+       cat     44.678  88.802  153.677  18.000
+ew94   s       44.330  89.503  156.520  18.333
+v63    s       44.781  89.251  157.172  19.667
+model choice {'sig': 'gk+252', 'best_overall': ['gk+252', 'trend'], 'note': 'freeze uses one global quantile table; best global sigma model by mean rank of walk-forward pinball loss'}
+90  0.667
+GOOGL Communication Services Internet Content & Information    0.650      2.564      0.072  0.646
+ ADBE             Technology         Software - Application    0.687      0.885      0.079  0.521
+ NFLX Communication Services                  Entertainment    0.539      2.016      0.064  0.479
+ META Communication Services Internet Content & Information    0.571      4.188      0.078  0.458
+
+== cat 3: picks ['AMAT', 'ADI', 'APH']
+   s     sector                            industry  central  dollarvol  calib_err  score
+AMAT Technology Semiconductor Equipment & Materials    0.830      0.583      0.066  0.792
+ ADI Technology                      Semiconductors    0.777      0.350      0.059  0.694
+KLAC Technology Semiconductor Equipment & Materials    0.801      0.248      0.068  0.681
+LRCX Technology Semiconductor Equipment & Materials    0.829      0.536      0.076  0.653
+  MU Technology                      Semiconductors    0.699      1.102      0.072  0.625
+NVDA Technology                      Semiconductors    0.734      3.919      0.089  0.597
+AVGO Technology                      Semiconductors    0.716      0.831      0.074  0.583
+ APH Technology               Electronic Components    0.777      0.138      0.075  0.556
+
+== cat 4: picks ['V', 'HD', 'KO']
+    s             sector                  industry  central  dollarvol  calib_err  score
+    V Financial Services           Credit Services    0.768      1.226      0.073  0.872
+   HD  Consumer Cyclical   Home Improvement Retail    0.730      0.914      0.061  0.858
+   MA Financial Services           Credit Services    0.778      0.867      0.073  0.845
+BRK-B Financial Services   Insurance - Diversified    0.735      0.942      0.076  0.764
+   KO Consumer Defensive Beverages - Non-Alcoholic    0.733      0.681      0.071  0.757
+  SYK         Healthcare           Medical Devices    0.759      0.245      0.061  0.750
+  BLK Financial Services          Asset Management    0.756      0.340      0.070  0.730
+  LOW  Consumer Cyclical   Home Improvement Retail    0.691      0.514      0.063  0.716
+
+== cat 5: picks ['JPM', 'CAT', 'CVX']
+  s             sector                            industry  central  dollarvol  calib_err  score
+JPM Financial Services                 Banks - Diversified    0.866      1.435      0.072  0.852
+BAC Financial Services                 Banks - Diversified    0.854      1.548      0.072  0.807
+ MS Financial Services                     Capital Markets    0.839      0.532      0.066  0.739
+  C Financial Services                 Banks - Diversified    0.862      0.987      0.082  0.705
+ GS Financial Services                     Capital Markets    0.848      0.710      0.073  0.682
+WFC Financial Services                 Banks - Diversified    0.807      0.958      0.071  0.659
+CAT        Industrials Farm & Heavy Construction Machinery    0.726      0.574      0.064  0.659
+ PH        Industrials      Specialty Industrial Machinery    0.828      0.200      0.064  0.648
+
+   a    b   c   fill   mean     sr    win    ptp    psl    pto
+0.50 1.00 3.0 0.5147 0.0361 0.2785 0.6689 0.3940 0.0254 0.5806
+0.50 1.00 2.5 0.5147 0.0354 0.2734 0.6674 0.3936 0.0397 0.5667
+0.50 0.75 3.0 0.5147 0.0320 0.2732 0.7011 0.5463 0.0236 0.4301
+0.50 1.25 3.0 0.5147 0.0373 0.2722 0.6531 0.2630 0.0264 0.7106
+0.50 1.50 3.0 0.5147 0.0381 0.2697 0.6476 0.1646 0.0271 0.8083
+0.50 0.75 2.5 0.5147 0.0313 0.2674 0.6996 0.5456 0.0375 0.4169
+0.50 1.25 2.5 0.5147 0.0366 0.2672 0.6515 0.2627 0.0413 0.6961
+0.25 1.00 3.0 0.7124 0.0344 0.2661 0.6601 0.3793 0.0240 0.5966
+0.50 2.00 3.0 0.5147 0.0384 0.2656 0.6443 0.0568 0.0277 0.9155
+0.50 1.50 2.5 0.5147 0.0373 0.2646 0.6459 0.1644 0.0422 0.7934
+fold   a   b   c  test_sr  test_mean
+2019 0.5 1.0 3.0   0.4897     0.0476
+2020 0.5 1.0 3.0   0.1820     0.0404
+2021 0.5 1.0 3.0   0.5695     0.0537
+2022 0.5 1.0 3.0  -0.0760    -0.0116
+2023 0.5 1.0 3.0   0.3572     0.0410
+2024 0.5 1.0 3.0   0.4430     0.0497
+2025 0.5 1.0 3.0   0.4268     0.0590
+picks {'4': ['V', 'HD', 'KO'], '1': ['AMGN', 'TMO', 'ABT'], '2': ['AMZN', 'MSFT', 'GOOGL'], '5': ['JPM', 'CAT', 'CVX'], '3': ['AMAT', 'ADI', 'APH']}
+A,B,C 0.5 1.0 3.0

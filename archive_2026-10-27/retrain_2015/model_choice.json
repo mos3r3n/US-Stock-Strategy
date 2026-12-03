@@ -1,0 +1,1 @@
+{"sig": "gk+252", "best_overall": ["gk+252", "trend"], "note": "freeze uses one global quantile table; best global sigma model by mean rank of walk-forward pinball loss"}

@@ -1,0 +1,17 @@
+# macOS / Python
+.DS_Store
+__pycache__/
+*.pyc
+
+# Real-account data: never commit (holdings, cash, orders, fills)
+data/holdings.csv
+data/holdings_meta.json
+data/account.json
+data/open_orders.csv
+data/lots_market.json
+data/moomoo_exports/
+dash/real_*
+dash/my_*
+archive_*/real_*
+archive_*/dash/real_*
+archive_*/dash/v2_orders.json

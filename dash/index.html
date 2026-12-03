@@ -1,0 +1,701 @@
+<style>
+.wk { font-family: var(--font-anthropic-sans); display: flex; flex-direction: column; gap: var(--cds-gap-lg); }
+.wk-head { display: flex; flex-direction: column; gap: var(--cds-gap-xs); }
+.wk-title { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); margin: 0; text-wrap: balance; }
+.wk-lede { font-size: var(--cds-font-size-body); margin: 0; max-width: 70ch; line-height: 1.55; }
+.wk-sub { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); margin: 0; }
+.wk-tabs { display: flex; flex-wrap: wrap; gap: var(--cds-gap-xs); border-bottom: 1px solid var(--color-border-line); }
+.wk-tab { font: inherit; font-size: var(--cds-font-size-body); background: none; border: 0; border-bottom: 2px solid transparent; padding: var(--cds-pad-sm) var(--cds-pad-md); color: var(--color-fg-muted); cursor: pointer; }
+.wk-tab[aria-selected="true"] { color: var(--color-fg); border-bottom-color: var(--color-fg); }
+.wk-tab:focus-visible { outline: 2px solid var(--color-fg); outline-offset: 2px; }
+.wk-page { display: flex; flex-direction: column; gap: var(--cds-gap-lg); }
+.wk-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: var(--cds-gap-md); }
+.wk-grid-wide { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: var(--cds-gap-md); }
+.wk-card { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); display: flex; flex-direction: column; gap: var(--cds-gap-sm); min-width: 0; }
+.wk-card h3 { margin: 0; font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); text-wrap: balance; }
+.wk-card .wk-note { margin: 0; color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); line-height: 1.5; }
+.wk-big { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); font-variant-numeric: tabular-nums; }
+.wk-mid { font-size: var(--cds-font-size-heading); }
+.wk-kvbox { display: flex; flex-direction: column; gap: var(--cds-gap-xs); min-width: 0; }
+.wk-kv { display: grid; grid-template-columns: auto 1fr; gap: var(--cds-gap-xs) var(--cds-gap-md); font-size: var(--cds-font-size-caption); font-variant-numeric: tabular-nums; }
+.wk-kv dt { color: var(--color-fg-muted); }
+.wk-kv dd { margin: 0; text-align: right; }
+.wk-sec { margin: 0; font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); }
+.wk-up { color: var(--color-ok); } .wk-dn { color: var(--color-bad); }
+.wk-tablebox { overflow-x: auto; max-width: 100%; }
+.wk-table { border-collapse: collapse; width: 100%; font-size: var(--cds-font-size-caption); font-variant-numeric: tabular-nums; }
+.wk-table th, .wk-table td { padding: var(--cds-pad-xs) var(--cds-pad-sm); border-bottom: 1px solid var(--color-border-line); text-align: right; white-space: nowrap; }
+.wk-table th { color: var(--color-fg-muted); font-weight: var(--cds-font-weight-medium); position: sticky; top: 0; background: var(--color-panel); }
+.wk-table th:first-child, .wk-table td:first-child, .wk-table .wk-l { text-align: left; }
+.wk-table tr.wk-grp td { color: var(--color-fg-muted); font-weight: var(--cds-font-weight-medium); text-align: left; padding-top: var(--cds-pad-md); }
+.wk-pill { display: inline-block; padding: 0 var(--cds-pad-xs); border-radius: 999px; border: 1px solid var(--color-border-line); }
+.wk-pill.ok { color: var(--color-ok); } .wk-pill.bad { color: var(--color-bad); } .wk-pill.warn { color: var(--color-warn); }
+.wk-chartbox { position: relative; min-height: 380px; }
+.wk-tip { position: absolute; background: var(--cds-surface-popover); border: 1px solid var(--cds-border); border-radius: var(--cds-radius); box-shadow: var(--cds-shadow-popover); padding: var(--cds-pad-xs) var(--cds-pad-sm); font-size: var(--cds-font-size-caption); pointer-events: none; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.wk-tip .wk-tipd { color: var(--cds-text-secondary); }
+.wk-ctl { display: flex; flex-wrap: wrap; gap: var(--cds-gap-sm); align-items: center; font-size: var(--cds-font-size-caption); }
+.wk-ctl select { font: inherit; padding: var(--cds-pad-xs) var(--cds-pad-sm); border-radius: var(--cds-radius); border: 1px solid var(--color-border-line); background: var(--color-bg); color: var(--color-fg); }
+.wk-prose { max-width: 72ch; line-height: 1.65; font-size: var(--cds-font-size-body); display: flex; flex-direction: column; gap: var(--cds-gap-sm); }
+.wk-prose p, .wk-prose ol, .wk-prose ul { margin: 0; }
+.wk-prose li { margin-block: var(--cds-gap-xs); }
+.wk-warn { border-left: 3px solid var(--color-warn); padding-left: var(--cds-pad-md); }
+[data-dash-source-state=empty] { color: transparent; }
+[data-dash-source-state=refreshing] { opacity: .5; transition: opacity var(--cds-dur-slow); }
+.wk-seg { font: inherit; font-size: var(--cds-font-size-caption); padding: var(--cds-pad-xs) var(--cds-pad-sm); border-radius: var(--cds-radius); border: 1px solid var(--color-border-line); background: var(--color-bg); color: var(--color-fg-muted); cursor: pointer; }
+.wk-seg[aria-pressed="true"] { color: var(--color-fg); border-color: var(--color-fg); }
+.wk-ctl input[type=date] { font: inherit; padding: var(--cds-pad-xs) var(--cds-pad-sm); border-radius: var(--cds-radius); border: 1px solid var(--color-border-line); background: var(--color-bg); color: var(--color-fg); }
+#alerttab td:last-child { white-space: normal; min-width: 16rem; text-align: left; }
+#realorders td:last-child { white-space: normal; min-width: 14rem; }
+#reallots td:nth-last-child(-n+2), #realactions td:last-child { white-space: normal; min-width: 12rem; }
+#macroev td:nth-child(3) { white-space: normal; min-width: 12rem; text-align: left; }
+#voltab td:last-child { white-space: normal; text-align: left; }
+.wk-mgrp { display: flex; flex-direction: column; gap: var(--cds-gap-sm); }
+.wk-mgrp h4 { margin: 0; font-size: var(--cds-font-size-body); font-weight: var(--cds-font-weight-medium); color: var(--color-fg-muted); }
+.wk-mtile { background: var(--color-bg); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-md); display: flex; flex-direction: column; gap: var(--cds-gap-xs); min-width: 0; }
+.wk-mtile .wk-big { font-size: var(--cds-font-size-title); }
+.wk-legend { display: flex; flex-wrap: wrap; gap: var(--cds-gap-md); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.wk-legend i { display: inline-block; width: 0.75rem; height: 2px; vertical-align: middle; margin-right: var(--cds-gap-xs); }
+</style>
+<div class="wk">
+  <header class="wk-head">
+    <h1 class="wk-title" id="top">美股策略周报</h1>
+    <p class="wk-lede" id="lede">—</p>
+    <p class="wk-sub">策略：<span data-source="meta" data-field="name" data-row="0">—</span>。数据截至 <span data-source="meta" data-field="asof" data-row="0">—</span> 美东收盘。参数只用 <span data-source="meta" data-field="cutoff" data-row="0">—</span> 及以前的数据选出并冻结，之后只用新行情做输入。仅供研究参考，不构成投资建议。</p>
+  </header>
+
+  <nav class="wk-tabs" role="tablist" aria-label="报告分页">
+    <button class="wk-tab" role="tab" id="tab-overview" data-page="overview" aria-selected="true">概览</button>
+    <button class="wk-tab" role="tab" id="tab-orders" data-page="orders" aria-selected="false">下单与持仓</button>
+    <button class="wk-tab" role="tab" id="tab-real" data-page="real" aria-selected="false">真实账户</button>
+    <button class="wk-tab" role="tab" id="tab-mine" data-page="mine" aria-selected="false">我的交易</button>
+    <button class="wk-tab" role="tab" id="tab-test" data-page="test" aria-selected="false">回测</button>
+    <button class="wk-tab" role="tab" id="tab-macro" data-page="macro" aria-selected="false">宏观与成交量</button>
+    <button class="wk-tab" role="tab" id="tab-rules" data-page="rules" aria-selected="false">规则</button>
+  </nav>
+
+  <section class="wk-page" id="overview" data-pagebody="overview">
+    <div class="wk-card" id="alerts-card">
+      <h3>最新风险提示（<span data-source="alerts" data-field="asof" data-row="0">—</span> 收盘后）</h3>
+      <p class="wk-note">每个美股交易日收盘后检查：大盘单日急跌或跌破200日线、VIX 飙升、模拟盘成交与止盈止损、真实持仓急跌或跌破止损参考、财报临近、FOMC/CPI/非农/PCE 在 3 个交易日内发布、持仓或代表股放量（20 日均量 2 倍以上）下跌。只是提示，不会自动下单。</p>
+      <div class="wk-tablebox">
+        <table class="wk-table" id="alerttab" data-source="alerts" data-row-key="id">
+          <thead><tr><th data-field="level">级别</th><th data-field="kind" class="wk-l">类型</th><th data-field="s">代码</th><th data-field="msg" class="wk-l">内容</th></tr></thead><tbody></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="wk-grid" id="market" data-source="market"></div>
+    <div class="wk-card" id="port-card">
+      <h3>9 万美元模拟盘（<span data-source="portfolio" data-field="start" data-row="0">—</span> 起）</h3>
+      <p class="wk-note">模拟盘从冻结日之后开始，是这套策略没见过的数据。</p>
+      <div class="wk-grid" id="port-tiles" data-source="portfolio"></div>
+    </div>
+  </section>
+
+  <section class="wk-page" id="orders" data-pagebody="orders" hidden>
+    <div class="wk-card" id="order-card">
+      <h3>下周推荐买入（最多 <span data-source="meta" data-field="weekly_k" data-row="0">—</span> 只，每类最多 1 只）</h3>
+      <p class="wk-note">限价单，下周 5 个交易日内有效。成交后同时挂止盈和止损，都没触发就在第 <span data-source="meta" data-field="hold" data-row="0">—</span> 个交易日收盘卖出。按本周跌幅（以波动率折算）从大到小排序。</p>
+      <div class="wk-tablebox">
+        <table class="wk-table" id="ordertab" data-source="picks" data-row-key="s">
+          <thead><tr><th data-field="rank">排序</th><th data-field="s">代码</th><th data-field="cn" class="wk-l">名称</th><th data-field="price">现价</th><th data-field="buy">限价买入</th><th data-field="shares">股数</th><th data-field="amount">金额</th><th data-field="tp">止盈价</th><th data-field="tp_pct">止盈</th><th data-field="sl">止损价</th><th data-field="sl_pct">止损</th><th data-field="earn">下次财报</th><th data-field="earn_note" class="wk-l">财报提醒</th></tr></thead><tbody></tbody>
+        </table>
+      </div>
+      <p class="wk-note" id="order-empty" hidden>本周没有推荐：候选都已满仓、被暂停，或本月名额已用完。</p>
+    </div>
+    <div class="wk-card" id="picks-card">
+      <h3>全部代表股：状态与未来区间</h3>
+      <p class="wk-note">“下沿/上沿”是以最新收盘价为起点、未来一段时间最低价的 10% 分位和最高价的 90% 分位（约 80% 的情况落在其间）。“近一年亏损·暂停”指这只股票过去 52 周已平仓的策略交易平均亏损，暂停下新单。</p>
+      <div class="wk-tablebox">
+        <table class="wk-table" id="picktab" data-source="picks" data-row-key="s">
+          <thead><tr><th data-field="s">代码</th><th data-field="cn" class="wk-l">名称</th><th data-field="catname" class="wk-l">类别</th><th data-field="status" class="wk-l">本周状态</th><th data-field="price">现价</th><th data-field="wk">本周</th><th data-field="m1">近1月</th><th data-field="vol_ann">年化波动</th><th data-field="w_lo">1周下沿</th><th data-field="w_hi">1周上沿</th><th data-field="q_lo">1季下沿</th><th data-field="q_hi">1季上沿</th><th data-field="lots">持仓笔数</th><th data-field="pos_value">持仓市值</th></tr></thead><tbody></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="wk-card" id="trades-card">
+      <h3>模拟盘交易记录</h3>
+      <div class="wk-tablebox">
+        <table class="wk-table" id="tradetab" data-source="trades" data-row-key="id">
+          <thead><tr><th data-field="s">代码</th><th data-field="cn" class="wk-l">名称</th><th data-field="fill_date">买入日</th><th data-field="buy">买入价</th><th data-field="shares">股数</th><th data-field="status" class="wk-l">状态</th><th data-field="exit_date">卖出日</th><th data-field="exit">卖出价/现价</th><th data-field="ret">收益</th></tr></thead><tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="wk-page" id="real" data-pagebody="real" hidden>
+    <div class="wk-card" id="real-card">
+      <h3>真实账户：按 <span data-source="real_summary" data-field="snapshot" data-row="0">—</span></h3>
+      <p class="wk-note">持仓来自你的持仓表，现金为你提供的数字；<span data-source="real_summary" data-field="other" data-row="0">—</span> 只列出不参与计算。下单建议与模拟盘股数相同，只用真实现金核对够不够。</p>
+      <div class="wk-grid" id="real-tiles" data-source="real_summary"></div>
+    </div>
+    <div class="wk-card" id="real-plan-card">
+      <h3>策略对你账户的处理方案（按 <span data-source="real_plan" data-field="asof" data-row="0">—</span> 收盘数据）</h3>
+      <p class="wk-note">把冻结策略直接套到你的真实账户：每笔持仓按它自己的买入价和日期，当作策略开的仓来判断（同类止盈止损、最长持有 63 个交易日）；新买入按你的美元账户总值计算额度；QQQ 长期仓目标 = 账户 30% + 闲置资金的一半，分 4 周建仓；另一半闲置资金留作现金（moomoo 活期约 0.3%）。只是规则的机械输出，不构成投资建议。</p>
+      <div class="wk-grid" id="real-plan-tiles" data-source="real_plan"></div>
+    </div>
+    <div class="wk-card" id="real-lots-card">
+      <h3>每笔持仓按规则的处理</h3>
+      <div class="wk-tablebox">
+        <table class="wk-table" id="reallots" data-source="real_lots" data-row-key="id">
+          <thead><tr><th data-field="ticker">代码</th><th data-field="name" class="wk-l">名称</th><th data-field="qty">股数</th><th data-field="buy_date">买入日</th><th data-field="buy">买入价</th><th data-field="price">现价</th><th data-field="ret">收益</th><th data-field="tp">止盈价</th><th data-field="sl">止损价</th><th data-field="status" class="wk-l">规则判断</th><th data-field="action" class="wk-l">处理</th></tr></thead><tbody></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="wk-card" id="real-buys-card">
+      <h3>本周策略买入（按真实账户额度）</h3>
+      <div class="wk-tablebox">
+        <table class="wk-table" id="realbuys" data-source="real_buys" data-row-key="s">
+          <thead><tr><th data-field="rank">排序</th><th data-field="s">代码</th><th data-field="cn" class="wk-l">名称</th><th data-field="buy">限价买入</th><th data-field="shares">股数</th><th data-field="amount">金额</th><th data-field="tp">止盈价</th><th data-field="sl">止损价</th><th data-field="earn">下次财报</th><th data-field="earn_note" class="wk-l">财报提醒</th></tr></thead><tbody></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="wk-card" id="real-actions-card">
+      <h3>你的券商挂单 vs 策略</h3>
+      <div class="wk-tablebox">
+        <table class="wk-table" id="realactions" data-source="real_actions" data-row-key="id">
+          <thead><tr><th data-field="side" class="wk-l">方向</th><th data-field="ticker">代码</th><th data-field="qty">股数</th><th data-field="price">限价</th><th data-field="amount">金额</th><th data-field="verdict" class="wk-l">和策略比较</th></tr></thead><tbody></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="wk-card" id="real-open-card">
+      <h3>券商未成交挂单</h3>
+      <p class="wk-note">来自你导出的 moomoo 订单记录。买入挂单占用的现金已从可用现金中扣除；同一只股票已有买单时，下单建议只补足计划股数。挂单是否仍有效以券商为准。</p>
+      <div class="wk-tablebox">
+        <table class="wk-table" id="realopen" data-source="real_open" data-row-key="id">
+          <thead><tr><th data-field="side" class="wk-l">方向</th><th data-field="ticker">代码</th><th data-field="name" class="wk-l">名称</th><th data-field="price">限价</th><th data-field="qty">股数</th><th data-field="amount">金额</th><th data-field="status" class="wk-l">状态</th><th data-field="placed">下单时间（美东）</th><th data-field="tif" class="wk-l">期限</th></tr></thead><tbody></tbody>
+        </table>
+      </div>
+      <p class="wk-note" id="realopen-empty" hidden>没有未成交挂单。</p>
+    </div>
+    <div class="wk-card" id="real-hold-card">
+      <h3>当前持仓与止盈止损参考</h3>
+      <p class="wk-note">有行情数据的持仓按本策略同类的固定比例给出参考价（成本为基准），并列出从现价起算的未来一季 80% 区间。不在策略范围的持仓不评估。只是参考。</p>
+      <div class="wk-tablebox">
+        <table class="wk-table" id="realhold" data-source="real_holdings" data-row-key="ticker">
+          <thead><tr><th data-field="ticker">代码</th><th data-field="name" class="wk-l">名称</th><th data-field="qty">股数</th><th data-field="price">现价</th><th data-field="cost">成本</th><th data-field="market_value">市值</th><th data-field="pnl">盈亏</th><th data-field="pnl_pct">盈亏%</th><th data-field="scope" class="wk-l">范围</th><th data-field="tp_ref">止盈参考</th><th data-field="sl_ref">止损参考</th><th data-field="q_lo">1季下沿</th><th data-field="q_hi">1季上沿</th><th data-field="flag" class="wk-l">状态</th></tr></thead><tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="wk-page" id="mine" data-pagebody="mine" hidden>
+    <div class="wk-card" id="mine-card">
+      <h3>我的交易表现（<span data-source="my_summary" data-field="first" data-row="0">—</span> 至 <span data-source="my_summary" data-field="last" data-row="0">—</span>）</h3>
+      <p class="wk-note">根据你从 moomoo 导出的美股成交记录，按先进先出把买入和卖出配对；每一笔都和“同样的钱、同样的持有期买 SPY”比较。未扣手续费和股息。导出时间段之前买入的股票不知道成本，不计入：<span data-source="my_summary" data-field="unmatched" data-row="0">—</span>。</p>
+      <div class="wk-grid" id="mine-tiles" data-source="my_summary"></div>
+      <p class="wk-note">仍持有的仓位里越跌越买的记录：<span data-source="my_summary" data-field="avg_down" data-row="0">—</span>。</p>
+    </div>
+    <div class="wk-card" id="mine-month-card">
+      <h3>每月成交笔数与已实现盈亏</h3>
+      <div class="wk-chartbox" id="mine-month" data-source="my_monthly" style="min-height:260px"></div>
+    </div>
+    <div class="wk-card" id="mine-bucket-card">
+      <h3>按持有时间</h3>
+      <div class="wk-tablebox">
+        <table class="wk-table" id="minebucket" data-source="my_buckets" data-row-key="bucket">
+          <thead><tr><th data-field="bucket" class="wk-l">持有时间</th><th data-field="n">笔数</th><th data-field="pnl">已实现盈亏</th><th data-field="win">胜率</th><th data-field="spy_pnl">同期买 SPY 盈亏</th></tr></thead><tbody></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="wk-card" id="mine-ticker-card">
+      <h3>按股票</h3>
+      <div class="wk-tablebox">
+        <table class="wk-table" id="mineticker" data-source="my_tickers" data-row-key="s">
+          <thead><tr><th data-field="s">代码</th><th data-field="name" class="wk-l">名称</th><th data-field="fills">成交笔数</th><th data-field="n">已平仓笔数</th><th data-field="pnl">已实现盈亏</th><th data-field="spy_pnl">同期买 SPY</th><th data-field="ret">平均每笔收益</th><th data-field="days">持有天数中位数</th></tr></thead><tbody></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="wk-card" id="mine-closed-card">
+      <h3>已平仓明细</h3>
+      <div class="wk-tablebox">
+        <table class="wk-table" id="mineclosed" data-source="my_closed" data-row-key="id">
+          <thead><tr><th data-field="s">代码</th><th data-field="name" class="wk-l">名称</th><th data-field="q">股数</th><th data-field="tb">买入日</th><th data-field="buy">买入价</th><th data-field="ts">卖出日</th><th data-field="sell">卖出价</th><th data-field="days">天数</th><th data-field="ret">收益</th><th data-field="spy_ret">同期 SPY</th><th data-field="pnl">盈亏</th></tr></thead><tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="wk-page" id="test" data-pagebody="test" hidden>
+    <div class="wk-card" id="curve-card">
+      <h3>累计收益：策略与标普500</h3>
+      <p class="wk-note">从 2015-01-02 起用 9 万美元连续模拟到最新收盘；曲线以所选区间第一天为 0% 重新起算。虚线是冻结日，之前是训练期（参数在这段数据上选出，结果偏乐观），之后是封存期。股票名单是今天的百强，回溯有幸存者偏差。</p>
+      <div class="wk-ctl" id="range" role="group" aria-label="选择时间段">
+        <button class="wk-seg" data-win="all">全部</button><button class="wk-seg" data-win="train">训练期</button><button class="wk-seg" data-win="hold">封存期</button><button class="wk-seg" data-win="ytd">今年以来</button><button class="wk-seg" data-win="y1">近1年</button><button class="wk-seg" data-win="m6">近6个月</button>
+        <label for="from">从</label><input id="from" type="date" min="2015-01-01" max="2099-12-31" aria-label="开始日期">
+        <label for="to">到</label><input id="to" type="date" min="2015-01-01" max="2099-12-31" aria-label="结束日期">
+      </div>
+      <div class="wk-chartbox" id="curve" data-source="equity" style="min-height:300px"></div>
+      <div class="wk-tablebox">
+        <table class="wk-table" id="wintab" data-source="window_stats" data-row-key="id">
+          <thead><tr><th data-field="who" class="wk-l">对象</th><th data-field="from">起</th><th data-field="to">止</th><th data-field="ret">区间收益</th><th data-field="cagr">年化收益</th><th data-field="maxdd">最大回撤</th></tr></thead><tbody></tbody>
+        </table>
+      </div>
+      <p class="wk-note" id="win-note"></p>
+    </div>
+    <div class="wk-card" id="stats-card">
+      <h3>训练期与封存期</h3>
+      <p class="wk-note">封存期是从冻结日后一天起拿 9 万美元重新开始的模拟盘。</p>
+      <div class="wk-tablebox">
+        <table class="wk-table" id="stattab" data-source="stats" data-row-key="id">
+          <thead><tr><th data-field="window" class="wk-l">区间</th><th data-field="who" class="wk-l">对象</th><th data-field="total">累计收益</th><th data-field="cagr">年化收益</th><th data-field="vol">年化波动</th><th data-field="maxdd">最大回撤</th><th data-field="sharpe">夏普比率</th></tr></thead><tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="wk-page" id="macro" data-pagebody="macro" hidden>
+    <div class="wk-card" id="macro-ev-card">
+      <h3>未来 75 天的数据发布与议息</h3>
+      <p class="wk-note">FOMC 日期来自美联储官网，CPI、非农、PCE 日期来自 FRED 的发布日历。离数据截至日 3 个交易日以内的会出现在风险提示里。这些只作参考，策略规则不因此改变。</p>
+      <div class="wk-tablebox">
+        <table class="wk-table" id="macroev" data-source="macro_events" data-row-key="id">
+          <thead><tr><th data-field="date">日期（美东）</th><th data-field="label" class="wk-l">事件</th><th data-field="note" class="wk-l">说明</th><th data-field="tdays">距今交易日</th></tr></thead><tbody></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="wk-card" id="macro-now-card">
+      <h3>最新宏观数据</h3>
+      <p class="wk-note">利率为最新日数据；通胀和就业为最近一个已公布的月份（季节调整），“变化”是与上一期相比。来源：FRED（圣路易斯联储）。</p>
+      <div class="wk-grid-wide" id="macro-tiles" data-source="macro"></div>
+    </div>
+    <div class="wk-card" id="macro-chart-card">
+      <h3>各月通胀、利率与就业</h3>
+      <div class="wk-ctl" id="macro-range" role="group" aria-label="选择时间段">
+        <button class="wk-seg" data-yrs="2">近2年</button><button class="wk-seg" data-yrs="5">近5年</button><button class="wk-seg" data-yrs="0">2015 年起</button>
+      </div>
+      <p class="wk-note">通胀为同比（%），虚线为美联储 2% 目标；利率为月均或月末值（%）；非农为每月新增就业（千人）。</p>
+      <div class="wk-grid-wide" data-source="macro_monthly">
+        <div class="wk-chartbox" id="mc-infl" style="min-height:250px"></div>
+        <div class="wk-chartbox" id="mc-rate" style="min-height:250px"></div>
+        <div class="wk-chartbox" id="mc-unrate" style="min-height:250px"></div>
+        <div class="wk-chartbox" id="mc-jobs" style="min-height:250px"></div>
+      </div>
+    </div>
+    <div class="wk-card" id="vol-card">
+      <h3>成交量（<span data-source="volume" data-field="date" data-row="0">—</span> 收盘）</h3>
+      <p class="wk-note">量比 = 当日成交量 ÷ 之前 20 个交易日的平均成交量；“近5日量比”= 最近 5 日平均 ÷ 再往前 20 日平均。量比 2 倍以上标为放量，0.5 倍以下标为缩量。只是参考，不进入策略。</p>
+      <div class="wk-tablebox">
+        <table class="wk-table" id="voltab" data-source="volume" data-row-key="s">
+          <thead><tr><th data-field="group" class="wk-l">分组</th><th data-field="s">代码</th><th data-field="name" class="wk-l">名称</th><th data-field="close">收盘</th><th data-field="chg">当日</th><th data-field="vol">成交量</th><th data-field="avg20">20日均量</th><th data-field="ratio">量比</th><th data-field="wk_ratio">近5日量比</th><th data-field="flag" class="wk-l">状态</th></tr></thead><tbody></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="wk-card" id="vol-chart-card">
+      <h3>每日成交量：<span id="vol-sym-name">—</span>（近 60 个交易日）</h3>
+      <div class="wk-ctl"><label for="vol-sym">股票</label><select id="vol-sym" aria-label="选择股票"></select></div>
+      <p class="wk-note">柱为每日成交量（红色为当日下跌），线为之前 20 日平均成交量。</p>
+      <div class="wk-chartbox" id="vol-chart" data-source="volume_daily" style="min-height:260px"></div>
+    </div>
+  </section>
+
+  <section class="wk-page" id="rules" data-pagebody="rules" hidden>
+    <div class="wk-card" id="rules-card">
+      <h3>规则</h3>
+      <div class="wk-prose">
+        <p data-source="meta" data-field="note" data-row="0">—</p>
+        <ul>
+          <li>股票池：按冻结日市值取前 100 只，按周收益相关性聚成五类，每类选 3 只代表股（大型科技类 6 只；半导体与AI硬件类 6 只，含美光、台积电、苹果）；只交易大型科技、半导体与AI硬件、经济周期三类，资金占比 30% / 20% / 20%，另 <span data-source="meta" data-field="spy_sleeve" data-row="0">—</span> 的资金长期持有 QQQ。剔除：<span data-source="meta" data-field="excluded" data-row="0">—</span>。</li>
+          <li>买入：每周最后一个交易日收盘后，对每只可交易的代表股挂限价买单，价格为收盘价减 <span data-source="meta" data-field="entry_a" data-row="0">—</span> 倍周波动率，下周 5 个交易日有效。每周最多 <span data-source="meta" data-field="weekly_k" data-row="0">—</span> 只、每类最多 1 只、每月最多 <span data-source="meta" data-field="monthly_max" data-row="0">—</span> 只，本周跌得越多越优先。每只股票同时最多 <span data-source="meta" data-field="max_positions" data-row="0">—</span> 笔。</li>
+          <li>卖出：大型科技类止盈 <span data-source="meta" data-field="tech_tp" data-row="0">—</span>、止损 <span data-source="meta" data-field="tech_sl" data-row="0">—</span>；半导体与AI硬件类止盈 <span data-source="meta" data-field="semi_tp" data-row="0">—</span>、止损 <span data-source="meta" data-field="semi_sl" data-row="0">—</span>；其他类别止盈 <span data-source="meta" data-field="tp" data-row="0">—</span>、止损 <span data-source="meta" data-field="sl" data-row="0">—</span>；都没触发就在第 <span data-source="meta" data-field="hold" data-row="0">—</span> 个交易日收盘卖出。</li>
+          <li>仓位：每只股票的额度按类内波动率倒数分配，分成 3 笔，每笔再乘 <span data-source="meta" data-field="slot_mult" data-row="0">—</span>；闲置资金扣除下周所需后按 <span data-source="meta" data-field="spy_frac" data-row="0">—</span> 的比例买 QQQ，其余留作现金，按 moomoo 活期 <span data-source="meta" data-field="cash_rate" data-row="0">—</span> 计息。过去 52 周策略交易平均亏损的股票暂停下新单。</li>
+          <li>训练数据：<span data-source="meta" data-field="trained_on" data-row="0">—</span>。选择标准是三个训练分段（2015–18、2019–22、2023–25.10）夏普比率的平均值。</li>
+        </ul>
+        <p class="wk-warn">已知弱点：仓位放大到 2 倍、长期仓全部是 QQQ，科技股集中度高（2022 年 QQQ 跌约 35%），训练期最大回撤约 −22%；美光、台积电这类单边大涨股票常被 −4% 止损洗出，策略吃不到它们的主升段；暂停的股票较多时，额度会集中到少数几只。止损单遇到跳空会以更差的价格成交。</p>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+window.WK = (() => {
+  const pct = d3.format('+.1%'), pct0 = d3.format('.0%'), px = d3.format(',.2f'), usd = d3.format(',.0f');
+  const sign = (el, v) => { el.classList.toggle('wk-up', v > 0); el.classList.toggle('wk-dn', v < 0); };
+  const mk = (tag, attrs, text) => { const e = document.createElement(tag); for (const [k, v] of Object.entries(attrs || {})) e.setAttribute(k, v); if (text != null) e.textContent = text; return e; };
+  const row = (tb, key, cells) => { const tr = mk('tr', key != null ? { 'data-key': String(key) } : {}); for (const [v, cls, sv] of cells) { const td = mk('td', cls ? { class: cls } : {}, v == null ? '—' : v); if (sv != null) sign(td, sv); tr.append(td); } tb.append(tr); return tr; };
+  return { pct, pct0, px, usd, sign, mk, row };
+})();
+// tabs
+(() => {
+  const tabs = [...document.querySelectorAll('.wk-tab')];
+  const show = (id, link) => {
+    tabs.forEach((t) => t.setAttribute('aria-selected', String(t.dataset.page === id)));
+    document.querySelectorAll('[data-pagebody]').forEach((p) => { p.hidden = p.dataset.pagebody !== id; });
+    window.WK.page = id; if (link) dash.setLink(id); window.dispatchEvent(new Event('wk-page'));
+  };
+  tabs.forEach((t) => t.addEventListener('click', () => show(t.dataset.page, true)));
+  const h = location.hash.slice(1); show(tabs.some((t) => t.dataset.page === h) ? h : 'overview', false);
+})();
+</script>
+
+<script>
+// overview: lede, meta fields, alerts, market, portfolio
+(() => {
+  const { pct, pct0, px, usd, sign, mk, row } = window.WK;
+  const PCT = new Set(['spy_sleeve', 'spy_frac', 'tp', 'sl', 'tech_tp', 'tech_sl', 'semi_tp', 'semi_sl', 'cash_rate']);
+  dash.onData(() => {
+    const M = dash.data('meta');
+    document.querySelectorAll('[data-source="meta"][data-field]').forEach((el) => {
+      const f = el.dataset.field; const v = M.status === 'ok' && M.data.length ? M.data[0][f] : null;
+      el.textContent = v == null ? '—' : PCT.has(f) ? pct0(v) : f === 'slot_mult' ? v + ' 倍' : String(v);
+    });
+    const P = dash.data('portfolio'), lede = document.getElementById('lede'); lede.replaceChildren();
+    if (P.status === 'ok' && P.data.length) {
+      const r = P.data[0];
+      lede.append('模拟盘净值 ', mk('b', { 'data-source': 'portfolio', 'data-field': 'equity', 'data-row': '0' }, usd(r.equity)), ' 美元，起步以来 ', mk('b', { 'data-source': 'portfolio', 'data-field': 'ret', 'data-row': '0' }, pct(r.ret)), '；', mk('span', { 'data-source': 'portfolio', 'data-field': 'regime', 'data-row': '0' }, r.regime), '。');
+    } else lede.textContent = '—';
+    const A = dash.data('alerts'), ab = document.querySelector('#alerttab tbody'); ab.replaceChildren();
+    if (A.status === 'ok') {
+      const order = { '高': 0, '中': 1, '无': 2 };
+      for (const r of [...A.data].sort((x, y) => (order[x.level] ?? 3) - (order[y.level] ?? 3))) {
+        const tr = mk('tr', { 'data-key': r.id }); const td = mk('td'); td.append(mk('span', { class: 'wk-pill ' + (r.level === '高' ? 'bad' : r.level === '中' ? 'warn' : 'ok') }, r.level)); tr.append(td);
+        tr.append(mk('td', { class: 'wk-l' }, r.kind), mk('td', {}, r.s), mk('td', { class: 'wk-l' }, r.msg)); ab.append(tr);
+      }
+    }
+    const K = dash.data('market'), box = document.getElementById('market'); box.replaceChildren();
+    if (K.status === 'ok') for (const r of K.data) {
+      const card = mk('div', { class: 'wk-card' }); card.append(mk('p', { class: 'wk-note' }, r.label));
+      card.append(mk('div', { class: 'wk-big', 'data-source': 'market', 'data-field': 'last', 'data-where': 'sym=' + r.sym }, r.sym === '^TNX' ? px(r.last) + '%' : px(r.last)));
+      const kv = mk('dl', { class: 'wk-kv' });
+      for (const [f, l] of [['wk', '本周'], ['m1', '近1月'], ['ytd', '年初至今']]) { const dd = mk('dd', { 'data-source': 'market', 'data-field': f, 'data-where': 'sym=' + r.sym }, pct(r[f])); if (r.sym === 'SPY' || r.sym === 'QQQ') sign(dd, r[f]); kv.append(mk('dt', {}, l), dd); }
+      card.append(kv); box.append(card);
+    }
+    const T = document.getElementById('port-tiles'); T.replaceChildren();
+    if (P.status === 'ok' && P.data.length) {
+      const r = P.data[0];
+      for (const [f, l, fmt, col] of [['equity', '净值', usd], ['ret', '累计收益', pct, true], ['maxdd', '最大回撤', pct], ['cash', '现金', usd], ['spy_core', 'QQQ 长期仓位', usd], ['spy_idle', '闲置资金买的 QQQ', usd], ['invested', '个股持仓成本', usd], ['n_open', '个股持仓笔数', String], ['next_total', '下周新单合计', usd], ['month_used', '本月已用名额', String], ['paused', '暂停的股票', String]]) {
+        const card = mk('div', { class: 'wk-kvbox' }); const v = mk('div', { class: f === 'paused' ? 'wk-mid' : 'wk-big', 'data-source': 'portfolio', 'data-field': f, 'data-row': '0' }, r[f] == null ? '—' : fmt(r[f])); if (col) sign(v, r[f]);
+        card.append(mk('p', { class: 'wk-note' }, l), v); T.append(card);
+      }
+    }
+  });
+})();
+</script>
+
+<script>
+// orders, picks, trades
+(() => {
+  const { pct, pct0, px, usd, row } = window.WK;
+  dash.onData(() => {
+    const D = dash.data('picks');
+    const ob = document.querySelector('#ordertab tbody'), pb = document.querySelector('#picktab tbody'); ob.replaceChildren(); pb.replaceChildren();
+    if (D.status === 'ok') {
+      const ord = D.data.filter((r) => r.rank != null).sort((a, b) => a.rank - b.rank);
+      document.getElementById('order-empty').hidden = ord.length > 0;
+      for (const r of ord) { const tr = row(ob, r.s, [[String(r.rank)], [r.s], [r.cn, 'wk-l'], [px(r.price)], [px(r.buy)], [String(r.shares)], [usd(r.amount)], [px(r.tp)], [pct0(r.tp_pct)], [px(r.sl)], [pct0(r.sl_pct)], [r.earn], [r.earn_note || '', 'wk-l' + (r.earn_note ? ' wk-dn' : '')]]); }
+      for (const r of [...D.data].sort((a, b) => a.cat - b.cat)) row(pb, r.s, [[r.s], [r.cn, 'wk-l'], [r.catname, 'wk-l'], [r.status, 'wk-l'], [px(r.price)], [pct(r.wk), null, r.wk], [pct(r.m1), null, r.m1], [pct0(r.vol_ann)], [px(r.w_lo)], [px(r.w_hi)], [px(r.q_lo)], [px(r.q_hi)], [String(r.lots)], [usd(r.pos_value)]]);
+    }
+    const T = dash.data('trades'), tb = document.querySelector('#tradetab tbody'); tb.replaceChildren();
+    if (T.status === 'ok') for (const r of T.data) row(tb, r.id, [[r.s], [r.cn, 'wk-l'], [r.fill_date], [px(r.buy)], [String(r.shares)], [r.status, 'wk-l'], [r.exit_date], [px(r.exit)], [pct(r.ret), null, r.ret]]);
+  });
+})();
+</script>
+
+<script>
+// real account
+(() => {
+  const { pct, px, usd, sign, mk, row } = window.WK;
+  dash.onData(() => {
+    const s = dash.data('real_summary'), box = document.getElementById('real-tiles'); box.replaceChildren();
+    if (s.status === 'ok' && s.data.length) {
+      const r = s.data[0];
+      for (const [f, l, fmt] of [['total_usd', '美元账户合计', usd], ['stock_value', '股票市值', usd], ['cash', '现金', usd], ['open_buy', '买入挂单占用', usd], ['spy_value', 'QQQ 持仓市值', usd], ['n_below_sl', '低于止损参考的持仓', String]]) {
+        const card = mk('div', { class: 'wk-kvbox' }); card.append(mk('p', { class: 'wk-note' }, l), mk('div', { class: 'wk-big', 'data-source': 'real_summary', 'data-field': f, 'data-row': '0' }, r[f] == null ? '—' : fmt(r[f]))); box.append(card);
+      }
+    }
+    const q = dash.data('real_open'), qb = document.querySelector('#realopen tbody'); qb.replaceChildren();
+    document.getElementById('realopen-empty').hidden = !(q.status === 'ok' && q.data.length === 0);
+    if (q.status === 'ok') for (const r of q.data) { const tr = row(qb, r.id, [[r.side, 'wk-l'], [r.ticker], [r.name, 'wk-l'], [px(r.price)], [String(r.qty)], [usd(r.amount)], [r.status, 'wk-l'], [r.placed], [r.tif, 'wk-l']]); tr.firstChild.classList.add(r.side === '买入' ? 'wk-up' : 'wk-dn'); }
+    const h = dash.data('real_holdings'), hb = document.querySelector('#realhold tbody'); hb.replaceChildren();
+    if (h.status === 'ok') for (const r of [...h.data].sort((a, b) => b.market_value - a.market_value)) {
+      const f = (v, fn) => v == null ? '—' : fn(v);
+      const tr = row(hb, null, [[r.ticker], [r.name, 'wk-l'], [String(r.qty)], [f(r.price, px)], [f(r.cost, px)], [f(r.market_value, usd)], [f(r.pnl, usd), null, r.pnl], [f(r.pnl_pct, pct), null, r.pnl_pct], [r.scope, 'wk-l'], [f(r.tp_ref, px)], [f(r.sl_ref, px)], [f(r.q_lo, px)], [f(r.q_hi, px)]]);
+      const td = mk('td', { class: 'wk-l' }); td.append(mk('span', { class: 'wk-pill ' + (r.flag === '已低于止损参考' ? 'bad' : r.flag === '已高于止盈参考' ? 'warn' : 'ok') }, r.flag)); tr.append(td);
+    }
+  });
+})();
+</script>
+
+<script>
+// backtest curve with selectable range, window stats, stats table
+(() => {
+  const { pct, mk, sign, row } = window.WK;
+  const NAMES = { policy: '策略', spy: '标普500' };
+  dash.calc('window_stats', {
+    title: '所选时间段的收益与回撤',
+    description: '按每日净值计算各预设时间段内策略和标普500的区间收益、年化收益和最大回撤。',
+    inputs: ['equity', 'meta'],
+    fn: (equity, meta) => {
+      const rows = equity, last = rows[rows.length - 1].date, first = rows[0].date, cut = meta[0].cutoff, hold = meta[0].paper_start;
+      const back = (days) => new Date(Date.parse(last + 'T00:00:00Z') - days * 864e5).toISOString().slice(0, 10);
+      const wins = { all: [first, last], train: [first, cut], hold: [hold, last], ytd: [last.slice(0, 4) + '-01-01', last], y1: [back(365), last], m6: [back(182), last] };
+      const out = [];
+      for (const [w, [a, b]] of Object.entries(wins)) {
+        const r = rows.filter((x) => x.date >= a && x.date <= b); if (r.length < 2) continue;
+        for (const [k, name] of [['policy', '策略'], ['spy', '标普500']]) {
+          const v = r.map((x) => Number(x[k])); let peak = v[0], dd = 0;
+          for (const x of v) { peak = Math.max(peak, x); dd = Math.min(dd, x / peak - 1); }
+          const ret = v[v.length - 1] / v[0] - 1, yrs = (Date.parse(r[r.length - 1].date) - Date.parse(r[0].date)) / 864e5 / 365.25;
+          out.push({ id: w + '|' + k, win: w, who: name, from: r[0].date, to: r[r.length - 1].date, ret, cagr: yrs > 0 ? Math.pow(1 + ret, 1 / yrs) - 1 : null, maxdd: dd });
+        }
+      }
+      return out;
+    },
+  });
+  const box = document.getElementById('curve'), from = document.getElementById('from'), to = document.getElementById('to');
+  const segs = [...document.querySelectorAll('#range .wk-seg')];
+  segs.forEach((b) => b.addEventListener('click', () => dash.setParams({ win: b.dataset.win, from: null, to: null })));
+  for (const [el, key] of [[from, 'from'], [to, 'to']]) {
+    el.addEventListener('change', () => { if (el.value && el.validity.valid) dash.setParams({ win: 'custom', [key]: el.value }); });
+    el.addEventListener('blur', () => draw());
+  }
+  window.addEventListener('wk-page', () => draw());
+  function draw() {
+    const C = dash.data('equity'), M = dash.data('meta');
+    const tb = document.querySelector('#wintab tbody'); tb.replaceChildren(); const note = document.getElementById('win-note'); note.textContent = '';
+    const sb = document.querySelector('#stattab tbody'); sb.replaceChildren();
+    const S0 = dash.data('stats');
+    if (S0.status === 'ok') for (const r of S0.data) row(sb, r.id, [[r.window, 'wk-l'], [r.who, 'wk-l'], [pct(r.total), null, r.total], [pct(r.cagr), null, r.cagr], [d3.format('.1%')(r.vol)], [pct(r.maxdd)], [d3.format('.2f')(r.sharpe)]]);
+    if (C.status !== 'ok' || !C.data.length || M.status !== 'ok' || !M.data.length) { box.replaceChildren(); return; }
+    const all = C.data, last = all[all.length - 1].date, first = all[0].date, cut = M.data[0].cutoff, hold = M.data[0].paper_start;
+    const back = (days) => new Date(Date.parse(last + 'T00:00:00Z') - days * 864e5).toISOString().slice(0, 10);
+    const W = { all: [first, last], train: [first, cut], hold: [hold, last], ytd: [last.slice(0, 4) + '-01-01', last], y1: [back(365), last], m6: [back(182), last] };
+    const p = dash.params(); let w = p.win || 'all', a, b;
+    if (w === 'custom') { a = p.from || first; b = p.to || last; } else { if (!W[w]) w = 'all'; [a, b] = W[w]; }
+    segs.forEach((s) => s.setAttribute('aria-pressed', String(s.dataset.win === w)));
+    if (document.activeElement !== from) from.value = a;
+    if (document.activeElement !== to) to.value = b;
+    const S = dash.data('window_stats');
+    if (w === 'custom') note.textContent = '自定义区间：上表只列预设时间段，请看图中曲线终点。';
+    else if (S.status === 'ok') for (const r of S.data.filter((x) => x.win === w)) row(tb, r.id, [[r.who, 'wk-l'], [r.from], [r.to], [pct(r.ret), null, r.ret], [r.cagr == null ? '—' : pct(r.cagr), null, r.cagr], [pct(r.maxdd)]]);
+    if (window.WK.page !== 'test') return;
+    box.replaceChildren();
+    const r0 = all.filter((d) => d.date >= a && d.date <= b);
+    if (r0.length < 2) { box.append(mk('p', { class: 'wk-note' }, '所选区间内数据不足两天。')); return; }
+    const base = r0[0], keys = ['policy', 'spy'];
+    const rows = r0.map((d) => ({ d: new Date(d.date + 'T00:00:00Z'), policy: d.policy / base.policy - 1, spy: d.spy / base.spy - 1 }));
+    const Wd = Math.max(320, box.clientWidth), H = 300, m = { t: 14, r: 112, b: 26, l: 56 };
+    const x = d3.scaleUtc(d3.extent(rows, (d) => d.d), [m.l, Wd - m.r]);
+    const y = d3.scaleLinear([Math.min(0, d3.min(rows, (d) => Math.min(d.policy, d.spy))), Math.max(0, d3.max(rows, (d) => Math.max(d.policy, d.spy)))], [H - m.b, m.t]).nice();
+    const span = (rows[rows.length - 1].d - rows[0].d) / 864e5;
+    const svg = d3.select(box).append('svg').attr('width', '100%').attr('viewBox', `0 0 ${Wd} ${H}`).attr('role', 'img').attr('aria-label', '策略与标普500累计收益');
+    svg.append('g').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(Math.max(3, Math.floor(Wd / 110))).tickFormat(d3.utcFormat(span > 400 ? '%Y-%m' : '%m-%d')).tickSizeOuter(0))
+      .attr('font-size', null).attr('font-family', null).call((g) => { g.selectAll('text').style('fill', 'var(--color-fg-muted)').style('font-size', 'var(--cds-font-size-caption)'); g.selectAll('line,path').style('stroke', 'var(--cds-chart-axis)'); });
+    svg.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickSize(-(Wd - m.l - m.r)).tickFormat(d3.format('+.0%')))
+      .attr('font-size', null).attr('font-family', null).call((g) => { g.select('.domain').remove(); g.selectAll('line').style('stroke', 'var(--cds-chart-grid)'); g.selectAll('text').style('fill', 'var(--color-fg-muted)').style('font-size', 'var(--cds-font-size-caption)'); });
+    svg.append('line').attr('x1', m.l).attr('x2', Wd - m.r).attr('y1', y(0)).attr('y2', y(0)).style('stroke', 'var(--cds-chart-axis)');
+    const cd = new Date(cut + 'T00:00:00Z');
+    if (cd > rows[0].d && cd < rows[rows.length - 1].d) {
+      svg.append('line').attr('x1', x(cd)).attr('x2', x(cd)).attr('y1', m.t).attr('y2', H - m.b).style('stroke', 'var(--color-fg-muted)').attr('stroke-dasharray', '4 4');
+      svg.append('text').attr('x', x(cd) + 4).attr('y', m.t + 10).text('冻结日').style('fill', 'var(--color-fg-muted)').style('font-size', 'var(--cds-font-size-caption)');
+    }
+    const col = { policy: dash.colors[0], spy: 'var(--cds-chart-muted)' }, ends = [];
+    for (const k of keys) {
+      svg.append('path').datum(rows).attr('fill', 'none').style('stroke', col[k]).attr('stroke-width', k === 'spy' ? 1.5 : 2).attr('stroke-linejoin', 'round').attr('d', d3.line().x((d) => x(d.d)).y((d) => y(d[k])));
+      ends.push({ y: y(rows[rows.length - 1][k]), t: NAMES[k] + ' ' + pct(rows[rows.length - 1][k]), col: col[k] });
+    }
+    ends.sort((p1, q) => p1.y - q.y); if (ends[1].y - ends[0].y < 14) ends[1].y = ends[0].y + 14;
+    for (const l of ends) svg.append('text').attr('x', Wd - m.r + 6).attr('y', l.y).attr('dy', '0.32em').text(l.t).style('fill', l.col).style('font-size', 'var(--cds-font-size-caption)');
+    const tip = mk('div', { class: 'wk-tip' }); tip.hidden = true; box.append(tip);
+    const bis = d3.bisector((d) => d.d).center;
+    const vl = svg.append('line').attr('y1', m.t).attr('y2', H - m.b).style('stroke', 'var(--cds-chart-axis)').style('display', 'none');
+    svg.append('rect').attr('x', m.l).attr('y', m.t).attr('width', Wd - m.l - m.r).attr('height', H - m.t - m.b).style('fill', 'transparent')
+      .on('pointermove', (ev) => {
+        const [mx] = d3.pointer(ev); const d = rows[bis(rows, x.invert(mx))];
+        vl.attr('x1', x(d.d)).attr('x2', x(d.d)).style('display', null);
+        tip.replaceChildren(mk('div', { class: 'wk-tipd' }, d3.utcFormat('%Y-%m-%d')(d.d)), mk('div', {}, '策略 ' + pct(d.policy)), mk('div', {}, '标普500 ' + pct(d.spy)));
+        tip.hidden = false; const sx = box.clientWidth / Wd;
+        tip.style.left = Math.min(box.clientWidth - 140, Math.max(0, x(d.d) * sx + 10)) + 'px'; tip.style.top = '8px';
+      }).on('pointerleave', () => { tip.hidden = true; vl.style('display', 'none'); });
+  }
+  dash.onData(draw);
+})();
+</script>
+
+<script>
+// my trading
+(() => {
+  const { pct, pct0, px, usd, sign, mk, row } = window.WK;
+  const box = document.getElementById('mine-month');
+  window.addEventListener('wk-page', () => draw());
+  function draw() {
+    const S = dash.data('my_summary'), T = document.getElementById('mine-tiles'); T.replaceChildren();
+    if (S.status === 'ok' && S.data.length) {
+      const r = S.data[0];
+      for (const [f, l, fmt, col] of [['realized', '已实现盈亏', usd, true], ['spy_same', '同样资金同期买 SPY', usd, true], ['ret_w', '每笔平均收益（按金额加权）', pct, true], ['spy_w', '同期 SPY', pct, true], ['win', '胜率', pct0], ['beat_spy', '跑赢 SPY 的比例', pct0], ['med_days', '持有天数中位数', String], ['unrealized', '当前持仓浮动盈亏', usd, true], ['fills_150d', '最近 150 天成交笔数', String], ['n_fills', '全部成交笔数', String]]) {
+        const card = mk('div', { class: 'wk-kvbox' }); const v = mk('div', { class: 'wk-big', 'data-source': 'my_summary', 'data-field': f, 'data-row': '0' }, r[f] == null ? '—' : fmt(r[f])); if (col) sign(v, r[f]);
+        card.append(mk('p', { class: 'wk-note' }, l), v); T.append(card);
+      }
+    }
+    const B = dash.data('my_buckets'), bb = document.querySelector('#minebucket tbody'); bb.replaceChildren();
+    if (B.status === 'ok') for (const r of B.data) row(bb, r.bucket, [[r.bucket, 'wk-l'], [String(r.n)], [usd(r.pnl), null, r.pnl], [r.win == null ? '—' : pct0(r.win)], [usd(r.spy_pnl), null, r.spy_pnl]]);
+    const K = dash.data('my_tickers'), kb = document.querySelector('#mineticker tbody'); kb.replaceChildren();
+    if (K.status === 'ok') for (const r of K.data) row(kb, r.s, [[r.s], [r.name, 'wk-l'], [String(r.fills)], [String(r.n)], [usd(r.pnl), null, r.pnl], [usd(r.spy_pnl), null, r.spy_pnl], [pct(r.ret), null, r.ret], [String(r.days)]]);
+    const D = dash.data('my_closed'), db = document.querySelector('#mineclosed tbody'); db.replaceChildren();
+    if (D.status === 'ok') for (const r of D.data) row(db, r.id, [[r.s], [r.name, 'wk-l'], [String(r.q)], [r.tb], [px(r.buy)], [r.ts], [px(r.sell)], [String(r.days)], [pct(r.ret), null, r.ret], [r.spy_ret == null ? '—' : pct(r.spy_ret), null, r.spy_ret], [usd(r.pnl), null, r.pnl]]);
+    if (window.WK.page !== 'mine') return;
+    box.replaceChildren();
+    const M = dash.data('my_monthly'); if (M.status !== 'ok' || !M.data.length) return;
+    const rows = M.data, W = Math.max(320, box.clientWidth), H = 260, m = { t: 14, r: 16, b: 28, l: 56 }, mid = 118;
+    const x = d3.scaleBand(rows.map((d) => d.month), [m.l, W - m.r]).padding(0.15);
+    const y1 = d3.scaleLinear([0, d3.max(rows, (d) => d.fills) || 1], [mid, m.t]).nice();
+    const ext = d3.extent(rows, (d) => d.realized); const y2 = d3.scaleLinear([Math.min(0, ext[0]), Math.max(0, ext[1])], [H - m.b, mid + 22]).nice();
+    const svg = d3.select(box).append('svg').attr('width', '100%').attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img').attr('aria-label', '每月成交笔数与已实现盈亏');
+    const ax = (g) => { g.select('.domain').remove(); g.selectAll('line').style('stroke', 'var(--cds-chart-grid)'); g.selectAll('text').style('fill', 'var(--color-fg-muted)').style('font-size', 'var(--cds-font-size-caption)'); };
+    svg.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y1).ticks(3).tickSize(-(W - m.l - m.r))).attr('font-size', null).attr('font-family', null).call(ax);
+    svg.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y2).ticks(3).tickSize(-(W - m.l - m.r)).tickFormat(d3.format('~s'))).attr('font-size', null).attr('font-family', null).call(ax);
+    svg.append('text').attr('x', m.l).attr('y', m.t - 2).text('成交笔数').style('fill', 'var(--color-fg-muted)').style('font-size', 'var(--cds-font-size-caption)');
+    svg.append('text').attr('x', m.l).attr('y', mid + 18).text('已实现盈亏（美元）').style('fill', 'var(--color-fg-muted)').style('font-size', 'var(--cds-font-size-caption)');
+    const step = Math.ceil(rows.length / Math.max(3, Math.floor((W - m.l) / 60)));
+    svg.append('g').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).tickValues(rows.map((d) => d.month).filter((_, i) => i % step === 0)).tickSizeOuter(0)).attr('font-size', null).attr('font-family', null)
+      .call((g) => { g.selectAll('text').style('fill', 'var(--color-fg-muted)').style('font-size', 'var(--cds-font-size-caption)'); g.selectAll('line,path').style('stroke', 'var(--cds-chart-axis)'); });
+    svg.append('g').selectAll('rect').data(rows).join('rect').attr('x', (d) => x(d.month)).attr('width', x.bandwidth()).attr('y', (d) => y1(d.fills)).attr('height', (d) => y1(0) - y1(d.fills)).style('fill', dash.colors[0]);
+    svg.append('g').selectAll('rect').data(rows).join('rect').attr('x', (d) => x(d.month)).attr('width', x.bandwidth()).attr('y', (d) => y2(Math.max(0, d.realized))).attr('height', (d) => Math.abs(y2(d.realized) - y2(0))).style('fill', (d) => d.realized >= 0 ? 'var(--color-ok)' : 'var(--color-bad)');
+    const tip = mk('div', { class: 'wk-tip' }); tip.hidden = true; box.append(tip);
+    svg.append('g').selectAll('rect').data(rows).join('rect').attr('x', (d) => x(d.month) - x.step() * x.paddingInner() / 2).attr('width', x.step()).attr('y', m.t).attr('height', H - m.t - m.b).style('fill', 'transparent')
+      .on('pointermove', (ev, d) => { tip.replaceChildren(mk('div', { class: 'wk-tipd' }, d.month), mk('div', {}, '成交 ' + d.fills + ' 笔'), mk('div', {}, '已实现 ' + usd(d.realized) + ' 美元')); tip.hidden = false; const sx = box.clientWidth / W; tip.style.left = Math.min(box.clientWidth - 140, Math.max(0, (x(d.month) + x.bandwidth()) * sx + 6)) + 'px'; tip.style.top = '8px'; })
+      .on('pointerleave', () => { tip.hidden = true; });
+  }
+  dash.onData(draw);
+})();
+</script>
+
+<script>
+// real account under the policy
+(() => {
+  const { pct, pct0, px, usd, sign, mk, row } = window.WK;
+  dash.onData(() => {
+    const P = dash.data('real_plan'), box = document.getElementById('real-plan-tiles'); box.replaceChildren();
+    if (P.status === 'ok' && P.data.length) {
+      const r = P.data[0];
+      for (const [f, l, fmt] of [['capital', '美元账户总值（股票+现金）', usd], ['cash', '现金', usd], ['sell_value', '按规则应卖出的持仓市值', usd], ['n_sell_lots', '应卖出的笔数', String], ['buy_total', '本周策略买入', usd], ['spy_target', 'QQQ 目标（30% + 闲置一半）', usd], ['spy_tranche', '本周 QQQ 建仓', usd], ['cancel_buy', '不符合策略的买入挂单', usd], ['cash_after', '执行后现金（约）', usd], ['semis_now', '半导体占比：现在', pct0], ['semis_after', '半导体占比：执行后', pct0]]) {
+        const c = mk('div', { class: 'wk-kvbox' }); c.append(mk('p', { class: 'wk-note' }, l), mk('div', { class: 'wk-big', 'data-source': 'real_plan', 'data-field': f, 'data-row': '0' }, r[f] == null ? '—' : fmt(r[f]))); box.append(c);
+      }
+    }
+    const L = dash.data('real_lots'), lb = document.querySelector('#reallots tbody'); lb.replaceChildren();
+    if (L.status === 'ok') for (const r of L.data) {
+      const f = (v, fn) => v == null ? '—' : fn(v);
+      const tr = row(lb, r.id, [[r.ticker], [r.name, 'wk-l'], [String(r.qty)], [r.buy_date], [f(r.buy, px)], [f(r.price, px)], [f(r.ret, pct), null, r.ret], [f(r.tp, px)], [f(r.sl, px)], [r.status, 'wk-l']]);
+      const td = mk('td', { class: 'wk-l' }); td.append(mk('span', { class: 'wk-pill ' + (r.action.startsWith('卖出') ? 'bad' : r.action.startsWith('持有') ? 'ok' : 'warn') }, r.action)); tr.append(td);
+    }
+    const B = dash.data('real_buys'), bb = document.querySelector('#realbuys tbody'); bb.replaceChildren();
+    if (B.status === 'ok') for (const r of B.data) row(bb, r.s, [[String(r.rank)], [r.s], [r.cn, 'wk-l'], [px(r.buy)], [String(r.shares)], [usd(r.amount)], [px(r.tp)], [px(r.sl)], [r.earn || '—'], [r.earn_note || '', 'wk-l' + (r.earn_note ? ' wk-dn' : '')]]);
+    const A = dash.data('real_actions'), ab = document.querySelector('#realactions tbody'); ab.replaceChildren();
+    if (A.status === 'ok') for (const r of A.data) { const tr = row(ab, r.id, [[r.side, 'wk-l'], [r.ticker], [String(r.qty)], [px(r.price)], [usd(r.amount)], [r.verdict, 'wk-l']]); tr.lastChild.classList.add(r.keep ? 'wk-up' : 'wk-dn'); }
+  });
+})();
+</script>
+
+<script>
+// macro and volume (reference only; the strategy never reads these)
+(() => {
+  const { pct, px, mk, row, sign } = window.WK;
+  const vfmt = (v) => v == null ? '—' : v >= 1e8 ? (v / 1e8).toFixed(2) + ' 亿' : v >= 1e4 ? Math.round(v / 1e4) + ' 万' : d3.format(',')(v);
+  const num = (v, d) => v == null ? '—' : d3.format(`,.${d}f`)(v);
+  const sgn = (v, d) => v == null ? '—' : (v > 0 ? '+' : '') + d3.format(`,.${d}f`)(v);
+  let yrs = 5, sym = null;
+  const segs = [...document.querySelectorAll('#macro-range .wk-seg')];
+  segs.forEach((b) => b.addEventListener('click', () => { yrs = Number(b.dataset.yrs); draw(); }));
+  const sel = document.getElementById('vol-sym');
+  sel.addEventListener('change', () => { sym = sel.value; draw(); });
+  window.addEventListener('wk-page', () => draw());
+  const styleAxis = (g, grid) => { g.attr('font-size', null).attr('font-family', null); if (grid) g.select('.domain').remove(); g.selectAll('line').style('stroke', grid ? 'var(--cds-chart-grid)' : 'var(--cds-chart-axis)'); g.selectAll('path').style('stroke', 'var(--cds-chart-axis)'); g.selectAll('text').style('fill', 'var(--color-fg-muted)').style('font-size', 'var(--cds-font-size-caption)'); };
+
+  // one small chart over monthly or daily rows: ser = [{k, name, color, bar?, dash?}]
+  function chart(box, pts, ser, o) {
+    box.replaceChildren();
+    const head = mk('div', { class: 'wk-legend' }); head.append(mk('b', {}, o.title));
+    for (const s of ser) { const it = mk('span'); const sw = mk('i'); sw.style.background = s.color; if (s.bar) { sw.style.height = '0.6rem'; sw.style.width = '0.5rem'; } it.append(sw, s.name); head.append(it); }
+    box.append(head);
+    const vals = pts.flatMap((p) => ser.map((s) => p[s.k])).filter((v) => v != null && Number.isFinite(v));
+    if (pts.length < 2 || !vals.length) { box.append(mk('p', { class: 'wk-note' }, '所选区间内没有数据。')); return; }
+    let lo = d3.min(vals), hi = d3.max(vals);
+    if (o.ref != null) { lo = Math.min(lo, o.ref); hi = Math.max(hi, o.ref); }
+    if (ser.some((s) => s.bar)) { lo = Math.min(0, lo); hi = Math.max(0, hi); }
+    const W = Math.max(280, box.clientWidth), H = o.h || 210, m = { t: 8, r: 10, b: 24, l: 40 };
+    const y = d3.scaleLinear([lo, hi], [H - m.b, m.t]).nice();
+    const svg = d3.select(box).append('svg').attr('width', '100%').attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img').attr('aria-label', o.title);
+    const ticks = y.ticks(4), probe = svg.append('g');
+    m.l = 8 + d3.max(ticks.map((t) => probe.append('text').style('font-size', 'var(--cds-font-size-caption)').text(o.fmt(t)).node().getComputedTextLength())) || 40; probe.remove();
+    const x = d3.scaleUtc(d3.extent(pts, (p) => p.d), [m.l, W - m.r]);
+    const span = (pts[pts.length - 1].d - pts[0].d) / 864e5;
+    svg.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).tickValues(ticks).tickSize(-(W - m.l - m.r)).tickFormat(o.fmt)).call((g) => styleAxis(g, true));
+    svg.append('g').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(Math.max(2, Math.floor((W - m.l) / 80))).tickFormat(d3.utcFormat(span > 800 ? '%Y' : span > 120 ? '%Y-%m' : '%m-%d')).tickSizeOuter(0)).call((g) => styleAxis(g, false));
+    if (lo < 0) svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(0)).attr('y2', y(0)).style('stroke', 'var(--cds-chart-axis)');
+    if (o.ref != null) svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(o.ref)).attr('y2', y(o.ref)).style('stroke', 'var(--cds-chart-reference)').attr('stroke-dasharray', '4 4');
+    const bw = Math.max(1, Math.min(32, (W - m.l - m.r) / pts.length * 0.7));
+    for (const s of ser) {
+      if (s.bar) svg.append('g').selectAll('rect').data(pts.filter((p) => p[s.k] != null)).join('rect').attr('x', (p) => x(p.d) - bw / 2).attr('width', bw)
+        .attr('y', (p) => y(Math.max(0, p[s.k]))).attr('height', (p) => Math.abs(y(p[s.k]) - y(0))).attr('rx', Math.min(2, bw / 2)).style('fill', (p) => s.colorOf ? s.colorOf(p) : s.color);
+      else svg.append('path').datum(pts).attr('fill', 'none').style('stroke', s.color).attr('stroke-width', 2).attr('stroke-linejoin', 'round').attr('stroke-linecap', 'round')
+        .attr('stroke-dasharray', s.dash || null).attr('d', d3.line().defined((p) => p[s.k] != null).x((p) => x(p.d)).y((p) => y(p[s.k])));
+    }
+    const tip = mk('div', { class: 'wk-tip' }); tip.hidden = true; box.append(tip);
+    const bis = d3.bisector((p) => p.d).center;
+    const vl = svg.append('line').attr('y1', m.t).attr('y2', H - m.b).style('stroke', 'var(--cds-chart-axis)').style('display', 'none');
+    svg.append('rect').attr('x', m.l).attr('y', m.t).attr('width', W - m.l - m.r).attr('height', H - m.t - m.b).style('fill', 'transparent')
+      .on('pointermove', (ev) => {
+        const p = pts[bis(pts, x.invert(d3.pointer(ev)[0]))]; vl.attr('x1', x(p.d)).attr('x2', x(p.d)).style('display', null);
+        tip.replaceChildren(mk('div', { class: 'wk-tipd' }, o.label(p)), ...ser.map((s) => mk('div', {}, s.name + ' ' + (p[s.k] == null ? '—' : o.tipfmt(p[s.k])))));
+        tip.hidden = false; const sx = box.clientWidth / W; tip.style.left = Math.min(box.clientWidth - 160, Math.max(0, x(p.d) * sx + 10)) + 'px'; tip.style.top = '28px';
+      }).on('pointerleave', () => { tip.hidden = true; vl.style('display', 'none'); });
+  }
+
+  function draw() {
+    // events
+    const E = dash.data('macro_events'), eb = document.querySelector('#macroev tbody'); eb.replaceChildren();
+    if (E.status === 'ok') for (const r of E.data) { const tr = row(eb, r.id, [[r.date], [r.label, 'wk-l'], [r.note, 'wk-l'], [String(r.tdays)]]); if (r.tdays <= 3) tr.children[3].classList.add('wk-dn'); }
+    // latest tiles, grouped
+    const M = dash.data('macro'), box = document.getElementById('macro-tiles'); box.replaceChildren();
+    if (M.status === 'ok') for (const g of ['利率', '通胀', '就业']) {
+      const grp = mk('div', { class: 'wk-mgrp' }); grp.append(mk('h4', {}, g));
+      for (const r of M.data.filter((x) => x.group === g)) {
+        const t = mk('div', { class: 'wk-mtile' }), w = 'id=' + r.id, d = r.unit === '千人' ? 0 : r.id.startsWith('dgs') || r.id === 'spread' || r.id === 'effr_m' || r.id === 'fed_target' ? 2 : 1;
+        t.append(mk('p', { class: 'wk-note' }, r.label));
+        const big = mk('div', { class: 'wk-big' }); big.append(mk('span', { 'data-source': 'macro', 'data-field': 'value', 'data-where': w }, num(r.value, d)), r.unit === '%' ? '%' : ' ' + r.unit); t.append(big);
+        const kv = mk('dl', { class: 'wk-kv' });
+        kv.append(mk('dt', {}, '时间'), mk('dd', { 'data-source': 'macro', 'data-field': 'period', 'data-where': w }, r.period));
+        if (r.chg != null) kv.append(mk('dt', {}, '较上期'), mk('dd', { 'data-source': 'macro', 'data-field': 'chg', 'data-where': w }, sgn(r.chg, d) + ' ' + r.chg_unit));
+        t.append(kv);
+        if (r.note) t.append(mk('p', { class: 'wk-note', 'data-source': 'macro', 'data-field': 'note', 'data-where': w }, r.note));
+        grp.append(t);
+      }
+      box.append(grp);
+    }
+    // volume table + symbol list
+    const V = dash.data('volume'), vb = document.querySelector('#voltab tbody'); vb.replaceChildren();
+    if (V.status === 'ok') {
+      for (const r of V.data) {
+        const tr = row(vb, r.s, [[r.group, 'wk-l'], [r.s], [r.name, 'wk-l'], [px(r.close)], [pct(r.chg), null, r.chg], [vfmt(r.vol)], [vfmt(r.avg20)], [r.ratio == null ? '—' : r.ratio.toFixed(2) + ' 倍'], [r.wk_ratio == null ? '—' : r.wk_ratio.toFixed(2) + ' 倍']]);
+        const td = mk('td', { class: 'wk-l' }); td.append(mk('span', { class: 'wk-pill ' + (r.flag === '放量下跌' ? 'bad' : r.flag === '放量上涨' ? 'warn' : 'ok') }, r.flag + (r.note ? '（' + r.note + '）' : ''))); tr.append(td);
+      }
+      if (sel.options.length !== V.data.length) {
+        sel.replaceChildren(...V.data.map((r) => mk('option', { value: r.s }, r.s + ' ' + r.name)));
+      }
+      if (!sym || !V.data.some((r) => r.s === sym)) sym = V.data[0] ? V.data[0].s : null;
+      sel.value = sym || '';
+      const cur = V.data.find((r) => r.s === sym); document.getElementById('vol-sym-name').textContent = cur ? cur.s + ' ' + cur.name : '—';
+    }
+    if (window.WK.page !== 'macro') return;
+    segs.forEach((s) => s.setAttribute('aria-pressed', String(Number(s.dataset.yrs) === yrs)));
+    const C = dash.data('macro_monthly');
+    const ids = ['mc-infl', 'mc-rate', 'mc-unrate', 'mc-jobs'].map((i) => document.getElementById(i));
+    if (C.status !== 'ok' || !C.data.length) ids.forEach((b) => b.replaceChildren());
+    else {
+      const all = C.data.map((r) => ({ ...r, d: new Date(r.month + '-01T00:00:00Z') }));
+      const last = all[all.length - 1].d, from = yrs ? new Date(Date.UTC(last.getUTCFullYear() - yrs, last.getUTCMonth(), 1)) : all[0].d;
+      const pts = all.filter((p) => p.d >= from), lab = (p) => p.month, c = dash.colors;
+      const f1 = (v) => d3.format('.1f')(v), f2 = (v) => d3.format('.2f')(v);
+      chart(ids[0], pts, [{ k: 'cpi_yoy', name: 'CPI', color: c[0] }, { k: 'core_cpi_yoy', name: '核心 CPI', color: c[1] }, { k: 'core_pce_yoy', name: '核心 PCE', color: c[2] }], { title: '通胀（同比 %）', fmt: f1, tipfmt: (v) => f1(v) + '%', label: lab, ref: 2 });
+      chart(ids[1], pts, [{ k: 'fed_upper', name: '联邦基金目标上限', color: c[0] }, { k: 'dgs2', name: '2年期美债', color: c[1] }, { k: 'dgs10', name: '10年期美债', color: c[2] }], { title: '利率（%）', fmt: f1, tipfmt: (v) => f2(v) + '%', label: lab });
+      chart(ids[2], pts, [{ k: 'unrate', name: '失业率', color: c[0] }], { title: '失业率（%）', fmt: f1, tipfmt: (v) => f1(v) + '%', label: lab });
+      chart(ids[3], pts, [{ k: 'payrolls', name: '非农新增', color: c[0], bar: true, colorOf: (p) => p.payrolls < 0 ? 'var(--color-bad)' : c[0] }], { title: '非农就业新增（千人）', fmt: (v) => d3.format(',.0f')(v), tipfmt: (v) => d3.format(',.0f')(v) + ' 千人', label: lab });
+    }
+    const vbox = document.getElementById('vol-chart'), VD = dash.data('volume_daily');
+    if (VD.status !== 'ok' || !sym) { vbox.replaceChildren(); return; }
+    const vr = VD.data.filter((r) => r.s === sym).map((r) => ({ ...r, d: new Date(r.date + 'T00:00:00Z') }));
+    vr.forEach((p, i) => { p.down = i > 0 && p.c < vr[i - 1].c; });
+    chart(vbox, vr, [{ k: 'v', name: '成交量', color: dash.colors[0], bar: true, colorOf: (p) => p.down ? 'var(--color-bad)' : dash.colors[0] }, { k: 'avg20', name: '20日均量', color: 'var(--cds-chart-muted)' }],
+      { title: sym, fmt: (v) => vfmt(v), tipfmt: (v) => vfmt(v) + ' 股', label: (p) => p.date + '  收 ' + px(p.c), h: 230 });
+  }
+  dash.onData(draw);
+})();
+</script>
