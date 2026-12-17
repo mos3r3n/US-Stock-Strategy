@@ -2,6 +2,8 @@
 
 用美股百强里 21 只代表股做“每周回调限价买入、固定止盈止损、最长持有一季”的规则化策略，配合 30% QQQ 长期仓。参数只用 2015-01 至 2025-10-24 的数据选出并冻结，之后只喂新行情，用 9 万美元模拟盘检验。
 
+源代码：[github.com/mos3r3n/US-Stock-Strategy](https://github.com/mos3r3n/US-Stock-Strategy)
+
 ```{admonition} 提示
 :class: warning
 仅供研究参考，不构成投资建议。回测用今天的百强名单回溯，有幸存者偏差。
@@ -48,6 +50,9 @@ v4（每年按时点市值重选代表股；单股 ≤10%、每类每周 2 只�
 
 ```{raw} html
 <div class="navcards">
+<a href="https://github.com/mos3r3n/US-Stock-Strategy"><b>GitHub 仓库</b><span>全部代码、策略参数、研究记录和本文档的源文件</span></a>
+<a href="summaries/daily.html"><b>每日小结</b><span>每个交易日的风险提示、大盘、模拟盘、成交与待挂单</span></a>
+<a href="summaries/weekly.html"><b>周小结</b><span>本周涨跌、每日走势、成交与提示、下周日程</span></a>
 <a href="daily/orders.html"><b>下单与持仓</b><span>下周推荐买单、模拟盘持仓、全部代表股状态</span></a>
 <a href="daily/trades.html"><b>交易记录</b><span>模拟盘每一笔成交、胜率与盈亏比</span></a>
 <a href="daily/macro.html"><b>宏观与成交量</b><span>数据发布日程、利率通胀就业、量比</span></a>
@@ -69,6 +74,14 @@ v4（每年按时点市值重选代表股；单股 ≤10%、每类每周 2 只�
 daily/orders
 daily/trades
 daily/macro
+```
+
+```{toctree}
+:caption: 小结
+:hidden:
+
+summaries/daily
+summaries/weekly
 ```
 
 ```{toctree}

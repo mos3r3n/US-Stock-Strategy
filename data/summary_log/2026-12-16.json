@@ -1,0 +1,102 @@
+{
+ "date": "2026-12-16",
+ "alerts": [
+  {
+   "id": "模拟盘模拟止损|CVX",
+   "level": "高",
+   "kind": "模拟盘模拟止损",
+   "s": "CVX",
+   "msg": "模拟盘模拟组合 雪佛龙(CVX) 止损，190.56 卖出（买入 207.13，-8.0%）",
+   "msg_en": "paper portfolio: CVX stop loss, sold at 190.56 (bought 207.13, -8.0%)",
+   "asof": "2026-12-16"
+  },
+  {
+   "id": "模拟盘模拟止损|MSFT",
+   "level": "高",
+   "kind": "模拟盘模拟止损",
+   "s": "MSFT",
+   "msg": "模拟盘模拟组合 微软(MSFT) 止损，419.51 卖出（买入 436.99，-4.0%）",
+   "msg_en": "paper portfolio: MSFT stop loss, sold at 419.51 (bought 436.99, -4.0%)",
+   "asof": "2026-12-16"
+  },
+  {
+   "id": "财报临近|MU",
+   "level": "中",
+   "kind": "财报临近",
+   "s": "MU",
+   "msg": "美光科技(MU) 2026-12-17 发财报",
+   "msg_en": "MU reports earnings on 2026-12-17",
+   "asof": "2026-12-16"
+  }
+ ],
+ "market": [
+  {
+   "sym": "SPY",
+   "label": "标普500 ETF",
+   "last": 696.15,
+   "wk": -0.013,
+   "m1": -0.0592,
+   "ytd": 0.0288
+  },
+  {
+   "sym": "QQQ",
+   "label": "纳指100 ETF",
+   "last": 638.94,
+   "wk": -0.0025,
+   "m1": -0.0345,
+   "ytd": 0.0436
+  },
+  {
+   "sym": "^VIX",
+   "label": "VIX 恐慌指数",
+   "last": 23.77,
+   "wk": 0.0224,
+   "m1": 0.0375,
+   "ytd": 0.59
+  },
+  {
+   "sym": "^TNX",
+   "label": "10年期美债收益率",
+   "last": 4.89,
+   "wk": 0.0025,
+   "m1": -0.0441,
+   "ytd": 0.1758
+  }
+ ],
+ "v3": {
+  "start": "2025-10-27",
+  "capital": 90000.0,
+  "equity": 97909.53,
+  "cash": 38611.56,
+  "spy_core": 27595.46,
+  "spy_idle": 20326.72,
+  "invested": 11882.64,
+  "n_open": 1,
+  "ret": 0.0879,
+  "maxdd": -0.0939,
+  "interest": 1294.62,
+  "next_total": 22965.02,
+  "month_used": 8,
+  "monthly_max": 15,
+  "regime": "标普跌破200日线",
+  "paused": "AMZN、GOOGL、NOW、JPM、CAT、AMAT、MU、AAPL"
+ },
+ "v4": {
+  "start": "2025-10-27",
+  "capital": 90000.0,
+  "equity": 101173.04,
+  "cash": 40966.29,
+  "spy_core": 27595.46,
+  "spy_idle": 3842.55,
+  "invested": 29213.18,
+  "n_open": 5,
+  "ret": 0.1241,
+  "maxdd": -0.0871,
+  "interest": 1693.96,
+  "next_total": 15984.03,
+  "month_used": 12,
+  "monthly_max": 30,
+  "regime": "标普跌破200日线",
+  "paused": "GOOGL、MSFT、TSLA、META、PLTR、NVDA、MU"
+ }
+}

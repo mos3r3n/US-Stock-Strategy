@@ -79,6 +79,7 @@ python3 tools/build_docs.py --open                         # 生成 docs/_build/
 | [docs/guide/training.md](docs/guide/training.md) | 训练框架 `python3 -m trainer` 与 YAML 配置 |
 | [docs/reference/research-log.md](docs/reference/research-log.md) | 版本演变（v1 → v4）、方法约定、已知弱点 |
 | [docs/reference/changelog.md](docs/reference/changelog.md) | 变更记录 |
+| docs/summaries/ | 每日小结、周小结（`tools/summaries.py` 生成，定时任务自动更新） |
 
 表格中的数字（如 `docs/_generated/` 下的表、首页卡片和收益曲线）只有构建后的站点里才有。
 

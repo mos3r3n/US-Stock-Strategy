@@ -12,6 +12,14 @@ OUT = os.path.join(DOCS, '_build', 'html')
 sys.path.insert(0, ROOT)                          # autodoc imports the core modules and trainer
 sys.path.insert(0, os.path.join(DOCS, '_ext'))    # the gen_results extension
 
+GITHUB = 'https://github.com/mos3r3n/US-Stock-Strategy'
+GITHUB_SVG = ('<svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 16 16"><path fill-rule="evenodd" '
+              'd="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"></path></svg>')
+def theme_options(src_dir):
+    return {'navigation_with_keys': True, 'source_repository': GITHUB + '/', 'source_branch': 'main', 'source_directory': src_dir,
+            'top_of_page_buttons': ['view'],
+            'footer_icons': [{'name': 'GitHub', 'url': GITHUB, 'html': GITHUB_SVG, 'class': ''}]}
+
 SETTINGS = dict(
     project='美股周度回调策略', author='US-Stock-Strategy', copyright='2026 · 仅供研究参考，不构成投资建议',
     language='zh_CN',
@@ -22,12 +30,12 @@ SETTINGS = dict(
     suppress_warnings=['myst.xref_missing', 'myst.header'],
     autodoc_member_order='bysource',
     html_theme='furo', html_title='美股周度回调策略', html_static_path=['_static'], html_css_files=['custom.css'], html_js_files=['gen/d3.min.js', 'gen/curves.js', 'charts.js', 'strat.js', 'lang.js'],
-    html_last_updated_fmt='%Y-%m-%d', html_theme_options={'navigation_with_keys': True},
+    html_last_updated_fmt='%Y-%m-%d', html_theme_options=theme_options('docs/'),
 )
 
 # English site: same settings, its own sources (docs/en), shared static files (docs/_static) plus its generated ones (docs/en/_static)
 SETTINGS_EN = dict(SETTINGS, project='US weekly pullback strategy', html_title='US weekly pullback strategy', language='en',
-                   copyright='2026 · For research only, not investment advice', html_static_path=['../_static', '_static'],
+                   copyright='2026 · For research only, not investment advice', html_static_path=['../_static', '_static'], html_theme_options=theme_options('docs/en/'),
                    exclude_patterns=['_build', '_generated', 'Thumbs.db', '.DS_Store'])
 
 def build(src, out, settings, quiet):

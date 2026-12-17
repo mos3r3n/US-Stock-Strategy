@@ -2,6 +2,8 @@
 
 A rule-based strategy on 21 representative stocks from the US top 100: each week, place limit buy orders on pullbacks, exit at a fixed take profit or stop loss, hold at most one quarter, and keep 30% in QQQ long term. Parameters were chosen only with data from 2015-01 to 2025-10-24 and then frozen; since then the strategy only receives new prices and is tested with a USD 90,000 paper portfolio.
 
+Source code: [github.com/mos3r3n/US-Stock-Strategy](https://github.com/mos3r3n/US-Stock-Strategy)
+
 ```{admonition} Note
 :class: warning
 For research only, not investment advice. The backtest uses today's top-100 list going back in time, so it has survivorship bias.
@@ -48,6 +50,9 @@ v4 (point-in-time representatives; at most 10% per stock, 2 per category per wee
 
 ```{raw} html
 <div class="navcards">
+<a href="https://github.com/mos3r3n/US-Stock-Strategy"><b>GitHub repository</b><span>all code, policy files, research records and the sources of these docs</span></a>
+<a href="summaries/daily.html"><b>Daily summaries</b><span>alerts, market, paper portfolios, fills and pending orders each trading day</span></a>
+<a href="summaries/weekly.html"><b>Weekly summaries</b><span>the week's moves, day by day, fills and alerts, next week</span></a>
 <a href="daily/orders.html"><b>Orders and holdings</b><span>next week's buy orders, paper holdings, all representatives</span></a>
 <a href="daily/trades.html"><b>Trades</b><span>every paper trade, win rate and profit factor</span></a>
 <a href="daily/macro.html"><b>Macro and volume</b><span>release calendar, rates, inflation, jobs, volume ratios</span></a>
@@ -69,6 +74,14 @@ v4 (point-in-time representatives; at most 10% per stock, 2 per category per wee
 daily/orders
 daily/trades
 daily/macro
+```
+
+```{toctree}
+:caption: Summaries
+:hidden:
+
+summaries/daily
+summaries/weekly
 ```
 
 ```{toctree}
