@@ -2,6 +2,9 @@
 
 ## 2026-12-17
 
+**繁體中文（用户要求）**
+- 文档站新增繁體中文版（`docs/_build/html/zh-tw/`），右上角“简体 · 繁體 · English”切换。繁體版不另写源文件：`tools/build_docs.py` 用简体源文件构建后，把页面、脚本和数据（含收益曲线标签、小结页）用 OpenCC `s2tw` 逐字转换。转换器 `opencc-python-reimplemented`（Apache-2.0）放在 `tools/vendor/opencc/`，不需要另装。
+
 **每日小结与周小结（用户要求）**
 - 新增 `tools/summaries.py`，`run.sh` 最后一步调用：每个交易日写 `docs/summaries/daily/<日期>.md`，每周写 `docs/summaries/weekly/<年>-W<周>.md`（本周未结束时随每日运行更新），英文版在 `docs/en/summaries/`。内容只来自 `dash/*.json` 和行情文件，不进入策略、不改任何参数。
 - 每天的提示与关键数字另存 `data/summary_log/<日期>.json`，周小结据此列出本周每天的提示（记录从 2026-12-16 起）。

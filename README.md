@@ -4,7 +4,7 @@
 
 > 仅供研究参考，不构成投资建议。回测用今天的百强名单回溯，有幸存者偏差。
 
-看结果：在 Mac 上双击 `Docs.command`，用最新数据重建并打开文档站（中文和英文两套，右上角切换；页面上可以切换查看 v3 / v4）。想让它每天自动更新，运行一次 `bash tools/docs_autobuild.sh install`。手机上可以看 Claude 仪表板：https://claude.ai/artifact/81zFaje8gUwnx6W4TB5mq1
+看结果：在 Mac 上双击 `Docs.command`，用最新数据重建并打开文档站（简体中文、繁體中文和英文三套，右上角切换；页面上可以切换查看 v3 / v4）。想让它每天自动更新，运行一次 `bash tools/docs_autobuild.sh install`。手机上可以看 Claude 仪表板：https://claude.ai/artifact/81zFaje8gUwnx6W4TB5mq1
 
 ## 当前状态（2026-12-03）
 
@@ -51,7 +51,7 @@ tools/audit_prices.py  行情与股息审计 → reports/
 tools/build_metadata.py 证券主表与每年股票池名单 → metadata/（股票池是 2025-10 固定快照）
 data/                  行情（2014-01 起）、财报日期、宏观数据缓存
 dash/                  每日数据（JSON），文档站和 Claude 仪表板都从这里读；index.html 是 Claude 仪表板页面的备份
-docs/  docs/en/        Sphinx 文档站（中文 / 英文）：_ext/ 生成表格与曲线数据；用 tools/build_docs.py 构建
+docs/  docs/en/        Sphinx 文档站（简体 / 英文；繁體由简体构建时自动转换，见 tools/build_docs.py）：_ext/ 生成表格与曲线数据；用 tools/build_docs.py 构建
 metadata/  reports/      证券主表、每年股票池名单；行情审计报告
 research/              研究记录（按日期）：v3 重训、单股上限、审计、时点代表股
 archive/               旧版本（v1、v2、v2b）与 2015–2025 重训流程（按旧目录结构编写）

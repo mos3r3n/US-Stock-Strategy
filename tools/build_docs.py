@@ -1,5 +1,7 @@
-"""Build the docs site (Sphinx) in Chinese (docs/ -> docs/_build/html) and English (docs/en/ -> docs/_build/html/en);
-a button in the header switches between the two. No conf.py is needed: every setting is in SETTINGS / SETTINGS_EN
+"""Build the docs site (Sphinx) in Simplified Chinese (docs/ -> docs/_build/html), English (docs/en/ -> docs/_build/html/en)
+and Traditional Chinese (docs/_build/html/zh-tw: built from the Simplified sources, then every page, script and data file
+is converted with OpenCC s2tw, vendored in tools/vendor/opencc, so there is no second copy of the docs to maintain);
+links in the header switch between the three. No conf.py is needed: every setting is in SETTINGS / SETTINGS_EN
 below and passed to Sphinx as confoverrides.
 
     python3 tools/build_docs.py          # build docs/_build/html (open docs/_build/html/index.html)
@@ -38,6 +40,28 @@ SETTINGS_EN = dict(SETTINGS, project='US weekly pullback strategy', html_title='
                    copyright='2026 · For research only, not investment advice', html_static_path=['../_static', '_static'], html_theme_options=theme_options('docs/en/'),
                    exclude_patterns=['_build', '_generated', 'Thumbs.db', '.DS_Store'])
 
+# Traditional Chinese site: the Simplified sources with Taiwan-locale UI text, converted after the build
+SETTINGS_TW = dict(SETTINGS, language='zh_TW', project='美股週度回調策略', html_title='美股週度回調策略',
+                   copyright='2026 · 僅供研究參考，不構成投資建議')
+TW_DIR = 'zh-tw'
+TW_EXT = ('.html', '.js', '.json', '.txt')
+
+def to_traditional(out):
+    """Convert every text file of a built site from Simplified to Traditional Chinese in place (OpenCC s2tw)."""
+    sys.path.insert(0, os.path.join(ROOT, 'tools', 'vendor'))
+    from opencc import OpenCC
+    cc, n = OpenCC('s2tw'), 0
+    for d, _, files in os.walk(out):
+        for f in files:
+            if not f.endswith(TW_EXT) or f.endswith('.min.js'): continue
+            p = os.path.join(d, f)
+            try: t = open(p, encoding='utf-8').read()
+            except UnicodeDecodeError: continue
+            if not any('\u4e00' <= ch <= '\u9fff' for ch in t): continue
+            c = cc.convert(t)
+            if c != t: open(p, 'w', encoding='utf-8').write(c); n += 1
+    return n
+
 def build(src, out, settings, quiet):
     from sphinx.application import Sphinx
     os.makedirs(os.path.join(src, '_static'), exist_ok=True)
@@ -49,7 +73,7 @@ def main():
     ap = argparse.ArgumentParser(description='Build the docs site (Chinese and English)')
     ap.add_argument('--open', action='store_true', help='open in the browser after building')
     ap.add_argument('--quiet', action='store_true')
-    ap.add_argument('--lang', choices=['all', 'zh', 'en'], default='all', help='which site to build (default: both)')
+    ap.add_argument('--lang', choices=['all', 'zh', 'en', TW_DIR], default='all', help='which site to build (default: all three)')
     a = ap.parse_args()
     try:
         import sphinx  # noqa: F401
@@ -61,17 +85,24 @@ def main():
         code = build(DOCS, OUT, SETTINGS, a.quiet)
     if a.lang == 'en':
         code = build(os.path.join(DOCS, 'en'), os.path.join(OUT, 'en'), SETTINGS_EN, a.quiet)
-    elif a.lang == 'all' and os.path.isdir(os.path.join(DOCS, 'en')):
-        # a second Sphinx app in the same process re-registers every node type; build English in a fresh process instead
-        code = subprocess.run([sys.executable, os.path.abspath(__file__), '--lang', 'en'] + (['--quiet'] if a.quiet else [])).returncode or code
+    elif a.lang == TW_DIR:
+        tw = os.path.join(OUT, TW_DIR); shutil.rmtree(tw, ignore_errors=True)
+        code = build(DOCS, tw, SETTINGS_TW, a.quiet)
+        n = to_traditional(tw)
+        if not a.quiet: print(f'zh-tw: converted {n} files to Traditional Chinese')
+    elif a.lang == 'all':
+        # a second Sphinx app in the same process re-registers every node type; build the other sites in fresh processes
+        for lang in (['en'] if os.path.isdir(os.path.join(DOCS, 'en')) else []) + [TW_DIR]:
+            code = subprocess.run([sys.executable, os.path.abspath(__file__), '--lang', lang] + (['--quiet'] if a.quiet else [])).returncode or code
         return sys.exit(code) if not a.open else _open(code)
-    if a.lang != 'en':
+    if a.lang == 'zh':
         print('docs: ' + os.path.relpath(os.path.join(OUT, 'index.html'), ROOT) + '  (English: ' + os.path.relpath(os.path.join(OUT, 'en', 'index.html'), ROOT) + ')')
     _open(code) if a.open else sys.exit(code)
 
 def _open(code):
     idx = os.path.join(OUT, 'index.html')
-    print('docs: ' + os.path.relpath(idx, ROOT) + '  (English: ' + os.path.relpath(os.path.join(OUT, 'en', 'index.html'), ROOT) + ')')
+    print('docs: ' + os.path.relpath(idx, ROOT) + '  (English: ' + os.path.relpath(os.path.join(OUT, 'en', 'index.html'), ROOT)
+          + ', 繁體中文: ' + os.path.relpath(os.path.join(OUT, TW_DIR, 'index.html'), ROOT) + ')')
     if sys.platform == 'darwin': subprocess.run(['open', idx])
     else: webbrowser.open('file://' + idx)
     sys.exit(code)

@@ -12,7 +12,7 @@ python3 -m pip install --user -r docs/requirements.txt   # 构建文档：sphinx
 
 | 想做什么 | 怎么做 |
 |---|---|
-| 看最新结果 | 双击 `Docs.command`：用 `dash/` 里的最新数据重建本文档站（中文和英文两套）并打开（首次会自动安装依赖）。右上角可以切换语言 |
+| 看最新结果 | 双击 `Docs.command`：用 `dash/` 里的最新数据重建本文档站（简体、繁體和英文三套）并打开（首次会自动安装依赖）。右上角可以切换语言 |
 | 让文档每天自动更新 | 运行一次 `bash tools/docs_autobuild.sh install`：每日数据写回后自动重建，浏览器里刷新即可（卸载：`uninstall`，查看：`status`） |
 | 手动更新行情 | `python3 tools/fill_fetch.py 7 > /tmp/fetch.js`，在浏览器打开 `https://query1.finance.yahoo.com/v8/finance/chart/SPY`，开发者控制台粘贴运行；然后 `bash run.sh ~/Downloads/us_prices_update.json.gz` |
 | 保存一个版本 | `git add -A && git commit -m "update $(date +%F)" && git push` |
@@ -41,6 +41,6 @@ tests/                                            单元测试
 trainer/  configs/                                训练框架与实验配置
 tools/                                            取行情脚本、文档构建
 data/  dash/                                      行情与仪表板数据
-docs/  docs/en/                                   本文档站（中文 / 英文）
+docs/  docs/en/                                   本文档站（简体 / 英文；繁體构建时自动生成）
 research/  archive/                               研究结果与旧版本
 ```

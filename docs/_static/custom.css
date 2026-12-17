@@ -71,4 +71,6 @@ body[data-theme="dark"] .up { color: #6cc28f; } body[data-theme="dark"] .dn { co
 /* language switch (lang.js) */
 .lang-switch { font-size: .85rem; font-weight: 600; padding: .15rem .6rem; margin-right: .5rem; border: 1px solid var(--color-background-border);
   border-radius: 999px; text-decoration: none; color: var(--color-foreground-primary); white-space: nowrap; align-self: center; }
+.lang-switch-group { display: inline-flex; align-self: center; }
+.lang-switch-group .lang-switch { margin-right: .35rem; }
 .lang-switch:hover { border-color: var(--color-brand-primary); color: var(--color-brand-primary); }
